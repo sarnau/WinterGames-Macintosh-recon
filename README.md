@@ -123,7 +123,7 @@ Read-only checks and exports: `WGDecompHealth.java` (pass `list` for each functi
 | Path | Contents |
 |---|---|
 | `files/` | Every file on the disk: data and resource forks, `catalog.json`, boot blocks |
-| `resources/<File>/<TYPE>/` | Every resource as a `.bin` file, plus `index.json` |
+| `resources/<File>/<TYPE>/` | Not committed: a working folder the extraction tools read, every resource as a `.bin` file plus `index.json`, made by the `rsrc.py` step below |
 | `decrypted/CODE_0_decrypted.bin` | Jump table after decryption |
 | `disasm/` | Annotated 68000 disassembly of the three copy-protection segments (CODE 17886, 21494, 23210), the only code without a source |
 | `images/screens/`, `images/flags/`, `images/icons/` | Backgrounds, flags and icons as PNG, with contact sheets |
@@ -144,6 +144,8 @@ python3 tools/mfs_extract.py "Winter Games (4am crack).dc42" extracted/files
 ```bash
 cd extracted/files && for f in *.rsrc; do python3 ../../tools/rsrc.py "$f" "../resources/${f%.rsrc}"; done
 ```
+
+This writes `extracted/resources/`, which the following tools read. It is not committed: the game's resources are in `docs/source/resources/` as Rez sources, and every fork is whole in `extracted/files/`.
 
 Then run the remaining tools: `pict.py`, `spat.py`, `decrypt_jt.py`, `disasm.py`, `dump_text.py`, `anim.py`, `sndt.py` and the event decoders (`bobsled_track.py`, `decode_biathlon_sect.py`, `skate_moves.py`). The usage line for each is in its docstring.
 

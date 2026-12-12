@@ -34,7 +34,7 @@ The overlay files have no type and no creator, and contain only a resource fork.
 
 ## Resource dumps
 
-`tools/rsrc.py` splits each resource fork into `extracted/resources/<File>/<TYPE>/<id>[_name].bin`, plus an `index.json` per file. Characters that are unsafe in file names are mapped to `_`; for example `STR ` becomes `STR_`, while `#` is kept.
+`tools/rsrc.py` splits each resource fork into `extracted/resources/<File>/<TYPE>/<id>[_name].bin`, plus an `index.json` per file. That folder is a working copy for the extraction tools and is not committed; the game's resources are in [source/resources/](source/resources/) as Rez sources. Characters that are unsafe in file names are mapped to `_`; for example `STR ` becomes `STR_`, while `#` is kept.
 
 ## Pictures (`.pic` files and `PICT` resources)
 
