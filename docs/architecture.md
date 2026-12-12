@@ -5,6 +5,8 @@ input, globals). Not covered here: sound format (CODE 3 / `SndT`), sprite and
 animation resources (`SPat/SPIN/ANIN/ASer/VEIN/LIMT`), and per-event gameplay and
 scoring. Those are documented separately.
 
+Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
+
 Notation: `CODE n:0xADDR` is a code-relative offset (resource offset − 4), the same
 as in `extracted/disasm/CODE_n.s`. Globals are written `A5-n`. Anything not verified
 directly from code is marked **(guess)**. Routine names are mine unless marked
