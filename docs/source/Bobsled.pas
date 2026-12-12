@@ -1,6 +1,7 @@
 { ============================================================================================
   Winter Games (Epyx, Macintosh, 1985/86) - Bobsled: CODE 16 (300 bytes, setup) and CODE 8
   (2812 bytes, run)
+  Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
   A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
   disassembly (extracted/disasm/CODE_16.s, CODE_8.s) and checked statement by statement

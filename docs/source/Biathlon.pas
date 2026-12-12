@@ -1,5 +1,6 @@
 { ============================================================================================
   Winter Games (Epyx, Macintosh, 1985/86) - Biathlon, CODE 15 (3772 bytes)
+  Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
   A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
   disassembly (extracted/disasm/CODE_15.s) and checked statement by statement against it and

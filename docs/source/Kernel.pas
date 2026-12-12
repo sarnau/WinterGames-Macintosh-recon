@@ -1,5 +1,6 @@
 { ============================================================================================
   Winter Games (Epyx, Macintosh, 1985) - the kernel: CODE 4, the compiled Pascal parts
+  Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
   A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
   disassembly (extracted/disasm/CODE_4.s) and checked statement by statement against it and

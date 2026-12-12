@@ -1,6 +1,7 @@
 { ============================================================================================
   Winter Games (Epyx, Macintosh, 1985/86) - the animation stepper and the LIMT floor: CODE 6
   (806 bytes)
+  Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
   A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
   disassembly (extracted/disasm/CODE_6.s) and checked statement by statement against it and

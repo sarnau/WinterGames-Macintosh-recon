@@ -1,5 +1,6 @@
 { ============================================================================================
   Winter Games (Epyx, Macintosh, 1985/86) - the judges' score panel: CODE 9 (608 bytes)
+  Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
   A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
   disassembly (extracted/disasm/CODE_9.s) and checked statement by statement against it and

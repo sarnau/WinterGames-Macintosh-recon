@@ -1,6 +1,7 @@
 { ============================================================================================
   Winter Games (Epyx, Macintosh, 1985/86) - competition setup and event select: CODE 12
   (632 bytes)
+  Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
   A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
   disassembly (extracted/disasm/CODE_12.s) and checked statement by statement against it and
