@@ -1,0 +1,1264 @@
+{
+ "_comment": "Prototypes for the assembly routines (register/stack storage and purge). Applied by tools/ghidra/WGApplyProtos.java (default input). Storage: stack:OFF:SIZE from SP at entry (return address at 0), reg:<Ghidra register>. Register side outputs Ghidra cannot express are noted in the comments.",
+ "_flow": {
+  "1:0x015c": [
+   "CALL_RETURN",
+   "Restart: tail jump into the ROM boot entry (ROMBase+10)"
+  ],
+  "1:0x040a": [
+   "RETURN",
+   "__TERM: returns through the popped return address"
+  ]
+ },
+ "_keepCode": {
+  "1:0x00ba": [
+   "",
+   "Unreachable end of Main after Restart (Lisa Pascal program exit: __TERM, UNLK A5, __END, RTS); kept as code"
+  ],
+  "1:0x03f6": [
+   "__END",
+   "Pascal runtime termination stub (RTS); only called from Main's unreachable tail"
+  ],
+  "1:0x0404": [
+   "__TERM",
+   "Pascal runtime: re-links A5; only called from Main's unreachable tail"
+  ],
+  "1:0x00ca": [
+   "CompactMem",
+   "Memory Manager glue with no callers"
+  ]
+ },
+ "1:0x00ca": {
+  "name": "CompactMem",
+  "params": [
+   [
+    "cbNeeded",
+    "long",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "long",
+   "stack:8:4"
+  ],
+  "purge": 4,
+  "noreturn": false,
+  "comment": "FUNCTION CompactMem(cbNeeded: Size): Size; falls into GlueSetMemErr (0xd4); no callers"
+ },
+ "1:0x00d4": {
+  "name": "GlueSetMemErr",
+  "params": [
+   [
+    "retAddr",
+    "void*",
+    "reg:A1"
+   ]
+  ],
+  "ret": null,
+  "purge": -4,
+  "noreturn": false,
+  "comment": "shared tail of the Memory Manager glue, reached by JMP with the return address in A1; 0xd4 sets D0=0, 0xd6 keeps D0 and pushes A1, 0xd8 skips the push; MemErr := D0w; RTS to A1 (net SP change 0 = purge -4 against a call)"
+ },
+ "1:0x00e2": {
+  "name": "MaxMem",
+  "params": [
+   [
+    "grow",
+    "long*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "long",
+   "stack:8:4"
+  ],
+  "purge": 4,
+  "noreturn": false,
+  "comment": "FUNCTION MaxMem(VAR grow: Size): Size; JMP GlueSetMemErr"
+ },
+ "1:0x00f2": {
+  "name": "NewHandle",
+  "params": [
+   [
+    "byteCount",
+    "long",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "Handle",
+   "stack:8:4"
+  ],
+  "purge": 4,
+  "noreturn": false,
+  "comment": "FUNCTION NewHandle(byteCount: Size): Handle; JMP 0xd6 (MemErr := D0)"
+ },
+ "1:0x00fe": {
+  "name": "DisposHandle",
+  "params": [
+   [
+    "h",
+    "Handle",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "PROCEDURE DisposHandle(h); JMP 0xd6"
+ },
+ "1:0x0108": {
+  "name": "HLock",
+  "params": [
+   [
+    "h",
+    "Handle",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "PROCEDURE HLock(h); JMP 0xd6"
+ },
+ "1:0x0112": {
+  "name": "HUnlock",
+  "params": [
+   [
+    "h",
+    "Handle",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "PROCEDURE HUnlock(h); JMP 0xd6"
+ },
+ "1:0x011c": {
+  "name": "HPurge",
+  "params": [
+   [
+    "h",
+    "Handle",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "PROCEDURE HPurge(h); JMP 0xd6"
+ },
+ "1:0x0126": {
+  "name": "HNoPurge",
+  "params": [
+   [
+    "h",
+    "Handle",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "PROCEDURE HNoPurge(h); JMP 0xd6"
+ },
+ "1:0x0130": {
+  "name": "MoreMasters",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "PROCEDURE MoreMasters; JMP 0xd8 (MemErr := D0, RTS)"
+ },
+ "1:0x0136": {
+  "name": "BlockMove",
+  "params": [
+   [
+    "srcPtr",
+    "Ptr",
+    "stack:12:4"
+   ],
+   [
+    "destPtr",
+    "Ptr",
+    "stack:8:4"
+   ],
+   [
+    "byteCount",
+    "long",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 12,
+  "noreturn": false,
+  "comment": "PROCEDURE BlockMove(srcPtr, destPtr: Ptr; byteCount: Size); JMP 0xd6"
+ },
+ "1:0x0146": {
+  "name": "Delay",
+  "params": [
+   [
+    "numTicks",
+    "long",
+    "stack:8:4"
+   ],
+   [
+    "finalTicks",
+    "long*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 8,
+  "noreturn": false,
+  "comment": "PROCEDURE Delay(numTicks: LONGINT; VAR finalTicks: LONGINT)"
+ },
+ "1:0x0154": {
+  "name": "Restart",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": true,
+  "comment": "jumps to ROMBase+10 (ROM boot entry)"
+ },
+ "1:0x0312": {
+  "name": "OSEventAvail",
+  "params": [
+   [
+    "mask",
+    "EventMask",
+    "stack:8:2"
+   ],
+   [
+    "theEvent",
+    "EventRecord*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "bool",
+   "stack:10:1"
+  ],
+  "purge": 6,
+  "noreturn": false,
+  "comment": "FUNCTION OSEventAvail(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN"
+ },
+ "1:0x032e": {
+  "name": "GetOSEvent",
+  "params": [
+   [
+    "mask",
+    "EventMask",
+    "stack:8:2"
+   ],
+   [
+    "theEvent",
+    "EventRecord*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "bool",
+   "stack:10:1"
+  ],
+  "purge": 6,
+  "noreturn": false,
+  "comment": "FUNCTION GetOSEvent(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN"
+ },
+ "1:0x034a": {
+  "name": "SetSoundVol",
+  "params": [
+   [
+    "level",
+    "short",
+    "stack:4:2"
+   ]
+  ],
+  "ret": null,
+  "purge": 2,
+  "noreturn": false,
+  "comment": "PROCEDURE SetSoundVol(level: INTEGER); pops ret+level, re-pushes ret. ROM85>=0: _Control(refNum -4, csCode 2, level); else SdVolume := level&7 and VIA vBufA bits (Lisa/XL variant at 0xFCDD81)"
+ },
+ "1:0x03c6": {
+  "name": "GetSoundVol",
+  "params": [
+   [
+    "level",
+    "short*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "PROCEDURE GetSoundVol(VAR level: INTEGER): level := SdVolume"
+ },
+ "1:0x03d2": {
+  "name": "NumToString",
+  "params": [
+   [
+    "theNum",
+    "long",
+    "stack:8:4"
+   ],
+   [
+    "theString",
+    "Str255*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 8,
+  "noreturn": false,
+  "comment": "PROCEDURE NumToString(theNum: LONGINT; VAR theString: Str255) via _Pack7"
+ },
+ "1:0x03e4": {
+  "name": "__BEGIN",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "Pascal runtime init, JSR at code start: clears the long at SP+16, saves the outer return address (SP+4) into the code-space slot at 1:0x3f2; RTS"
+ },
+ "1:0x03f6": {
+  "name": "__END",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "Pascal runtime termination stub: RTS"
+ },
+ "1:0x03f8": {
+  "name": "__INIT",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "pops ret, UNLK A5 (undoes the main program's LINK A5 globals frame), re-pushes ret, calls the runtime-globals clear at 1:0x65a; real SP change depends on the frame (not expressible)"
+ },
+ "1:0x0404": {
+  "name": "__TERM",
+  "params": [],
+  "ret": null,
+  "purge": -4,
+  "noreturn": false,
+  "comment": "pops ret, LINK A5,#0, JMP ret (leaves old A5 pushed: purge -4); its only call is unreachable (after Restart)"
+ },
+ "1:0x040c": {
+  "name": "__CAT",
+  "params": [
+   [
+    "count",
+    "short",
+    "stack:4:2"
+   ],
+   [
+    "dest",
+    "Str255*",
+    "stack:6:4"
+   ],
+   [
+    "s3",
+    "Str255*",
+    "stack:10:4"
+   ],
+   [
+    "s2",
+    "Str255*",
+    "stack:14:4"
+   ],
+   [
+    "s1",
+    "Str255*",
+    "stack:18:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 18,
+  "noreturn": false,
+  "comment": "Lisa %_CAT string concat, variadic: caller pushes s1..sN, dest, word N; callee removes 6+4N bytes. Shown for N=3 (CODE 21); the CODE 15 call has N=2 (purge 14)"
+ },
+ "1:0x0470": {
+  "name": "_I_MUL4",
+  "params": [
+   [
+    "a",
+    "long",
+    "stack:8:4"
+   ],
+   [
+    "b",
+    "long",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "long",
+   "stack:8:4"
+  ],
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Lisa %I_MUL4: caller pushes a, then b; a*b overwrites a's slot (the result shares a's storage), b is popped; saves D0/D1"
+ },
+ "1:0x04b6": {
+  "name": "_I_DIV4",
+  "params": [
+   [
+    "dividend",
+    "long",
+    "stack:8:4"
+   ],
+   [
+    "divisor",
+    "long",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "long",
+   "stack:8:4"
+  ],
+  "purge": 4,
+  "noreturn": false,
+  "comment": "signed 32-bit DIV: caller pushes dividend, then divisor; the quotient overwrites the dividend's slot (the result shares its storage), divisor popped"
+ },
+ "1:0x04dc": {
+  "name": "IDIVMOD",
+  "params": [
+   [
+    "dividend",
+    "long",
+    "reg:D0"
+   ],
+   [
+    "divisor",
+    "long",
+    "reg:D1"
+   ]
+  ],
+  "ret": [
+   "long",
+   "reg:D1"
+  ],
+  "purge": 0,
+  "noreturn": false,
+  "comment": "register helper: signed 32/32 divide, quotient in D1, remainder in D0; saves D2-D6"
+ },
+ "1:0x0550": {
+  "name": "__SING",
+  "params": [
+   [
+    "element",
+    "short",
+    "stack:4:2"
+   ]
+  ],
+  "ret": null,
+  "purge": -2,
+  "noreturn": false,
+  "comment": "Lisa %_SING: element word -> stack set [size n][n bytes], n = 2*((e>>4)+1); SP drops by n (purge -2 for the 2-byte sets used here)"
+ },
+ "1:0x0592": {
+  "name": "__UNION",
+  "params": [
+   [
+    "sizeB",
+    "short",
+    "stack:4:2"
+   ],
+   [
+    "setB",
+    "ushort",
+    "stack:6:2"
+   ],
+   [
+    "sizeA",
+    "short",
+    "stack:8:2"
+   ],
+   [
+    "setA",
+    "ushort",
+    "stack:10:2"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Lisa %_UNION: A := A+B on stack sets (B pushed last), removes B; shown for 2-byte sets; result left at SP+4"
+ },
+ "1:0x05e2": {
+  "name": "__DIFF",
+  "params": [
+   [
+    "sizeB",
+    "short",
+    "stack:4:2"
+   ],
+   [
+    "setB",
+    "ushort",
+    "stack:6:2"
+   ],
+   [
+    "sizeA",
+    "short",
+    "stack:8:2"
+   ],
+   [
+    "setA",
+    "ushort",
+    "stack:10:2"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Lisa %_DIFF: A := A-B on stack sets, removes B; shown for 2-byte sets; result left at SP+4"
+ },
+ "1:0x0626": {
+  "name": "__ADJ",
+  "params": [
+   [
+    "newSize",
+    "short",
+    "stack:4:2"
+   ],
+   [
+    "setSize",
+    "short",
+    "stack:6:2"
+   ],
+   [
+    "setData",
+    "ushort",
+    "stack:8:2"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Lisa %_ADJ: stack set [size][data] -> raw data of newSize bytes; shown for 2->2; raw set left at SP+4"
+ },
+ "1:0x0684": {
+  "name": "GetAltScreenBase",
+  "params": [],
+  "ret": [
+   "Ptr",
+   "stack:4:4"
+  ],
+  "purge": 0,
+  "noreturn": false,
+  "comment": "FUNCTION: ScrnBase XOR 0x8000 (alternate page)"
+ },
+ "1:0x0692": {
+  "name": "EnsureAltScreen",
+  "params": [
+   [
+    "pageOption",
+    "short",
+    "stack:4:2"
+   ]
+  ],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "if pageOption = CurPageOption: RTS leaving the argument on the stack (the caller never pops it); else flushes volumes and re-_Launches with that page option"
+ },
+ "1:0x06ea": {
+  "name": "InstallFlipVBL",
+  "params": [
+   [
+    "flipRequest",
+    "uchar*",
+    "stack:8:4"
+   ],
+   [
+    "pageState",
+    "uchar*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 8,
+  "noreturn": false,
+  "comment": "NIL flipRequest: _VRemove the VBL task at 1:0x75c; else stores both pointers and links FlipVBLTask into VBLQueue with interrupts masked"
+ },
+ "1:0x072a": {
+  "name": "FlipVBLTask",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "VBL task: vblCount := 1; if *flipRequest: clear it, toggle bit 0 of *pageState, set/clear VIA ORA bit 6 (page select)"
+ },
+ "1:0x0772": {
+  "name": "SetDeskPattern",
+  "params": [
+   [
+    "pat",
+    "Pattern*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "copies the pattern to low-mem DeskPattern (0xA3C), the pattern the Window Manager paints the desktop with"
+ },
+ "1:0x0782": {
+  "name": "GetPicBytesProc",
+  "params": [
+   [
+    "dataPtr",
+    "Ptr",
+    "stack:6:4"
+   ],
+   [
+    "byteCount",
+    "short",
+    "stack:4:2"
+   ]
+  ],
+  "ret": null,
+  "purge": 6,
+  "noreturn": false,
+  "comment": "QuickDraw getPicProc: BlockMove byteCount bytes from the stream pointer at 0xA78 to dataPtr, advances 0xA78"
+ },
+ "1:0x0940": {
+  "name": "GetCrsrPin",
+  "params": [
+   [
+    "r",
+    "Rect*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "copies CrsrPin (0x834) to *r"
+ },
+ "2:0x00f4": {
+  "name": "ResetWMgrPort",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "_InitPort(WMgrPort), _RectRgn(GrayRgn, WMgrPort^.portRect)"
+ },
+ "3:0x0258": {
+  "name": "SoundVBLTask",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "VBL task (Vertical Retrace Manager calls it with A0 = task); saves D0-A4; returns by RTS"
+ },
+ "3:0x02ba": {
+  "name": "NoteToRate",
+  "params": [
+   [
+    "note",
+    "uchar",
+    "reg:D0b"
+   ],
+   [
+    "chan",
+    "SoundChannel*",
+    "reg:A2"
+   ]
+  ],
+  "ret": [
+   "ulong",
+   "reg:D0"
+  ],
+  "purge": 0,
+  "noreturn": false,
+  "comment": "bsr from the sound VBL task (3:0x258): note byte (high nibble octave, low nibble note, 12 = rest -> 0) plus transpose at chan+27 -> rate from soundFreqTable (3:0x560) >> (7-octave); clobbers D1, D4, A3"
+ },
+ "3:0x03d0": {
+  "name": "SynthWaveTone",
+  "params": [
+   [
+    "chan",
+    "SoundChannel*",
+    "reg:A2"
+   ],
+   [
+    "rate",
+    "ulong",
+    "reg:D1"
+   ],
+   [
+    "volMask",
+    "uchar",
+    "reg:D6b"
+   ]
+  ],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "jsr (chan+32) from SoundVBLTask; phase in chan+4/+6, waveform ptr chan+16; writes 370 samples to SoundBase+80; clobbers D0, D2-D5, D7, A0, A1"
+ },
+ "3:0x041a": {
+  "name": "SynthNoise",
+  "params": [
+   [
+    "chan",
+    "SoundChannel*",
+    "reg:A2"
+   ],
+   [
+    "rate",
+    "ulong",
+    "reg:D1"
+   ],
+   [
+    "volMask",
+    "uchar",
+    "reg:D6b"
+   ],
+   [
+    "phase",
+    "ushort",
+    "reg:D0w"
+   ]
+  ],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "jsr (chan+32) from SoundVBLTask; LFSR state chan+4, last sample chan+6; phase accumulator arrives in D0w (left by the caller, not reloaded); clobbers D0, D2-D5, D7, A1"
+ },
+ "4:0x001e": {
+  "name": "ShowAltPage",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "clears VIA vBufA bit 6 (alternate screen page)"
+ },
+ "4:0x002a": {
+  "name": "ShowMainPage",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "sets VIA vBufA bit 6 (main screen page)"
+ },
+ "4:0x0036": {
+  "name": "InitGapZone",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "builds a heap zone in the alternate-screen gap (ScrnBase+0x5580, bit 15 flipped; limit +0x2A80), saved at 0xA7C; _InitZone (MemFullDeath on error), SetZone(ApplZone), _MaxMem"
+ },
+ "4:0x0078": {
+  "name": "NewHandleGapFirst",
+  "params": [
+   [
+    "byteCount",
+    "long",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "Handle",
+   "stack:8:4"
+  ],
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal FUNCTION(size): Handle; NewHandle in the gap zone, else ApplZone, else MemFullDeath; leaves ApplZone current"
+ },
+ "4:0x00a0": {
+  "name": "NewHandleGapFirstAlloc",
+  "params": [
+   [
+    "byteCount",
+    "long",
+    "stack:8:4"
+   ]
+  ],
+  "ret": [
+   "Handle",
+   "reg:A0"
+  ],
+  "purge": 0,
+  "noreturn": false,
+  "comment": "bsr helper of 4:0x78; size past two return addresses; _NewHandle in the current zone; OSErr in D0, Z set on success"
+ },
+ "4:0x00a8": {
+  "name": "NewPtrGapFirst",
+  "params": [
+   [
+    "byteCount",
+    "long",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "Ptr",
+   "stack:8:4"
+  ],
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal FUNCTION(size): Ptr; NewPtr in the gap zone, else ApplZone, else SysZone, else MemFullDeath; leaves ApplZone current"
+ },
+ "4:0x00da": {
+  "name": "NewPtrGapFirstAlloc",
+  "params": [
+   [
+    "byteCount",
+    "long",
+    "stack:8:4"
+   ]
+  ],
+  "ret": [
+   "Ptr",
+   "reg:A0"
+  ],
+  "purge": 0,
+  "noreturn": false,
+  "comment": "bsr helper of 4:0xa8; _NewPtr in the current zone; OSErr in D0, Z set on success"
+ },
+ "4:0x00e2": {
+  "name": "DisposHandleAnyZone",
+  "params": [
+   [
+    "h",
+    "Handle",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal PROCEDURE(h): HandleZone+SetZone, DisposHandle, SetZone(ApplZone)"
+ },
+ "4:0x0100": {
+  "name": "DisposPtrAnyZone",
+  "params": [
+   [
+    "p",
+    "Ptr",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal PROCEDURE(p): PtrZone+SetZone, DisposPtr, SetZone(ApplZone)"
+ },
+ "4:0x011e": {
+  "name": "MemFullDeath",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": true,
+  "comment": "ShowMainPage, _SysError(-108 memFullErr), loops forever"
+ },
+ "4:0x0130": {
+  "name": "GetDetachedResource",
+  "params": [
+   [
+    "theType",
+    "ResType",
+    "stack:6:4"
+   ],
+   [
+    "theID",
+    "short",
+    "stack:4:2"
+   ]
+  ],
+  "ret": [
+   "Handle",
+   "stack:10:4"
+  ],
+  "purge": 6,
+  "noreturn": false,
+  "comment": "Pascal FUNCTION(type, id): Handle; GetResource in the gap zone, else ApplZone, else MemFullDeath; DetachResource; restores ApplZone"
+ },
+ "4:0x015e": {
+  "name": "GetDetachedResourceLoad",
+  "params": [
+   [
+    "theType",
+    "ResType",
+    "stack:10:4"
+   ],
+   [
+    "theID",
+    "short",
+    "stack:8:2"
+   ]
+  ],
+  "ret": [
+   "Handle",
+   "reg:A0"
+  ],
+  "purge": 0,
+  "noreturn": false,
+  "comment": "bsr helper of 4:0x130; _GetResource; ResErr in D0w, Z set when 0"
+ },
+ "4:0x032e": {
+  "name": "AppendChar",
+  "params": [
+   [
+    "ch",
+    "char",
+    "stack:9:1"
+   ],
+   [
+    "parentFrame",
+    "Ptr",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 6,
+  "noreturn": false,
+  "comment": "nested in FormatScore: appends ch (pushed as a word; the low byte) to the parent's Str255 at parentFrame-256"
+ },
+ "4:0x03ee": {
+  "name": "FormatScore",
+  "params": [
+   [
+    "score",
+    "long",
+    "stack:6:4"
+   ],
+   [
+    "state",
+    "GameState",
+    "stack:4:1"
+   ]
+  ],
+  "ret": [
+   "Str255*",
+   "stack:10:4"
+  ],
+  "purge": 6,
+  "noreturn": false,
+  "comment": "Lisa Pascal FUNCTION FormatScore(score: LONGINT; state): Str255. The caller pushes the address of a 256-byte temporary first (the string result), then score and state; the callee fills the temporary and pops 6, leaving the address on the stack as the result. state = gameState of the event (8..14) selects the format (points, time, distance)"
+ },
+ "4:0x064c": {
+  "name": "BlitRowMaskedSave",
+  "params": [
+   [
+    "dst",
+    "Ptr",
+    "reg:A0"
+   ],
+   [
+    "src",
+    "ushort*",
+    "reg:A1"
+   ],
+   [
+    "mask",
+    "ushort*",
+    "reg:A2"
+   ],
+   [
+    "save",
+    "ushort*",
+    "reg:A3"
+   ],
+   [
+    "wordsMinus1",
+    "short",
+    "reg:D6w"
+   ],
+   [
+    "shiftFlags",
+    "ulong",
+    "reg:D4"
+   ]
+  ],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "inner loop of DrawSpriteSaveUnder: one shifted masked row dst = (dst & ~mask) | src, old words to save; D4 bits 0-3 shift, bit 16 left-clipped, bit 17 no trailing word; advances A0-A3, clobbers D0-D3, D5"
+ },
+ "4:0x06aa": {
+  "name": "RestoreSpriteBackgrounds",
+  "params": [
+   [
+    "saveUnder",
+    "SpriteSaveRec*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal PROCEDURE(buf): restores one save-under buffer {word cols-1 (<0 empty); word rows-1; long screenAddr; words...}; row stride from ScreenRow"
+ },
+ "4:0x07b4": {
+  "name": "BlitRowOpaque",
+  "params": [
+   [
+    "dst",
+    "Ptr",
+    "reg:A0"
+   ],
+   [
+    "src",
+    "ushort*",
+    "reg:A1"
+   ],
+   [
+    "wordsMinus1",
+    "short",
+    "reg:D6w"
+   ],
+   [
+    "shiftFlags",
+    "ulong",
+    "reg:D4"
+   ]
+  ],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "inner loop of DrawSprite: like BlitRowMaskedSave without mask and save buffer; advances A0, A1, clobbers D0-D3, D5"
+ },
+ "4:0x0810": {
+  "name": "FillPatternBlock",
+  "params": [
+   [
+    "block",
+    "SpriteRectRec*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal PROCEDURE(rec): {word cols-1 (<0 skip); word rows-1; word patternRow; long screenAddr}; fills rows with the pattern byte at 0xA3C[(patternRow+i)&7] doubled to a word"
+ },
+ "4:0x085a": {
+  "name": "SetCrsrPin",
+  "params": [
+   [
+    "r",
+    "Rect*",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal PROCEDURE(VAR r: Rect): copies r to CrsrPin (0x834)"
+ },
+ "4:0x086c": {
+  "name": "SetMousePos",
+  "params": [
+   [
+    "pt",
+    "Point",
+    "stack:4:4"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal PROCEDURE(pt: Point): pt to MTemp, RawMouse, Mouse; CrsrNew := 1"
+ },
+ "4:0x08ec": {
+  "name": "AddClamp",
+  "params": [
+   [
+    "value",
+    "long",
+    "reg:D0"
+   ],
+   [
+    "vec",
+    "long*",
+    "reg:A1"
+   ],
+   [
+    "flags",
+    "uchar",
+    "reg:D4b"
+   ]
+  ],
+  "ret": [
+   "long",
+   "reg:D0"
+  ],
+  "purge": 0,
+  "noreturn": false,
+  "comment": "bsr from MoveActor: D4b <<= 2; {delta,min,max} from (A1)+; D0 = clamp(D0+delta) written back over delta; D4 bit 0 = hit min, bit 1 = hit max; A1 and D4 are outputs too. Custom storage models only D0, so callers see the helper through the call fixup WG_AddClamp (WGCallFixups.java), which injects these exact semantics in place of each BSR"
+ },
+ "5:0x0118": {
+  "name": "MaxFrameBufSize",
+  "params": [
+   [
+    "frames",
+    "SpinList**",
+    "stack:4:4"
+   ]
+  ],
+  "ret": [
+   "short",
+   "stack:8:2"
+  ],
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal FUNCTION(h): INTEGER: largest frame buffer size ((rowWords&0x7FFF)+1)*rows*2+8 over {word lastIdx; Handle[]}; running max in D5 is never initialised"
+ },
+ "8:0x0014": {
+  "name": "MiniMapResetPath",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "miniMapVars.pathPtr := miniMapPath (8:0xFE)"
+ },
+ "8:0x0020": {
+  "name": "MiniMapStartSegment",
+  "params": [
+   [
+    "steps",
+    "short",
+    "stack:6:2"
+   ],
+   [
+    "curved",
+    "short",
+    "stack:4:2"
+   ]
+  ],
+  "ret": null,
+  "purge": 4,
+  "noreturn": false,
+  "comment": "Pascal PROCEDURE(steps, curved): reads the next path record; straight: x,y and dx,dy = delta/steps; curved: centre and factor; advances pathPtr"
+ },
+ "8:0x0078": {
+  "name": "MiniMapPlotAndStep",
+  "params": [],
+  "ret": null,
+  "purge": 0,
+  "noreturn": false,
+  "comment": "XORs the mini-map dot (x>>7, y>>7) on both pages, then steps x,y (linear or rotation)"
+ },
+ "_callOverrides": {
+  "15:0x0110": {
+   "name": "__CAT2",
+   "ret": null,
+   "params": [
+    [
+     "count",
+     "short"
+    ],
+    [
+     "dest",
+     "Str255*"
+    ],
+    [
+     "s2",
+     "Str255*"
+    ],
+    [
+     "s1",
+     "Str255*"
+    ]
+   ],
+   "_why": "BiathlonDrawHUDNumber: the only 2-string %_CAT call (purge 14); __CAT's prototype is the 3-string form used in CODE 21"
+  }
+ },
+ "_comments": {
+  "17:0x08b0": "stickDir := ReadMouseStick(). The JSR A5@(754) at 0x1108ac carries a CALL_OVERRIDE_UNCONDITIONAL reference to jt_ReadMouseStick: without it Ghidra 12.3 drops the stack-slot result of this indirect call and shows \"stickDir = 0\" (minimal case in extracted/ghidra/repro).",
+  "18:0x0064": "CASE i OF 0,1,2: marchers with anim 3, VEIN 130 (0x74); 3,4,5: anim 4, VEIN 137+i (0x94)."
+ },
+ "_callRefs": {
+  "_why": "Ghidra 12.3 can drop a stack-slot FUNCTION result after an indirect JSR d(A5) through the jump table (minimal case in extracted/ghidra/repro). Every such call (82: every jump-table call whose callee returns in a stack slot) gets a CALL_OVERRIDE_UNCONDITIONAL reference to its jump-table entry, which makes it a direct call for the decompiler.",
+  "2:0x002a": "0x20002a",
+  "4:0x0196": "0x20012a",
+  "4:0x0d50": "0x20002a",
+  "4:0x1024": "0x2000fa",
+  "5:0x0038": "0x200202",
+  "5:0x006c": "0x2001c2",
+  "5:0x00fe": "0x20012a",
+  "5:0x0152": "0x20012a",
+  "5:0x01d4": "0x2000e2",
+  "5:0x020e": "0x20020a",
+  "5:0x0238": "0x20020a",
+  "5:0x0272": "0x2001c2",
+  "6:0x0206": "0x200242",
+  "6:0x02f2": "0x20012a",
+  "6:0x0306": "0x200122",
+  "7:0x09ce": "0x200242",
+  "7:0x0a16": "0x200242",
+  "7:0x11a8": "0x2002e2",
+  "8:0x0410": "0x200242",
+  "8:0x0438": "0x200242",
+  "8:0x0464": "0x200242",
+  "8:0x04b0": "0x200242",
+  "8:0x04e4": "0x200242",
+  "8:0x0584": "0x20012a",
+  "8:0x0622": "0x20012a",
+  "8:0x0640": "0x20012a",
+  "8:0x0a78": "0x2000b2",
+  "10:0x0076": "0x2000b2",
+  "14:0x00e8": "0x20029a",
+  "14:0x0142": "0x2002b2",
+  "14:0x0230": "0x2000b2",
+  "14:0x0736": "0x2002e2",
+  "15:0x0650": "0x20029a",
+  "15:0x06b2": "0x20029a",
+  "15:0x0702": "0x2002b2",
+  "15:0x076a": "0x200122",
+  "15:0x08f2": "0x200242",
+  "15:0x0b2c": "0x2000b2",
+  "15:0x0c20": "0x20012a",
+  "15:0x0c40": "0x2002f2",
+  "15:0x0d2a": "0x200222",
+  "15:0x0d4c": "0x200222",
+  "15:0x0d78": "0x200222",
+  "15:0x0e18": "0x200222",
+  "16:0x0026": "0x200282",
+  "16:0x003a": "0x200282",
+  "16:0x0064": "0x2001c2",
+  "16:0x0084": "0x2001c2",
+  "16:0x0096": "0x2001c2",
+  "16:0x00a8": "0x20028a",
+  "16:0x00c4": "0x20020a",
+  "16:0x00e6": "0x20020a",
+  "17:0x0034": "0x20020a",
+  "17:0x011a": "0x20029a",
+  "17:0x0150": "0x200242",
+  "17:0x01a0": "0x20029a",
+  "17:0x01d4": "0x200242",
+  "17:0x0240": "0x2002b2",
+  "17:0x08ac": "0x2002f2",
+  "17:0x0a28": "0x200222",
+  "17:0x0a54": "0x200222",
+  "17:0x0a84": "0x200222",
+  "17:0x0ab4": "0x200222",
+  "18:0x0036": "0x2000ea",
+  "18:0x007e": "0x20028a",
+  "18:0x009e": "0x20028a",
+  "18:0x00da": "0x20020a",
+  "18:0x031c": "0x20029a",
+  "18:0x0386": "0x20029a",
+  "18:0x047e": "0x2002b2",
+  "18:0x05ba": "0x2000fa",
+  "20:0x0018": "0x20010a",
+  "20:0x0034": "0x20009a",
+  "20:0x0040": "0x20007a",
+  "20:0x0052": "0x200072",
+  "20:0x007a": "0x2000a2",
+  "20:0x0094": "0x200082",
+  "20:0x00aa": "0x200052",
+  "20:0x00e6": "0x20008a",
+  "20:0x0102": "0x20008a",
+  "20:0x0114": "0x200092",
+  "21:0x0566": "0x200222"
+ }
+}

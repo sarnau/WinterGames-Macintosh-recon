@@ -1,0 +1,32 @@
+{%TYPES}
+WorldRecord = RECORD score: LongInt; name: Str19; country: Str3 END;
+RecordsFile = ARRAY [8..13] OF WorldRecord;
+RankEntry = RECORD player: INTEGER; score: LongInt END;
+{%VARS}
+white: Pattern;
+{%IMPL}
+CONST SND_RECORD = 18; SND_FINAL = 21; DLOG_RESULTS = 777;
+PROCEDURE SetSoundTable(table: Handle); EXTERNAL;
+PROCEDURE OpenRecordsFile(buf: Ptr); EXTERNAL;
+PROCEDURE CloseRecordsFile(buf: Ptr; write: BOOLEAN); EXTERNAL;
+PROCEDURE DrawRecordLine(recs: RecordsFile; event: SignedByte); EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE StopSound; EXTERNAL;
+PROCEDURE WaitTicksOrInput(flush: BOOLEAN; ticks: INTEGER); EXTERNAL;
+PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN); EXTERNAL;
+FUNCTION FormatScore(score: LongWords; kind: StateID): Str255; EXTERNAL;
+PROCEDURE NumToString(theNum: LongInt; VAR theString: Str255); EXTERNAL;
+PROCEDURE HUnlock(h: Handle); EXTERNAL;
+PROCEDURE HPurge(h: Handle); EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+FUNCTION OpenResFile(fileName: Str255): INTEGER; INLINE $A997;
+PROCEDURE FrameRect(r: Rect); INLINE $A8A1;
+PROCEDURE OffsetRect(VAR r: Rect; dh, dv: INTEGER); INLINE $A8A8;
+PROCEDURE ShowWindow(theWindow: WindowPtr); INLINE $A915;
+FUNCTION Button: BOOLEAN; INLINE $A974;
+PROCEDURE GetDItem(theDialog: DialogPtr; itemNo: INTEGER; VAR itemType: INTEGER;
+VAR item: Handle; VAR box: Rect); INLINE $A98D;
+PROCEDURE SetDItem(theDialog: DialogPtr; itemNo: INTEGER; itemType: INTEGER;
+item: Handle; box: Rect); INLINE $A98E;
+PROCEDURE GetIText(item: Handle; VAR text: Str255); INLINE $A990;
+PROCEDURE SetIText(item: Handle; text: Str255); INLINE $A98F;

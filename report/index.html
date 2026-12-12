@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Games reverse engineering</title>
+<meta name="claude:search" content="Overview report of a reverse-engineering project on a 1985 Macintosh sports game: copy protection removed, every resource format decoded and the 68000 code annotated in Ghidra. Opens with a map of all 235 functions by code segment, coloured by how cleanly each decompiles, followed by sections on the pipeline, protection, engine, annotation layers, open issues and how to rebuild. Black-and-white early-Mac look with dither patterns and one ice-blue accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical report for people who know Ghidra and the classic Mac
+   IDEA a 1985 Macintosh developer printout: 1-bit black on white, dither fills, bitmap headings
+   PICTURE the function map: every function of CODE 1-22 as a block sized by bytes, filled by decompiler status
+   COLOUR white / black ground and ink, ice blue #1f6fe0 for clean code, dither, hatch and dots for the rest
+   TYPE Pixelify Sans for headings and figures, IBM Plex Sans for text, Plex Mono for addresses
+   LAYOUT title + finding + figures across the top, map full width beneath; sections in two columns above 900px, one below */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#000,#f2f2f2);--mute:light-dark(#555,#a8a8a8);--rule:light-dark(#000,#f2f2f2);--ice:light-dark(#1f6fe0,#5b9bff);--soft:light-dark(#f1f5fc,#141b26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.fig-n{font-family:"Pixelify Sans","Chicago",monospace;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 16px;text-wrap:balance;max-width:22ch}
+h2{font-size:26px;line-height:1.15;margin:0 0 12px;text-wrap:balance}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.menubar{border-bottom:2px solid var(--rule);display:flex;gap:18px;align-items:center;padding:8px max(5vw,16px);font-family:"Pixelify Sans",monospace;font-size:15px;overflow-x:auto;white-space:nowrap;background:var(--bg)}
+.menubar a{text-decoration:none;flex:none}
+.menubar a:hover,.menubar a:focus-visible{background:var(--ink);color:var(--bg);outline:none}
+@media(min-width:900px){.menubar{position:sticky;top:0;z-index:5}}
+.lede{font-size:18px;max-width:64ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:0;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule);margin:24px 0 28px}
+.figs div{padding:12px 14px 12px 0}
+.fig-n{font-size:clamp(28px,4vw,40px);line-height:1;display:block}
+.figs span:last-child{font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.sw{width:22px;height:14px;border:1px solid var(--ink);display:inline-block}
+.clean{background:var(--ice)}
+.benign{background-image:radial-gradient(var(--ink) 1px,transparent 1.3px);background-size:4px 4px}
+.runtime{background-image:repeating-linear-gradient(45deg,var(--ink) 0 1.5px,transparent 1.5px 5px)}
+.original{background-image:conic-gradient(var(--ink) 25%,transparent 0 50%,var(--ink) 0 75%,transparent 0);background-size:4px 4px}
+.limit{background:var(--ink)}
+.map{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px;align-items:center}
+.map .lab{font-size:13px;white-space:nowrap;text-align:right}
+.map .lab b{font-family:"IBM Plex Mono",monospace;font-weight:400}
+.bar{display:flex;height:22px}
+.bar i{display:block;height:100%;border:1px solid var(--ink);margin-right:-1px;cursor:default}
+.bar i:hover,.bar i:focus-visible{outline:2px solid var(--ice);outline-offset:1px;z-index:1;position:relative}
+.tip{min-height:1.6em;font-size:14px;margin-top:12px;color:var(--mute)}
+@media(max-width:600px){.map{grid-template-columns:minmax(0,1fr)}.map .lab{text-align:left;margin-top:6px}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 48px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.rule{border-top:2px solid var(--rule)}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:8px 0 20px}
+.route div{border:2px solid var(--ink);margin-right:-2px;padding:12px 14px;position:relative;background:var(--bg)}
+.route div:nth-child(4){background:var(--soft)}
+.route b{font-family:"Pixelify Sans",monospace;font-size:19px;display:block;margin-bottom:4px}
+.route small{display:block;font-size:14px;color:var(--mute);line-height:1.4}
+@media(max-width:720px){.route{grid-template-columns:minmax(0,1fr)}.route div{margin:0 0 -2px}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent);vertical-align:top}
+th{border-bottom:2px solid var(--rule);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+ul{padding-left:20px;margin:0 0 12px}li{margin:3px 0;max-width:70ch}
+pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--ice);padding:12px 14px;font:13.5px/1.5 "IBM Plex Mono",monospace;margin:0 0 14px}
+.note{font-size:14px;color:var(--mute)}
+.copy{font:14px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin-bottom:8px}
+.copy:hover,.copy:focus-visible{background:var(--ink);color:var(--bg);outline:none}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:transform .12s}.bar i:hover{transform:translateY(-2px)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="menubar" aria-label="Sections">
+<a href="#map">Map</a><a href="#pipeline">Pipeline</a><a href="#protection">Protection</a><a href="#engine">Engine</a><a href="#ghidra">Ghidra layers</a><a href="#open">Open issues</a><a href="#bugs">Original bugs</a><a href="#rebuild">Rebuild</a><a href="#files">Files</a>
+</nav>
+
+<header class="band" id="map"><div class="wrap">
+<h1>Winter Games, fully annotated: 207 of 235 functions decompile clean</h1>
+<p class="lede">Epyx's 1985 Macintosh <i>Winter Games</i> has been taken apart from a single disk image: the copy protection is understood and removed, every resource format is decoded, and the 68000 code is loaded into Ghidra with names, Lisa Pascal prototypes, typed Toolbox calls, typed globals and resource structs. Each of the 28 functions that still decompile imperfectly has a documented cause, and no decompiler limitation is left open.</p>
+<div class="figs">
+<div><span class="fig-n">235</span><span>functions, all named</span></div>
+<div><span class="fig-n">137</span><span>prototypes with real parameter types</span></div>
+<div><span class="fig-n">461</span><span>Toolbox trap calls bound to 112 typed stubs</span></div>
+<div><span class="fig-n">42 / 45 / 36</span><span>A5 globals / structs / enums</span></div>
+<div><span class="fig-n">435</span><span>locals named in 145 functions</span></div>
+</div>
+<div class="legend" id="legend"></div>
+<div class="map" id="fmap" role="img" aria-label="Every function of CODE 1 to 22, one block per function, width proportional to its size in bytes"></div>
+<p class="tip" id="tip" aria-live="polite">Point at or tab to a block to see the function. Bar length is the segment's code size; the largest, CODE 4, is 4,046 bytes.</p>
+</div></header>
+
+<section class="band rule" id="pipeline"><div class="wrap">
+<h2>From a cracked disk image to an annotated decompile</h2>
+<div class="route">
+<div><b>Disk image</b><small>400K MFS DiskCopy 4.2 image of the 4am crack: System 2.0, MiniFinder, the game, 9 overlay files</small></div>
+<div><b>Unprotected build</b><small>Jump table stored decrypted, three protection segments and four mastering files removed, records file repaired</small></div>
+<div><b>ELF for Ghidra</b><small>CODE n placed at n&lt;&lt;16, A5 world at 0x200000, jump table in loaded form, symbols from MacsBug names</small></div>
+<div><b>Ghidra project</b><small>14 scripts apply prototypes, flow fixes, data, traps, names, globals, union facets and locals from JSON specs</small></div>
+</div>
+<div class="two">
+<div><p>Every step is a script in <code>tools/</code> driven by data in <code>docs/</code>, so the whole project rebuilds from the original image. Extraction produced every file fork, 488 resources, 254 sprites as PNG, 27 animated GIFs, WAV renders of all 56 sound entries and an annotated disassembly of every segment.</p></div>
+<div><p>The code is 21 Lisa Pascal segments (CODE 1–22, CODE 11 is empty) totalling 30.7 KB, plus three protection segments. MacsBug procedure names survived in the binary for only 19 routines: all 16 of the skating segment, which was compiled with MacsBug names on, Apple's <code>%INITHEAP</code>, and two routines in Setup and the kernel (<code>SETUPINT</code>, <code>STOPINT</code>) that had them switched on alone. In Ghidra every routine is named from its behaviour (<code>StartPageFlipper</code>, <code>SkateReadKeys</code>), and the 18 MacsBug names of the compiled routines stay on their addresses as secondary labels (<code>SETUPINT</code>, <code>GETJOY</code>). <code>docs/symbols.json</code> records them beside the names, as <code>["StartPageFlipper", "SETUPINT"]</code>, and the ELF builder gives Ghidra only the name, so it stays primary; <code>%INITHEAP</code> is the function's own name; the Pascal sources use the original names, so the compiler writes the 19 names as the game has them. The compiler was Apple's Lisa Workshop Pascal, not Lightspeed or Macintosh Pascal: the runtime in CODE 1 is Apple's PASLIB, matching the library source in Apple's released Lisa sources, from an earlier revision than the one released. The whole Pascal part of the kernel (CODE 4) was put through the real compiler in the LisaEm emulator. Lisa Pascal 3.26 from Workshop 3.0 turned out not to be Epyx’s compiler: it has no <code>BAND</code> and no functions returning a string, both of which the game’s code uses. Apple’s Workshop 3.9 update (Lisa Pascal V3.76 of April 1985, “a new Post-3.0 Pascal compiler” for Macintosh development) has both, and its code matches the game’s idioms. With it and the options <code>{$D-}</code>, <code>{$R-}</code>, <code>{$X-}</code> and <code>{$SC+}</code> (short-circuit <code>AND</code>), all 22 of the kernel’s Pascal procedures come out byte-for-byte identical to the game’s code, apart from the fields the linker fills in. Getting the last nine there settled details static analysis had left open: the order of the local variables, frames with a few bytes no code uses, a nested <code>WITH</code>, and FormatScore taking a record rather than a <code>LongInt</code>. The event overlay loader (CODE 5) followed: all six of its routines match too. The one difference that no source can explain is a <code>TST.B</code> that V3.76 puts before copying a value parameter and the game never has, so Epyx’s code generator was a slightly different version. The animation routines (CODE 6) match as well, all eight; along the way the compiler showed that the animation records are <code>PACKED</code>. The mouse-joystick segment (CODE 10), the volume dialog (CODE 13), the World Records screen (CODE 22), the judges’ panel (CODE 9), the start-up code (CODE 2), the World Records file (CODE 20), event selection (CODE 12), player registration (CODE 19), the results screen (CODE 21), the main program with its utility unit (CODE 1) and the Opening Ceremony (CODE 18) and all five events, Hot Dog (CODE 14), Ski Jump (CODE 17), Biathlon (CODE 15), the two skating events (CODE 7) and Bobsled (CODE 8 and 16), match too: every Pascal routine in the game. The last one to fall was a Hot Dog routine that came out with two address registers swapped, until tests showed how the compiler weighs <code>WITH</code> statements when it hands out registers. The skating segment is the only one compiled with MacsBug names on throughout (<code>{$D+}</code>), which is why it kept them; in Setup and the kernel the option was on for one routine each, and the sources do the same, calling those routines <code>SetupInt</code> and <code>StopInt</code>, so the compiler writes <code>SETUPINT</code> and <code>STOPINT</code> back as the game has them. The compiler also caught real mistakes in the reconstruction, now fixed: names that clash because Pascal ignores case (the type <code>GameState</code> and the variable <code>gameState</code>), and anonymous subrange parameter types. Getting this far took a fix to the emulator: LisaEm’s 68000 core mishandled a <code>MOVE</code> with an indexed source and an indexed destination, which the code generator uses to compact its output. Sources and results now go to and from the emulated Lisa by rewriting files inside its disk image, so nothing has to be typed in. The hand-written assembly is covered the other way round: six sources reconstructed from the bytes (the whole of CODE 1, 3 and 4, the assembly heads of CODE 7 and CODE 8, and the 22-byte routine ResetWMgrPort at the end of CODE 2) re-assemble to the original bytes, so every piece of assembly outside the copy-protection loader has a source that rebuilds it. A final full rebuild on 12 December 2026 confirmed all of it in one pass: the 20 Pascal units compile without errors, and all 150 routines match the game. 138 differ only in the words the linker fills in, and the other 12 differ only by the known <code>TST.B</code> (7 routines) or by the saved D3 register (5). The five assembly sources then written re-assemble to 9924 bytes, identical to the original; the sixth, for the tail of CODE 2, came after and verifies too.</p></div>
+</div>
+</div></section>
+
+<section class="band rule" id="protection"><div class="wrap two">
+<div>
+<h2>Copy protection: an encrypted jump table behind a nibble check</h2>
+<p>The only plain jump-table entry runs a loader (CODE 21494). It decrypts a disk-check segment (CODE 17886), which reads raw nibbles and wants a custom track with 60 or more sector IDs. On success the check decrypts the other 115 jump-table entries with the key block in CODE 23210; until then the program has no entry point into CODE 1–22.</p>
+<p>During the check the loader points the 68000 exception vectors and the A-line dispatcher at the ROM restart, so a debugger that catches a fault reboots the machine. A separate mode drives the Lisa floppy controller: the Mac XL path.</p>
+</div>
+<div>
+<h3>The crack and the clean build</h3>
+<ul>
+<li>The 4am crack ships the check segment already decrypted and replaces one call with two <code>NOP</code>s.</li>
+<li>The unprotected image stores the jump table decrypted and drops the loader, check, key block, "unauthorized copy" dialog and four hidden mastering files. Everything else is byte-identical.</li>
+<li>It also repairs the World Records file: it shipped as zeros, so a Biathlon or Bobsled time could never beat 0:00.0. The build writes default times: the game's own 99:59.9 for Biathlon, and 99:58.9 for Bobsled so that a crashed run (stored as 99:59.0) can't set a record.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band rule" id="engine"><div class="wrap">
+<h2>The engine: page flipping, a custom blitter and table-driven animation</h2>
+<div class="two">
+<div>
+<ul>
+<li><b>Display.</b> Draws straight into the Mac's two hardware video pages and flips them in a VBL task; QuickDraw is used only for text and dialogs.</li>
+<li><b>Sprites.</b> A masked blitter with save-under buffers draws <code>SPat</code> frames (8-byte header, image and mask planes, optional PackBits).</li>
+<li><b>Animation.</b> <code>SPIN</code> lists sprites, <code>ANIN</code>/<code>ASer</code> sequence them, <code>VEIN</code> gives each actor fixed-point motion with clamps and bounces, <code>LIMT</code> is the floor profile.</li>
+</ul>
+</div>
+<div>
+<ul>
+<li><b>Sound.</b> Music runs on the Sound Driver's four-tone synth from <code>SndT</code> byte code; effects are written into the hardware sound buffer by a VBL task. 18 national anthems, one per flag.</li>
+<li><b>Input.</b> The mouse doubles as a joystick (direction once it moves more than 32 px); skating uses QWE/ASD/ZXC as a keyboard stick.</li>
+<li><b>Events.</b> One overlay segment per event, sharing a 100-byte event area typed in Ghidra as the union <code>ev</code>.</li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section class="band rule" id="ghidra"><div class="wrap">
+<h2>What the Ghidra project carries, layer by layer</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Layer</th><th>Count</th><th>Spec</th><th>Applied by</th></tr></thead>
+<tbody id="layers"></tbody>
+</table>
+</div>
+<p class="note">Spec files are in <code>docs/</code>, scripts in <code>tools/ghidra/</code>. Read-only checks: <code>WGDecompHealth</code>, <code>WGCoverage</code>, <code>WGExportDecomp</code>, <code>WGShowDecomp</code>.</p>
+<h3>Local names, before and after: StepAnimation (CODE 6:0x84)</h3>
+<div class="two">
+<pre>// structs and prototype applied, locals not yet
+  ASerSeries *pAVar1;
+  uint uVar2;
+  uint uVar3;
+  uint uVar4;
+
+  pAVar1 = *anim-&gt;aser;
+  if (anim-&gt;nextTick &lt;= ticks) {
+    uVar2 = (*anim-&gt;aser)-&gt;last;
+    uVar3 = (uint)anim-&gt;cursor;
+    uVar4 = 1;
+    if ((anim-&gt;flags &amp; 0x80) != 0) {
+      uVar4 = 2;
+    }</pre>
+<pre>// with docs/locals.json applied
+  uint cursor;
+  uint local_D6w_76;
+  ASerSeries *series;
+  uint lastIdx;
+
+  series = *anim-&gt;aser;
+  if (anim-&gt;nextTick &lt;= ticks) {
+    lastIdx = (*anim-&gt;aser)-&gt;last;
+    cursor = (uint)anim-&gt;cursor;
+    local_D6w_76 = 1;
+    if ((anim-&gt;flags &amp; 0x80) != 0) {
+      local_D6w_76 = 2;
+    }</pre>
+</div>
+<p class="note">Verbatim decompiler output. The step size stays <code>local_D6w_76</code>: committing the other names re-split that register, so the rename did not apply.</p>
+</div></section>
+
+<section class="band rule" id="open"><div class="wrap two">
+<div>
+<h2>The 28 imperfect functions are explained, not unknown</h2>
+<p>Ten belong to the Pascal runtime, whose stack effect depends on data (<code>%_CAT</code>, the set operators, the main program's frame). Ten carry benign warnings, such as jumps to the no-return <code>MemFullDeath</code>. Eight read a register the original code never set. All are listed in <code>docs/decompiler_notes.md</code>.</p>
+</div>
+<div>
+<h3>Four Ghidra 12.3 limitations, all worked around</h3>
+<ul>
+<li><b>Jump-table calls:</b> through <code>JSR d16(A5)</code> to a <code>JMP</code> thunk the decompiler dropped a 1-byte stack-slot result (<code>stickDir = 0</code> in SkiJumpStepPhase, with a branch removed). A call-override reference at each of the 82 such sites fixes it. A minimal reproduction and an issue text are in <code>extracted/ghidra/repro/</code>.</li>
+<li><b>MoveActor:</b> the helper <code>AddClamp</code> returns flags in D4 and a pointer in A1 besides D0. A call fixup injects its exact p-code in place of each call, and both bounce blocks reappear.</li>
+<li><b>CASE tables:</b> jump-table overrides merged labels (OpeningInit showed 0–2 as <code>default</code>). Without them, once the tables are typed, Ghidra switches on the real variable with every label.</li>
+<li><b>Trap glue:</b> renaming a register a trap defines unbinds the trap. Parameter blocks are typed stack variables instead (<code>pb.ioNamePtr = fileName</code>).</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band rule" id="bugs"><div class="wrap two">
+<div>
+<h2>Bugs in the 1985 original</h2>
+<ul>
+<li>World Records shipped as zeros, so two events could never set a record (fixed in the unprotected build).</li>
+<li>Two <code>CASE</code> statements without <code>OTHERWISE</code> fall through with a stale register: an unexpected key in skating, an out-of-range item in event select.</li>
+<li><code>MaxFrameBufSize</code> never initialises its running maximum; Hot Dog draws its first frame with an unset tick; Biathlon scoring stores an unset D7.</li>
+</ul>
+</div>
+<div>
+<h3>Tie rules</h3>
+<p>Ties are never shared. A tied record time goes to the later player, because the comparison is "less than or equal". Rankings use a stable bubble sort, so tied results and tied medal scores keep player-number order.</p>
+</div>
+</div></section>
+
+<section class="band rule" id="rebuild"><div class="wrap">
+<h2>Rebuild everything from the original image</h2>
+<button class="copy" id="cp" type="button">Copy commands</button>
+<pre id="cmds">python3 tools/build_unprotected.py "Winter Games (4am crack).dc42" "Winter Games (unprotected).dc42"
+python3 tools/build_ghidra_elf.py "Winter Games (unprotected).dc42" extracted/ghidra docs/symbols.json
+# import extracted/ghidra/WinterGames.elf (default ELF loader), then run in tools/ghidra/:
+#  WinterGamesSetup, WinterGamesPascalProtos, WGSoundProtos, WGFixPascalReturns, WGFixCaseTables,
+#  WGCodeData, WGCallFixups, WGCodeGaps, globals_spec.py + WGApplyGlobals, WGApplyProtos (twice), WGApplyProtos docs/param_types.json,
+#  WGExportTrapSites + gen_trap_stubs.py + WGApplyMacTrapStubs, WGApplyFunctionNames,
+#  WGForceEventUnion, WGForcePlayerSlot, WGApplyLocals, WGApplyEquates
+# check the sources against the game (LisaEm at the Workshop prompt for the Pascal units):
+tools/recompile_all.sh OUTDIR
+python3 tools/reasm.py tools/reasm_specs/code1.json MainSegment.a --verify   # also code2, 3, 4, 7, 8</pre>
+<p class="note">The full order with arguments is in the project README.</p>
+</div></section>
+
+<section class="band rule" id="files"><div class="wrap">
+<h2>Where things are</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Path</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td><code>docs/architecture.md</code></td><td>Segment map, state machine, startup, rendering, input, globals, records file</td></tr>
+<tr><td><code>docs/protection.md</code></td><td>Loader, disk check, jump-table cipher, the crack, the unprotected build</td></tr>
+<tr><td><code>docs/animation_formats.md</code>, <code>sound.md</code></td><td>SPIN/ANIN/ASer/VEIN/LIMT/ManT/Sect formats; SndT music and effects</td></tr>
+<tr><td><code>docs/events.md</code></td><td>Controls, physics, scoring, medals and records of every event</td></tr>
+<tr><td><code>docs/source/HotDog.pas</code></td><td>The Hot Dog event (CODE 14) reconstructed as Lisa Pascal, each statement tied to its code address</td></tr>
+<tr><td><code>docs/source/SkiJump.pas</code></td><td>The Ski Jump event (CODE 17) reconstructed the same way</td></tr>
+<tr><td><code>docs/source/Biathlon.pas</code></td><td>The Biathlon event (CODE 15) reconstructed the same way</td></tr>
+<tr><td><code>docs/source/Bobsled.pas</code>, <code>BobsledHead.a</code></td><td>The Bobsled event (CODE 16 and CODE 8) reconstructed the same way; the assembly at the start of CODE 8 (the mini-map's state, its three routines and its path) as an assembly source that re-assembles to the original bytes</td></tr>
+<tr><td><code>docs/source/FigureSkating.pas</code>, <code>FigureSkatingHead.a</code></td><td>Figure and Free Skating (CODE 7) reconstructed the same way, under the developer's own procedure names; <code>UNOFFS</code> and the move graph (40 records, one of them unused) as an assembly source that re-assembles to the original bytes</td></tr>
+<tr><td><code>docs/source/Opening.pas</code></td><td>The Opening Ceremony (CODE 18) reconstructed the same way</td></tr>
+<tr><td><code>docs/source/Results.pas</code></td><td>Results, world records and medals (CODE 21) reconstructed the same way</td></tr>
+<tr><td><code>docs/source/Judges.pas</code>, <code>RecordsFile.pas</code>, <code>WorldRecords.pas</code></td><td>The judges' panel (CODE 9), the World Records file (CODE 20) and the records screen (CODE 22)</td></tr>
+<tr><td><code>docs/source/EventSelect.pas</code>, <code>Registration.pas</code>, <code>VolumeDialog.pas</code></td><td>Event select (CODE 12), player registration (CODE 19) and the volume dialog (CODE 13)</td></tr>
+<tr><td><code>docs/source/Overlay.pas</code>, <code>Animation.pas</code>, <code>MouseStick.pas</code></td><td>Overlay loader (CODE 5), animation stepper and LIMT floor (CODE 6), mouse joystick (CODE 10)</td></tr>
+<tr><td><code>docs/source/Main.pas</code>, <code>MainSegment.a</code></td><td>The main program (CODE 1): Pascal parts, and the whole segment as an assembly source that re-assembles to the original bytes</td></tr>
+<tr><td><code>docs/source/Kernel.pas</code>, <code>Kernel.a</code></td><td>The kernel (CODE 4): state machine, menu, turns and score formatting in Pascal, and the whole segment, sprite blitter included, as an assembly source that re-assembles to the original bytes</td></tr>
+<tr><td><code>docs/source/Setup.pas</code>, <code>SetupTail.a</code>, <code>SoundDriver.a</code></td><td>One-time setup (CODE 2), with the assembly routine at its end (ResetWMgrPort) as an assembly source, and the sound driver (CODE 3), an assembly source; both re-assemble to the original bytes</td></tr>
+<tr><td><code>docs/original_bugs.md</code></td><td>21 bugs and quirks in Epyx's code, with evidence and their effect on play</td></tr>
+<tr><td><code>docs/globals.md</code>, <code>decompiler_notes.md</code></td><td>Every A5 global and struct; the 28 imperfect functions and the worked-around limitations</td></tr>
+<tr><td><code>extracted/</code></td><td>Files, resources, images, sprites, GIFs, WAVs, disassembly, decompiled C per segment</td></tr>
+<tr><td><code>Winter Games/</code></td><td>The Ghidra project with <code>WinterGames.elf</code></td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<script>
+{
+const F = [[1,0,"%_BEGIN_main",4,"runtime"],[1,4,"Main",182,"runtime"],[1,202,"CompactMem",10,"clean"],[1,212,"GlueSetMemErr",10,"clean"],[1,226,"MaxMem",16,"clean"],[1,242,"NewHandle",12,"clean"],[1,254,"DisposHandle",10,"clean"],[1,264,"HLock",10,"clean"],[1,274,"HUnlock",10,"clean"],[1,284,"HPurge",10,"clean"],[1,294,"HNoPurge",10,"clean"],[1,304,"MoreMasters",6,"clean"],[1,310,"BlockMove",16,"clean"],[1,326,"Delay",14,"clean"],[1,340,"Restart",10,"clean"],[1,350,"FSOpen",58,"clean"],[1,408,"FSClose",28,"clean"],[1,436,"FSRead",4,"benign"],[1,440,"FSWrite",72,"benign"],[1,512,"GetFInfo",60,"clean"],[1,572,"Eject",34,"clean"],[1,606,"FlushVol",34,"clean"],[1,640,"Create",68,"clean"],[1,708,"FSDelete",38,"clean"],[1,746,"SetFPos",40,"clean"],[1,786,"OSEventAvail",28,"clean"],[1,814,"GetOSEvent",28,"clean"],[1,842,"SetSoundVol",124,"clean"],[1,966,"GetSoundVol",12,"clean"],[1,978,"NumToString",18,"clean"],[1,996,"__BEGIN",14,"runtime"],[1,1014,"__END",2,"clean"],[1,1016,"__INIT",12,"runtime"],[1,1028,"__TERM",8,"clean"],[1,1036,"__CAT",88,"runtime"],[1,1136,"_I_MUL4",58,"benign"],[1,1206,"_I_DIV4",38,"benign"],[1,1244,"IDIVMOD",104,"clean"],[1,1360,"__SING",66,"clean"],[1,1426,"__UNION",80,"runtime"],[1,1506,"__DIFF",68,"runtime"],[1,1574,"__ADJ",52,"runtime"],[1,1626,"_INITHEAP",32,"clean"],[1,1668,"GetAltScreenBase",14,"clean"],[1,1682,"EnsureAltScreen",88,"clean"],[1,1770,"InstallFlipVBL",64,"clean"],[1,1834,"FlipVBLTask",50,"clean"],[1,1906,"SetDeskPattern",16,"clean"],[1,1922,"GetPicBytesProc",32,"clean"],[1,1954,"WaitTicksOrInput",92,"clean"],[1,2046,"CopyAltPageToScreen",30,"clean"],[1,2076,"LoadPicFile",222,"clean"],[1,2298,"ClearBothPages",70,"clean"],[1,2368,"GetCrsrPin",18,"clean"],[2,0,"InitScreenPorts",62,"clean"],[2,62,"Setup",126,"clean"],[2,202,"StartPageFlipper",32,"clean"],[2,244,"ResetWMgrPort",22,"clean"],[3,0,"SetSoundTable",24,"clean"],[3,24,"StopSound",52,"clean"],[3,78,"PlaySound",124,"clean"],[3,202,"StartSoundDriver",98,"clean"],[3,300,"StopSoundDriver",34,"clean"],[3,600,"SoundVBLTask",446,"clean"],[3,698,"NoteToRate",46,"clean"],[3,976,"SynthWaveTone",74,"clean"],[3,1050,"SynthNoise",70,"clean"],[4,0,"StopPageFlipper",20,"clean"],[4,30,"ShowAltPage",12,"clean"],[4,42,"ShowMainPage",12,"clean"],[4,54,"InitGapZone",52,"benign"],[4,120,"NewHandleGapFirst",40,"benign"],[4,160,"NewHandleGapFirstAlloc",8,"clean"],[4,168,"NewPtrGapFirst",50,"benign"],[4,218,"NewPtrGapFirstAlloc",8,"clean"],[4,226,"DisposHandleAnyZone",30,"clean"],[4,256,"DisposPtrAnyZone",30,"clean"],[4,286,"MemFullDeath",18,"benign"],[4,304,"GetDetachedResource",46,"benign"],[4,350,"GetDetachedResourceLoad",20,"clean"],[4,370,"UnpackSpriteFrame",148,"clean"],[4,518,"GetSpriteFrame",94,"clean"],[4,612,"DisposeSpriteSet",70,"clean"],[4,682,"GetVEIN",46,"clean"],[4,732,"ReleaseAllVEIN",78,"clean"],[4,814,"AppendChar",74,"clean"],[4,888,"AppendDigit",30,"clean"],[4,918,"Append2Digits",88,"clean"],[4,1006,"FormatScore",310,"runtime"],[4,1330,"DrawScore",60,"clean"],[4,1390,"DrawSpriteSaveUnder",222,"clean"],[4,1612,"BlitRowMaskedSave",94,"clean"],[4,1706,"RestoreSpriteBackgrounds",52,"clean"],[4,1758,"DrawSprite",214,"clean"],[4,1972,"BlitRowOpaque",92,"clean"],[4,2064,"FillPatternBlock",74,"clean"],[4,2138,"SetCrsrPin",18,"clean"],[4,2156,"SetMousePos",26,"clean"],[4,2182,"MoveActor",102,"clean"],[4,2284,"AddClamp",34,"clean"],[4,2318,"OpenGameDialog",72,"clean"],[4,2390,"EndOfTurn",216,"clean"],[4,2606,"EnterMainMenu",24,"clean"],[4,2630,"SetState",178,"clean"],[4,2838,"RunMainMenu",142,"clean"],[4,2996,"RunSequencer",134,"clean"],[4,3130,"RunState",220,"clean"],[4,3380,"CloseEventOverlay",184,"clean"],[4,3564,"InitActor",92,"clean"],[4,3656,"BeginTurn",380,"clean"],[4,4038,"WaitForStart",132,"clean"],[5,0,"LoadIndexedResSet",156,"benign"],[5,156,"LoadSpriteSet",40,"clean"],[5,204,"SpriteSetHelper",76,"clean"],[5,280,"MaxFrameBufSize",100,"original"],[5,380,"LoadAnimSet",34,"clean"],[5,422,"OpenEventOverlay",300,"clean"],[6,0,"code6_start",58,"clean"],[6,58,"SetAnimation",74,"clean"],[6,132,"StepAnimation",344,"clean"],[6,476,"CurrentAnimFrame",60,"clean"],[6,536,"SelectLIMTSegment",60,"clean"],[6,596,"LoadLIMT",48,"clean"],[6,648,"ReleaseLIMT",22,"clean"],[6,670,"GroundHeightAt",132,"clean"],[7,0,"SkateResolveMoveOffset",30,"clean"],[7,1438,"SkateInit",142,"clean"],[7,1632,"SkateDrawClock",104,"clean"],[7,1746,"SkateSetupRun",226,"clean"],[7,1982,"SkateCleanup",70,"clean"],[7,2066,"SkateDrawFrame",668,"clean"],[7,2744,"SkateChooseJumpLanding",138,"clean"],[7,2892,"SkateLatchLandPress",74,"clean"],[7,2976,"SkateApplyTransition",162,"clean"],[7,3148,"SkateReadKeys",256,"original"],[7,3414,"SkateHandleInput",112,"clean"],[7,3536,"SkateEnterMove",408,"clean"],[7,3966,"SkateAdvanceFrame",220,"clean"],[7,4196,"SkateScore",360,"clean"],[7,4602,"SkateUpdateClock",142,"clean"],[7,4754,"SkatePlayRun",64,"clean"],[7,4828,"SkateMain",50,"clean"],[8,20,"MiniMapResetPath",12,"clean"],[8,32,"MiniMapStartSegment",88,"clean"],[8,120,"MiniMapPlotAndStep",134,"clean"],[8,406,"BobsledCleanup",138,"clean"],[8,544,"BobsledDrawHUD",118,"clean"],[8,662,"BobsledDrawFrame",630,"clean"],[8,1292,"BobsledReadInput",354,"clean"],[8,1646,"BobsledLoadSegment",242,"clean"],[8,1888,"BobsledTrackSection",156,"clean"],[8,2044,"BobsledNextSegment",26,"clean"],[8,2070,"BobsledAdvanceFrame",196,"clean"],[8,2266,"BobsledPlayRun",338,"clean"],[8,2604,"BobsledRun",146,"clean"],[8,2750,"BobsledMain",46,"clean"],[9,0,"DrawStringAt",44,"clean"],[9,44,"ShowJudgesScores",528,"clean"],[10,0,"PinMouseAroundCenter",64,"clean"],[10,64,"ResetMouseStick",36,"clean"],[10,100,"ReadMouseStick",242,"runtime"],[12,0,"EnterEventSelect",26,"clean"],[12,26,"StartCompetition",114,"clean"],[12,140,"RunEventSelect",472,"original"],[13,0,"EnterVolumeDialog",26,"clean"],[13,26,"UpdateVolumeRadios",114,"clean"],[13,140,"RunVolumeDialog",64,"clean"],[14,0,"HotDogInit",40,"clean"],[14,60,"HotDogCleanup",24,"clean"],[14,84,"HotDogDrawFrame",448,"clean"],[14,532,"HotDogReadKeys",282,"clean"],[14,826,"HotDogStepStunt",502,"clean"],[14,1340,"HotDogSetupRun",108,"clean"],[14,1448,"HotDogPlayRun",108,"original"],[14,1556,"HotDogScore",328,"clean"],[14,1884,"HotDogMain",42,"clean"],[15,0,"BiathlonInit",60,"clean"],[15,74,"BiathlonCleanup",22,"clean"],[15,96,"BiathlonDrawHUDLabel",132,"clean"],[15,228,"BiathlonDrawHUDNumber",182,"clean"],[15,414,"BiathlonDrawShotCounts",68,"clean"],[15,482,"BiathlonDrawPulse",34,"clean"],[15,516,"BiathlonDrawSpeedBar",160,"clean"],[15,676,"BiathlonDrawElapsedTime",118,"clean"],[15,794,"BiathlonDrawHUD",206,"clean"],[15,1034,"BiathlonCheckTargetHit",238,"clean"],[15,1272,"BiathlonFireShot",124,"clean"],[15,1396,"BiathlonSetTerrainPush",94,"clean"],[15,1490,"BiathlonStepFrame",590,"clean"],[15,2080,"BiathlonResetRunStats",32,"clean"],[15,2112,"BiathlonLoadSection",466,"clean"],[15,2618,"BiathlonSkiStroke",212,"clean"],[15,2830,"BiathlonSkiSection",338,"clean"],[15,3168,"BiathlonScore",454,"original"],[15,3668,"BiathlonMain",100,"clean"],[16,0,"BobsledInit",276,"clean"],[17,0,"SkiJumpInit",80,"clean"],[17,88,"SkiJumpCleanup",48,"clean"],[17,136,"SkiJumpDrawFrame",502,"clean"],[17,638,"SkiJumpRestoreSprites",24,"clean"],[17,662,"SkiJumpShowHill",108,"clean"],[17,782,"SkiJumpFlightView",158,"clean"],[17,954,"SkiJumpInRun",108,"clean"],[17,1062,"SkiJumpTakeOffAir",34,"clean"],[17,1096,"SkiJumpMissedTakeOff",28,"clean"],[17,1124,"SkiJumpLatchStickDir",92,"clean"],[17,1216,"SkiJumpCorrectWobble",134,"clean"],[17,1350,"SkiJumpMarkIconsDirty",20,"clean"],[17,1370,"SkiJumpUpdatePosture",134,"clean"],[17,1504,"SkiJumpUpdateDistance",322,"clean"],[17,1826,"SkiJumpApplyWobble",58,"clean"],[17,1884,"SkiJumpFlight",220,"clean"],[17,2104,"SkiJumpRunOut",110,"clean"],[17,2214,"SkiJumpStepPhase",70,"clean"],[17,2298,"SkiJumpPlay",60,"clean"],[17,2358,"SkiJumpScore",420,"clean"],[17,2860,"SkiJumpMain",70,"clean"],[18,0,"OpeningInit",460,"original"],[18,498,"OpeningCleanup",84,"clean"],[18,582,"OpeningParade",862,"original"],[18,1446,"OpeningRunParade",334,"original"],[18,1780,"OpeningMain",56,"clean"],[19,0,"EnterRegistration",138,"clean"],[19,160,"RegistrationUnhighlight",56,"clean"],[19,216,"RegistrationHighlightItem",174,"clean"],[19,390,"RunRegistration",610,"clean"],[20,0,"CloseRecordsFile",98,"clean"],[20,98,"OpenRecordsFile",194,"clean"],[20,310,"DrawStringInField",60,"clean"],[20,370,"DrawRecordLine",232,"clean"],[21,0,"CheckWorldRecords",420,"clean"],[21,444,"ComputeMedalStandings",172,"clean"],[21,620,"RunResultsDialog",1272,"clean"],[22,0,"EnterWorldRecords",102,"clean"],[22,120,"RunWorldRecords",210,"clean"]];
+const SEG = {1:"Main, runtime, glue",2:"Setup",3:"Sound engine",4:"Kernel",5:"Overlay loader",6:"Animation",7:"Skating",8:"Bobsled",9:"Judges' panel",10:"Mouse stick",12:"Event select",13:"Volume dialog",14:"Hot Dog",15:"Biathlon",16:"Bobsled init",17:"Ski Jump",18:"Opening",19:"Registration",20:"Records file",21:"Results",22:"World records"};
+const CAT = [["clean","Clean"],["benign","Benign warning"],["runtime","Pascal runtime"],["original","Original-code bug"],["limit","Ghidra limitation"]];
+const LBL = Object.fromEntries(CAT);
+const cnt = {}; F.forEach(f => cnt[f[4]] = (cnt[f[4]] || 0) + 1);
+document.getElementById("legend").innerHTML = CAT.map(([k, n]) => `<span><i class="sw ${k}"></i>${n} <b>${cnt[k] || 0}</b></span>`).join("");
+const segs = {}; F.forEach(f => (segs[f[0]] = segs[f[0]] || []).push(f));
+const tot = s => s.reduce((a, f) => a + f[3], 0);
+const max = Math.max(...Object.values(segs).map(tot));
+const map = document.getElementById("fmap");
+map.innerHTML = Object.keys(segs).map(Number).sort((a, b) => a - b).map(s => {
+  const list = segs[s], t = tot(list);
+  const blocks = list.map(f => `<i class="${f[4]}" tabindex="0" data-t="${f[2]} · CODE ${s}:0x${f[1].toString(16)} · ${f[3]} bytes · ${LBL[f[4]]}" style="width:${(f[3] / t * 100).toFixed(3)}%"></i>`).join("");
+  return `<div class="lab">${SEG[s]} <b>${s}</b></div><div><div class="bar" style="width:${(t / max * 100).toFixed(2)}%">${blocks}</div></div>`;
+}).join("");
+const tip = document.getElementById("tip");
+const show = e => { const t = e.target.closest("i[data-t]"); if (t) tip.textContent = t.dataset.t; };
+map.addEventListener("mouseover", show);
+map.addEventListener("focusin", show);
+map.addEventListener("click", show);
+const L = [["Function names and descriptions", "235", "symbols.json, function_notes.json", "WGApplyFunctionNames"], ["Original MacsBug names as secondary labels", "18", "symbols.json, function_notes.json", "WGApplyFunctionNames"], ["Lisa Pascal prototypes, typed parameters", "70", "param_types.json", "WinterGamesPascalProtos, WGApplyProtos"], ["Assembly prototypes (stack or register storage)", "67", "asm_protos.json", "WGApplyProtos"], ["Callee-pops RETURN overrides", "59", "derived from the code", "WGFixPascalReturns"], ["Pascal CASE tables (typed, recovered natively)", "10", "derived from the code", "WGFixCaseTables"], ["Call fixup (AddClamp)", "1", "in the script", "WGCallFixups"], ["Toolbox trap sites bound to typed stubs", "461", "trap_tools/trap_stubs.json", "WGApplyMacTrapStubs"], ["Jump-table calls with a stack-slot result (call overrides)", "82", "asm_protos.json _callRefs", "WGApplyProtos"], ["A5 globals / structs and unions", "42 / 45", "globals.json (from globals_spec.py)", "WGApplyGlobals"], ["Enums (282 values) on params, globals, fields, locals", "36", "enums.json", "WGApplyGlobals, WGApplyProtos, WGApplyLocals"], ["Sound-number equates", "30", "enums.json", "WGApplyEquates"], ["Event union pinned per segment", "6 segments", "in the script", "WGForceEventUnion"], ["players[0] scratch facet (Skating, Ski Jump)", "2 segments", "in the script", "WGForcePlayerSlot"], ["Typed data in code segments", "3,179 bytes", "in the script", "WGCodeData"], ["Remaining code bytes: MacsBug names, strings, pads, Pascal sets, records, dead code (0 undefined left)", "59 sites", "code_gaps.json", "WGCodeGaps"], ["Named local variables / typed parameter blocks", "435 / 11", "locals.json", "WGApplyLocals"]];
+document.getElementById("layers").innerHTML = L.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td><code>${r[2]}</code></td><td><code>${r[3]}</code></td></tr>`).join("");
+document.getElementById("cp").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText(document.getElementById("cmds").textContent); e.target.textContent = "Copied"; }
+  catch (err) { e.target.textContent = "Select the text to copy"; }
+});
+}
+</script>
+</body>
+</html>

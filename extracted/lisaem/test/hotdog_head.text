@@ -1,0 +1,41 @@
+{%TYPES}
+HotDogVars = RECORD points: INTEGER; phase: -128..127; atMarker: BOOLEAN;
+curStunt: -128..127; queuedStunt: -128..127; releaseState: -128..127;
+stuntCount: ARRAY [3..8] OF -128..127 END;
+EventVars = RECORD CASE INTEGER OF 8: (hotdog: HotDogVars) END;
+{%VARS}
+ev: EventVars;
+nextFrameTick: LongInt;
+frontPort, backPort: GrafPtr;
+{%IMPL}
+CONST OVL_HOT_DOG = 300;
+HDP_WAIT_START = 0; HDP_IN_RUN = 1; HDP_RAMP = 2; HDP_LAUNCH = 3;
+HDP_AIRBORNE = 4; HDP_LANDED = 5; HDP_CRASHED = 6;
+HDS_NONE = 0; HDS_POSE_Q = 3; HDS_POSE_Z = 4; HDS_POSE_C = 5; HDS_POSE_E = 6;
+HDS_SOMERSAULT_D = 7; HDS_SOMERSAULT_A = 8;
+HDR_HELD = 0; HDR_BAD_RELEASE = 1; HDR_CLEAN_RELEASE = 2; HDR_OVER_HELD = 3;
+SND300_STUNT_POSE_ZE = 2; SND300_BAD_RELEASE = 3; SND300_STUNT_POSE_QC = 4;
+SND300_STUNT_SOMERSAULT = 5; SND300_CHEER = 6; SND300_LANDING = 7;
+SND300_RUN_START = 8; SND300_CRASH = 9;
+MV_Y_AT_MAX = $0002; MV_X_AT_MAX = $0020; MV_X_ONLY = $0400; MV_Y_ONLY = $0800;
+mDownMask = 2; keyDownMask = 8; keyDown = 3; keyUp = 4;
+cmdKey = 256; charCodeMask = $FF;
+PROCEDURE OpenEventOverlay(baseID: INTEGER; bigLists: BOOLEAN; s: Str255); EXTERNAL;
+PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+PROCEDURE CopyAltPageToScreen; EXTERNAL;
+PROCEDURE CloseEventOverlay(baseID: INTEGER); EXTERNAL;
+FUNCTION ShowJudgesScores(base, y, maxScore: INTEGER): INTEGER; EXTERNAL;
+PROCEDURE InitActor(limtID, veinID, anim: INTEGER); EXTERNAL;
+PROCEDURE SetAnimation(VAR anim: AnimState; animIndex: INTEGER; aninList, spinList: ResList); EXTERNAL;
+FUNCTION CurrentAnimFrame(VAR anim: AnimState): Handle; EXTERNAL;
+FUNCTION GroundHeightAt(VAR m: Motion): BOOLEAN; EXTERNAL;
+PROCEDURE RestoreSpriteBackgrounds(save: SpriteSavePtr); EXTERNAL;
+PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER); EXTERNAL;
+PROCEDURE DrawSpriteSaveUnder(v, h: INTEGER; save: SpriteSavePtr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+FUNCTION GetOSEvent(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN; EXTERNAL;
+PROCEDURE Delay(numTicks: LongInt; VAR finalTicks: LongInt); EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE BeginTurn; EXTERNAL;
+PROCEDURE EndOfTurn; EXTERNAL;
+PROCEDURE WaitForStart; EXTERNAL;
+PROCEDURE GetPort(VAR port: GrafPtr); INLINE $A874;

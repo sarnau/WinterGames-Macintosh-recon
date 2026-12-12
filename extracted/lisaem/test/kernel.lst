@@ -1,0 +1,715 @@
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      22:34:22 11-Dec-87 
+
+    1       1 --   {$D-}
+    2       2 --   {$R-}
+    3       3 --   {$X-}
+    4       4 --   UNIT Kernel;
+    5       5 --   INTERFACE
+    6       6 --   CONST
+    7       7 --   ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+    8       8 --   ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+    9       9 --   ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+   10      10 --   ST_FINAL = 14;
+   11      11 --   everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+   12      12 --   TYPE
+   13      13 --   SignedByte = -128..127;
+   14      14 --   Ptr = ^SignedByte;
+   15      15 --   Handle = ^Ptr;
+   16      16 --   ProcPtr = Ptr;
+   17      17 --   Size = LongInt;
+   18      18 --   Str255 = STRING[255];
+   19      19 --   Str19 = STRING[19];
+   20      20 --   Str3 = STRING[3];
+   21      21 --   ResType = PACKED ARRAY [1..4] OF CHAR;
+   22      22 --   Pattern = PACKED ARRAY [0..7] OF 0..255;
+   23      23 --   Point = RECORD v, h: INTEGER END;
+   24      24 --   Rect = RECORD top, left, bottom, right: INTEGER END;
+   25      25 --   BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+   26      26 --   Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+   27      27 --   RgnPtr = ^Region;
+   28      28 --   RgnHandle = ^RgnPtr;
+   29      29 --   GrafPort = RECORD
+   30      30 --   device: INTEGER; portBits: BitMap; portRect: Rect;
+   31      31 --   visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+   32      32 --   pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+   33      33 --   txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+   34      34 --   fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+   35      35 --   picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+   36      36 --   END;
+   37      37 --   GrafPtr = ^GrafPort;
+   38      38 --   WindowPtr = GrafPtr;
+   39      39 --   DialogPtr = WindowPtr;
+   40      40 --   Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+   41      41 --   EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+   42      42 --   modifiers: INTEGER END;
+   43      43 --   StateID = 0..14;
+   44      44 --   StateSet = SET OF 0..15;
+   45      45 --   LongWords = RECORD CASE INTEGER OF
+   46      46 --   0: (all: LongInt);
+   47      47 --   1: (hi, lo: INTEGER);
+   48      48 --   2: (b0, b1, b2, b3: -128..127);
+   49      49 --   3: (c0, mins, secs, tenths: -128..127)
+   50      50 --   END;
+   51      51 --   PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+   52      52 --   flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+   53      53 --   ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+   54      54 --   ResPtr = ^ResRec;
+   55      55 --   ResList = ^ResPtr;
+   56      56 --   SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+   57      57 --   SpatPtr = ^SpatFrame;
+   58      58 --   SpatHandle = ^SpatPtr;
+   59      59 --   SpriteSavePtr = Ptr;
+   60      60 --   Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+   61      61 --   VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+   62      62 --   Motion = RECORD x, y: VeinAxis END;
+   63      63 --   MotionPtr = ^Motion;
+   64      64 --   MotionHandle = ^MotionPtr;
+   65      65 --   ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+   66      66 --   data: ARRAY [0..0] OF -128..127 END;
+   67      67 --   ASerPtr = ^ASerSeries;
+   68      68 --   ASerHandle = ^ASerPtr;
+   69      69 --   AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+   70      70 --   spin: ResList END;
+   71      71 --   GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+   72      72 --   anim: AnimState END;
+   73      73 --   VAR
+   74      74 --   players: ARRAY [1..8] OF PlayerRec;
+   75      75 --   attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+   76      76 --   pendingStates: StateSet;
+   77      77 --   compMode: 0..2;
+   78      78 --   showResults, competing, eventDone: BOOLEAN;
+   79      79 --   gameState, lastEvent: StateID;
+   80      80 --   curDialog: DialogPtr;
+   81      81 --   overlayRefNum: INTEGER;
+   82      82 --   frameUnpackBuf: SpatPtr;
+   83      83 --   player: GameObject;
+   84      84 --   sndTable: Handle;
+   85      85 --   animSet, spriteSet: ResList;
+   86      86 --   savedCrsrPin: Rect;
+   87      87 --   screenPort, altPort: GrafPort;
+   88      88 --   quitFlag: BOOLEAN;
+   89      89 --   watchCursor: Cursor;
+   90      90 --   theEvent: EventRecord;
+   91      91 --   shownPage: BOOLEAN;
+   92      92 --   flipRequest: BOOLEAN;
+   93      93 --   gray, black: Pattern;
+   94      94 --   PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+   95      95 --   PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+   96      96 --   PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+   97      97 --   PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+   98      98 --   PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+   99      99 --   PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+  100     100 --   PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+  101     101 --   PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+  102     102 --   PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+  103     103 --   PROCEDURE DrawString(s: Str255); INLINE $A884;
+  104     104 --   PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+  105     105 --   maskRgn: RgnHandle); INLINE $A8EC;
+  106     106 --   FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+  107     107 --   PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+  108     108 --   PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+  109     109 --   PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+  110     110 --   PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+  111     111 --   PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+  112     112 --   PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+  113     113 --   PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+  114     114 --   PROCEDURE InitCursor; INLINE $A850;
+  115     115 --   PROCEDURE HideCursor; INLINE $A852;
+  116     116 --   PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+  117     117 --   FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+  118     118 --   INLINE $A97C;
+  119     119 --   PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+  120     120 --   PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+  121     121 --   FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+  122     122 --   FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+  123     123 --   FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+  124     124 --   PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+  125     125 --   PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+  126     126 --   PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+  127     127 --   PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+  128     128 --   FUNCTION TickCount: LongInt; INLINE $A975;
+  129     129 --   PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+  130     130 --   PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+  131     131 --   PROCEDURE BlockMove(srcPtr, destPtr: Ptr; byteCount: Size);
+  132     132 --   PROCEDURE HUnlock(h: Handle);
+  133     133 --   PROCEDURE HPurge(h: Handle);
+  134     134 --   FUNCTION OSEventAvail(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN;
+  135     135 --   PROCEDURE InstallFlipVBL(request, page: Ptr);
+  136     136 --   FUNCTION GetAltScreenBase: Ptr;
+  137     137 --   PROCEDURE WaitTicksOrInput(flush: BOOLEAN; ticks: INTEGER);
+  138     138 --   PROCEDURE ClearBothPages(pat: Pattern);
+  139     139 --   PROCEDURE PlaySound(n: INTEGER);
+  140     140 --   PROCEDURE StopSound;
+  141     141 --   PROCEDURE SetAnimation(VAR anim: AnimState; animIndex: INTEGER; aninList, spinList: ResList);
+  142     142 --   PROCEDURE LoadLIMT(id, startIndex: INTEGER);
+  143     143 --   PROCEDURE LoadSpriteSet;
+  144     144 --   PROCEDURE StepAnimation;
+  145     145 --   PROCEDURE StartCompetition(mode: SignedByte; compete: BOOLEAN);
+  146     146 --   PROCEDURE EnterEventSelect;
+  147     147 --   PROCEDURE RunEventSelect;
+  148     148 --   PROCEDURE EnterRegistration;
+  149     149 --   PROCEDURE RunRegistration;
+  150     150 --   PROCEDURE EnterWorldRecords;
+  151     151 --   PROCEDURE RunWorldRecords;
+  152     152 --   PROCEDURE CheckWorldRecords;
+  153     153 --   PROCEDURE ComputeMedalStandings;
+  154     154 --   PROCEDURE RunResultsDialog;
+  155     155 --   PROCEDURE EnterVolumeDialog;
+  156     156 --   PROCEDURE RunVolumeDialog;
+  157     157 --   PROCEDURE OpeningInit;
+  158     158 --   PROCEDURE OpeningMain;
+  159     159 --   PROCEDURE SkiJumpInit;
+  160     160 --   PROCEDURE SkiJumpMain;
+  161     161 --   PROCEDURE HotDogInit;
+  162     162 --   PROCEDURE HotDogMain;
+  163     163 --   PROCEDURE BobsledInit;
+  164     164 --   PROCEDURE BobsledMain;
+  165     165 --   PROCEDURE SkateInit;
+  166     166 --   PROCEDURE SkateMain;
+  167     167 --   PROCEDURE BiathlonInit;
+  168     168 --   PROCEDURE biathlo1;
+  169     169 --   PROCEDURE ShowAltPage;
+  170     170 --   PROCEDURE DisposHandleAnyZone(h: Handle);
+  171     171 --   PROCEDURE DisposPtrAnyZone(p: Ptr);
+  172     172 --   PROCEDURE EndOfTurn;
+  173     173 --   PROCEDURE FillPatternBlock(area: Ptr);
+  174     174 --   PROCEDURE CloseEventOverlay(baseID: INTEGER);
+  175     175 --   PROCEDURE RunState;
+  176     176 --   FUNCTION GetDetachedResource(theType: ResType; theID: INTEGER): Handle;
+  177     177 --   PROCEDURE InitActor(limtID, veinID, anim: INTEGER);
+  178     178 --   PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN);
+  179     179 --   PROCEDURE SetState(s: StateID);
+  180     180 --   PROCEDURE InitGapZone;
+  181     181 --   PROCEDURE GetVEIN(VAR m: Motion; id: INTEGER);
+  182     182 --   PROCEDURE BeginTurn;
+  183     183 --   PROCEDURE ShowMainPage;
+  184     184 --   FUNCTION NewHandleGapFirst(logicalSize: Size): Handle;
+  185     185 --   FUNCTION NewPtrGapFirst(logicalSize: Size): Ptr;
+  186     186 --   PROCEDURE MemFullDeath;
+  187     187 --   PROCEDURE RestoreSpriteBackgrounds(save: SpriteSavePtr);
+  188     188 --   FUNCTION FormatScore(score: LongWords; kind: StateID): Str255;
+  189     189 --   PROCEDURE SetMousePos(h, v: INTEGER);
+  190     190 --   PROCEDURE SetCrsrPin(VAR r: Rect);
+  191     191 --   PROCEDURE DrawScore(score: LongInt; kind: StateID; h, v: INTEGER);
+  192     192 --   FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle;
+  193     193 --   PROCEDURE WaitForStart;
+  194     194 --   PROCEDURE StopInt;
+  195     195 --   PROCEDURE DisposeSpriteSet(list: ResList);
+  196     196 --   PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER);
+  197     197 --   PROCEDURE DrawSprite(v, h: INTEGER; area: Ptr; frame: Ptr;
+  198     198 --   VAR bits: BitMap);
+  199     199 --   PROCEDURE DrwSprSv(v, h: INTEGER; save: SpriteSavePtr; frame: Ptr;
+  200     200 --   VAR bits: BitMap);
+  201     201 --   IMPLEMENTATION
+  202     202 -- A PROCEDURE BlockMove; EXTERNAL;
+  203     203 -- A PROCEDURE HUnlock; EXTERNAL;
+  204     204 -- A PROCEDURE HPurge; EXTERNAL;
+  205     205 -- A FUNCTION OSEventAvail; EXTERNAL;
+  206     206 -- A PROCEDURE InstallFlipVBL; EXTERNAL;
+  207     207 -- A FUNCTION GetAltScreenBase; EXTERNAL;
+  208     208 -- A PROCEDURE WaitTicksOrInput; EXTERNAL;
+  209     209 -- A PROCEDURE ClearBothPages; EXTERNAL;
+  210     210 -- A PROCEDURE PlaySound; EXTERNAL;
+  211     211 -- A PROCEDURE StopSound; EXTERNAL;
+  212     212 -- A PROCEDURE SetAnimation; EXTERNAL;
+  213     213 -- A PROCEDURE LoadLIMT; EXTERNAL;
+  214     214 -- A PROCEDURE LoadSpriteSet; EXTERNAL;
+  215     215 -- A PROCEDURE StepAnimation; EXTERNAL;
+  216     216 -- A PROCEDURE StartCompetition; EXTERNAL;
+  217     217 -- A PROCEDURE EnterEventSelect; EXTERNAL;
+  218     218 -- A PROCEDURE RunEventSelect; EXTERNAL;
+  219     219 -- A PROCEDURE EnterRegistration; EXTERNAL;
+  220     220 -- A PROCEDURE RunRegistration; EXTERNAL;
+  221     221 -- A PROCEDURE EnterWorldRecords; EXTERNAL;
+  222     222 -- A PROCEDURE RunWorldRecords; EXTERNAL;
+  223     223 -- A PROCEDURE CheckWorldRecords; EXTERNAL;
+  224     224 -- A PROCEDURE ComputeMedalStandings; EXTERNAL;
+  225     225 -- A PROCEDURE RunResultsDialog; EXTERNAL;
+  226     226 -- A PROCEDURE EnterVolumeDialog; EXTERNAL;
+  227     227 -- A PROCEDURE RunVolumeDialog; EXTERNAL;
+  228     228 -- A PROCEDURE OpeningInit; EXTERNAL;
+  229     229 -- A PROCEDURE OpeningMain; EXTERNAL;
+  230     230 -- A PROCEDURE SkiJumpInit; EXTERNAL;
+  231     231 -- A PROCEDURE SkiJumpMain; EXTERNAL;
+  232     232 -- A PROCEDURE HotDogInit; EXTERNAL;
+  233     233 -- A PROCEDURE HotDogMain; EXTERNAL;
+  234     234 -- A PROCEDURE BobsledInit; EXTERNAL;
+  235     235 -- A PROCEDURE BobsledMain; EXTERNAL;
+  236     236 -- A PROCEDURE SkateInit; EXTERNAL;
+  237     237 -- A PROCEDURE SkateMain; EXTERNAL;
+  238     238 -- A PROCEDURE BiathlonInit; EXTERNAL;
+  239     239 -- A PROCEDURE biathlo1; EXTERNAL;
+  240     240 -- A PROCEDURE ShowAltPage; EXTERNAL;
+  241     241 -- A PROCEDURE ShowMainPage; EXTERNAL;
+  242     242 -- A PROCEDURE InitGapZone; EXTERNAL;
+  243     243 -- A FUNCTION NewHandleGapFirst; EXTERNAL;
+  244     244 -- A FUNCTION NewPtrGapFirst; EXTERNAL;
+  245     245 -- A PROCEDURE DisposHandleAnyZone; EXTERNAL;
+  246     246 -- A PROCEDURE DisposPtrAnyZone; EXTERNAL;
+  247     247 -- A PROCEDURE MemFullDeath; EXTERNAL;
+  248     248 -- A FUNCTION GetDetachedResource; EXTERNAL;
+  249     249 -- A PROCEDURE DrwSprSv; EXTERNAL;
+  250     250 -- A PROCEDURE RestoreSpriteBackgrounds; EXTERNAL;
+  251     251 -- A PROCEDURE DrawSprite; EXTERNAL;
+  252     252 -- A PROCEDURE FillPatternBlock; EXTERNAL;
+  253     253 -- A PROCEDURE SetCrsrPin; EXTERNAL;
+  254     254 -- A PROCEDURE SetMousePos; EXTERNAL;
+  255     255 -- A PROCEDURE MoveActor; EXTERNAL;
+  256     256 --   {$I g1.text}
+  257  1    1 --   {$D+}
+  258  1    2 -- A PROCEDURE StopInt;
+  259  1    3 0- A BEGIN
+  260  1    4 --   InstallFlipVBL(NIL, NIL);
+  261  1    5 --   ShowMainPage
+  262  1    6 -0 A END;
+  263  1    7 --   {$D-}
+  264  1    8 -- A PROCEDURE UnpackSpriteFrame(h: SpatHandle);
+  265  1    9 --   VAR
+  266  1   10 --   unused: INTEGER;
+  267  1   11 --   n: INTEGER;
+  268  1   12 --   src, dst: Ptr;
+  269  1   13 0- A BEGIN
+  270  1   14 --   WITH h^^ DO
+  271  1   15 --   n := BAND(words, $7FFF) * rows * 2;
+  272  1   16 --   src := @h^^.hOff;
+  273  1   17 --   dst := @frameUnpackBuf^.hOff;
+  274  1   18 --   BlockMove(src, dst, 8);
+  275  1   19 --   src := @h^^.data;
+  276  1   20 --   dst := @frameUnpackBuf^.data;
+  277  1   21 --   UnpackBits(src, dst, n);
+  278  1   22 --   UnpackBits(src, dst, n);
+  279  1   23 --   WITH frameUnpackBuf^ DO
+  280  1   24 --   words := BAND(words, $7FFF)
+  281  1   25 -0 A END;
+  282  1   26 -- A FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle;
+  283  1   27 --   VAR
+  284  1   28 --   h: SpatHandle;
+  285  1   29 0- A BEGIN
+  286  1   30 --   WITH list^^ DO
+  287  1   31 1-   BEGIN
+  288  1   32 --   IF (frame > last) OR (frame < 0) THEN
+  289  1   33 --   frame := 0;
+  290  1   34 --   h := SpatHandle(items[frame]);
+  291  1   35 --   WITH h^^ DO
+  292  1   36 --   IF BAND(words, $FFFF8000) <> 0 THEN
+  293  1   37 2-   BEGIN
+  294  1   38 --   UnpackSpriteFrame(h);
+  295  1   39 --   h := @frameUnpackBuf
+  296  1   40 -2   END
+  297  1   41 -1   END;
+  298  1   42 --   GetSpriteFrame := Handle(h)
+  299  1   43 -0 A END;
+  300  1   44 -- A PROCEDURE DisposeSpriteSet(list: ResList);
+  301  1   45 --   VAR
+  302  1   46 --   n, i: INTEGER;
+  303  1   47 0- A BEGIN
+  304  1   48 --   IF list = NIL THEN
+  305  1   49 --   EXIT(DisposeSpriteSet);
+  306  1   50 --   n := list^^.last;
+  307  1   51 --   FOR i := 0 TO n DO
+  308  1   52 --   DisposHandleAnyZone(list^^.items[i]);
+  309  1   53 --   DisposHandleAnyZone(Handle(list))
+  310  1   54 -0 A END;
+  311  1   55 -- A PROCEDURE GetVEIN(VAR m: Motion; id: INTEGER);
+  312  1   56 --   VAR
+  313  1   57 --   h: Handle;
+  314  1   58 0- A BEGIN
+  315  1   59 --   h := GetResource('VEIN', id);
+  316  1   60 --   m := MotionHandle(h)^^
+  317  1   61 -0 A END;
+  318  1   62 -- A PROCEDURE ReleaseAllVEIN(baseID: INTEGER);
+  319  1   63 --   VAR
+  320  1   64 --   n, i: INTEGER;
+  321  1   65 --   h: Handle;
+  322  1   66 0- A BEGIN
+  323  1   67 --   SetResLoad(FALSE);
+  324  1   68 --   n := CountResources('VEIN');
+  325  1   69 --   FOR i := 1 TO n DO
+  326  1   70 1-   BEGIN
+  327  1   71 --   h := GetIndResource('VEIN', i);
+  328  1   72 --   IF h <> NIL THEN
+  329  1   73 --   ReleaseResource(h)
+  330  1   74 -1   END;
+  331  1   75 --   SetResLoad(TRUE)
+  332  1   76 -0 A END;
+  333  1   77 -- A FUNCTION FormatScore(score: LongWords; kind: StateID): Str255;
+  334  1   78 --   VAR
+  335  1   79 --   s: Str255;
+  336  1   80 --   hundreds, tens, ones: INTEGER;
+  337  1   81 -- B PROCEDURE AppendChar(ch: CHAR);
+  338  1   82 --   VAR
+  339  1   83 --   len: -128..127;
+  340  1   84 0- B BEGIN
+  341  1   85 --   len := ORD(s[0]);
+  342  1   86 --   len := len + 1;
+  343  1   87 --   s[len] := ch;
+  344  1   88 --   s[0] := CHR(len)
+  345  1   89 -0 B END;
+  346  1   90 -- B PROCEDURE AppendDigit(d: INTEGER);
+  347  1   91 0- B BEGIN
+  348  1   92 --   AppendChar(CHR(d + 48))
+  349  1   93 -0 B END;
+  350  1   94 --   {$SC+}
+  351  1   95 -- B PROCEDURE Append2Digits(n: INTEGER; blankZero: BOOLEAN);
+  352  1   96 --   VAR
+  353  1   97 --   t: INTEGER;
+  354  1   98 0- B BEGIN
+  355  1   99 --   t := n DIV 10;
+  356  1  100 --   IF (t = 0) AND blankZero THEN
+  357  1  101 --   AppendChar(' ')
+  358  1  102 --   ELSE
+  359  1  103 --   AppendDigit(t);
+  360  1  104 --   AppendDigit(n MOD 10)
+  361  1  105 -0 B END;
+  362  1  106 0- A BEGIN
+  363  1  107 --   s := '';
+  364  1  108 1-   CASE kind OF
+  365  1  109 --   ST_BIATHLON, ST_BOBSLED:
+  366  1  110 2-   BEGIN
+  367  1  111 --   Append2Digits(score.b1, TRUE);
+  368  1  112 --   AppendChar(':');
+  369  1  113 --   Append2Digits(score.b2, FALSE);
+  370  1  114 --   AppendChar('.');
+  371  1  115 --   AppendDigit(score.b3)
+  372  1  116 -2   END;
+  373  1  117 --   ST_SKI_JUMP:
+  374  1  118 2-   BEGIN
+  375  1  119 --   hundreds := score.lo DIV 100;
+  376  1  120 --   tens := score.lo DIV 10 MOD 10;
+  377  1  121 --   ones := score.lo MOD 10;
+  378  1  122 --   Append2Digits(hundreds, TRUE);
+  379  1  123 --   AppendDigit(tens);
+  380  1  124 --   AppendChar('.');
+  381  1  125 --   AppendDigit(ones)
+  382  1  126 -2   END;
+  383  1  127 --   ST_HOT_DOG, ST_FIGURE, ST_FREE:
+  384  1  128 2-   BEGIN
+  385  1  129 --   Append2Digits(score.b3 DIV 10, TRUE);
+  386  1  130 --   AppendChar('.');
+  387  1  131 --   AppendDigit(score.b3 MOD 10)
+  388  1  132 -2   END;
+  389  1  133 --   ST_FINAL:
+  390  1  134 --   Append2Digits(score.b3, TRUE)
+  391  1  135 -1   END;
+  392  1  136 --   FormatScore := s
+  393  1  137 -0 A END;
+  394  1  138 -- A PROCEDURE DrawScore(score: LongInt; kind: StateID; h, v: INTEGER);
+  395  1  139 --   VAR
+  396  1  140 --   s: Str255;
+  397  1  141 0- A BEGIN
+  398  1  142 --   s := FormatScore(LongWords(score), kind);
+  399  1  143 --   MoveTo(h, v);
+  400  1  144 --   DrawString(s)
+  401  1  145 -0 A END;
+  402  1  146 --   
+  403  1  147 --   
+  404  1  148 --   
+  405  1  149 --   
+  406  1  150 --   
+  407  1  151 --   
+  408  1  152 --   
+  409  1  153 --   
+  410  1  154 --   
+  411  1  155 --   
+  412     257 --   {$I g2.text}
+  413  1    1 -- A PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN);
+  414  1    2 0- A BEGIN
+  415  1    3 --   flipRequest := FALSE;
+  416  1    4 --   ShowMainPage;
+  417  1    5 --   SetCrsrPin(savedCrsrPin);
+  418  1    6 --   SetPort(@screenPort);
+  419  1    7 --   IF clear THEN
+  420  1    8 1-   BEGIN
+  421  1    9 --   BackPat(gray);
+  422  1   10 --   EraseRect(screenPort.portRect)
+  423  1   11 -1   END;
+  424  1   12 --   curDialog := GetNewDialog(dlogID, NIL, WindowPtr(-1));
+  425  1   13 --   InitCursor
+  426  1   14 -0 A END;
+  427  1   15 -- A PROCEDURE EndOfTurn;
+  428  1   16 --   VAR
+  429  1   17 --   item: INTEGER;
+  430  1   18 0- A BEGIN
+  431  1   19 --   WHILE flipRequest DO ;
+  432  1   20 --   lastEvent := gameState;
+  433  1   21 --   SetEventMask(everyEvent - keyUpMask);
+  434  1   22 --   FlushEvents(everyEvent, 0);
+  435  1   23 --   IF eventDone THEN
+  436  1   24 --   SetState(ST_SEQUENCER)
+  437  1   25 --   ELSE
+  438  1   26 1-   BEGIN
+  439  1   27 --   IF competing THEN
+  440  1   28 --   WaitTicksOrInput(TRUE, 600);
+  441  1   29 --   ShowMainPage;
+  442  1   30 --   curPlayer := curPlayer + 1;
+  443  1   31 --   IF curPlayer <= numPlayers THEN
+  444  1   32 --   EXIT(EndOfTurn);
+  445  1   33 --   curPlayer := 1;
+  446  1   34 --   attempt := attempt + 1;
+  447  1   35 --   IF (attempt <= attemptsPerEvent) AND competing THEN
+  448  1   36 --   EXIT(EndOfTurn);
+  449  1   37 --   IF competing THEN
+  450  1   38 2-   BEGIN
+  451  1   39 --   eventDone := TRUE;
+  452  1   40 --   showResults := TRUE
+  453  1   41 -2   END
+  454  1   42 --   ELSE
+  455  1   43 2-   BEGIN
+  456  1   44 --   OpenGameDialog(900, FALSE);
+  457  1   45 --   ModalDialog(NIL, item);
+  458  1   46 --   DisposDialog(curDialog);
+  459  1   47 --   HideCursor;
+  460  1   48 --   eventDone := item <> 1
+  461  1   49 -2   END;
+  462  1   50 --   IF eventDone THEN
+  463  1   51 --   SetState(ST_SEQUENCER)
+  464  1   52 -1   END
+  465  1   53 -0 A END;
+  466  1   54 -- A PROCEDURE EnterMainMenu;
+  467  1   55 0- A BEGIN
+  468  1   56 --   gameState := ST_MAIN_MENU;
+  469  1   57 --   OpenGameDialog(300, TRUE)
+  470  1   58 -0 A END;
+  471  1   59 -- A PROCEDURE SetState(s: StateID);
+  472  1   60 --   VAR
+  473  1   61 --   unused: Rect;
+  474  1   62 0- A BEGIN
+  475  1   63 --   curPlayer := 0;
+  476  1   64 --   FlushEvents(everyEvent, 0);
+  477  1   65 --   SetCursor(watchCursor);
+  478  1   66 --   ShowMainPage;
+  479  1   67 --   SetPort(@screenPort);
+  480  1   68 --   gameState := s;
+  481  1   69 --   ClearBothPages(gray);
+  482  1   70 1-   CASE s OF
+  483  1   71 --   ST_MAIN_MENU: EnterMainMenu;
+  484  1   72 --   ST_SEQUENCER: ;
+  485  1   73 --   ST_EVENT_SELECT: EnterEventSelect;
+  486  1   74 --   ST_REGISTRATION: EnterRegistration;
+  487  1   75 --   ST_RECORDS: EnterWorldRecords;
+  488  1   76 --   ST_RESULTS: CheckWorldRecords;
+  489  1   77 --   ST_FINAL: ComputeMedalStandings;
+  490  1   78 --   ST_VOLUME: EnterVolumeDialog;
+  491  1   79 --   ST_OPENING: OpeningInit;
+  492  1   80 --   ST_SKI_JUMP: SkiJumpInit;
+  493  1   81 --   ST_HOT_DOG: HotDogInit;
+  494  1   82 2-   ST_BOBSLED: BEGIN
+  495  1   83 --   BobsledInit;
+  496  1   84 --   UnloadSeg(@BobsledInit)
+  497  1   85 -2   END;
+  498  1   86 --   ST_FREE: SkateInit;
+  499  1   87 --   ST_FIGURE: SkateInit;
+  500  1   88 --   ST_BIATHLON: BiathlonInit
+  501  1   89 -1   END
+  502  1   90 -0 A END;
+  503  1   91 -- A PROCEDURE RunMainMenu;
+  504  1   92 --   VAR
+  505  1   93 --   item: INTEGER;
+  506  1   94 0- A BEGIN
+  507  1   95 1-   REPEAT
+  508  1   96 --   ModalDialog(NIL, item)
+  509  1   97 -1   UNTIL item <> 1;
+  510  1   98 --   DisposDialog(curDialog);
+  511  1   99 1-   CASE item OF
+  512  1  100 --   9: quitFlag := TRUE;
+  513  1  101 --   7: SetState(ST_OPENING);
+  514  1  102 --   6: SetState(ST_RECORDS);
+  515  1  103 --   5: StartCompetition(2, FALSE);
+  516  1  104 --   2: StartCompetition(0, TRUE);
+  517  1  105 --   3: StartCompetition(1, TRUE);
+  518  1  106 --   4: StartCompetition(2, TRUE);
+  519  1  107 --   8: SetState(ST_VOLUME)
+  520  1  108 -1   END
+  521  1  109 -0 A END;
+  522  1  110 -- A PROCEDURE RunSequencer;
+  523  1  111 --   VAR
+  524  1  112 --   s: -128..127;
+  525  1  113 0- A BEGIN
+  526  1  114 --   IF showResults THEN
+  527  1  115 --   SetState(ST_RESULTS)
+  528  1  116 --   ELSE
+  529  1  117 1-   BEGIN
+  530  1  118 --   IF pendingStates <> [] THEN
+  531  1  119 --   FOR s := 0 TO 14 DO
+  532  1  120 --   IF s IN pendingStates THEN
+  533  1  121 2-   BEGIN
+  534  1  122 --   pendingStates := pendingStates - [s];
+  535  1  123 --   SetState(s);
+  536  1  124 --   EXIT(RunSequencer)
+  537  1  125 -2   END;
+  538  1  126 --   SetState(ST_MAIN_MENU)
+  539  1  127 -1   END
+  540  1  128 -0 A END;
+  541  1  129 -- A PROCEDURE RunState;
+  542  1  130 0- A BEGIN
+  543  1  131 --   UnloadSeg(@LoadSpriteSet);
+  544  1  132 1-   CASE gameState OF
+  545  1  133 --   ST_MAIN_MENU: RunMainMenu;
+  546  1  134 --   ST_SEQUENCER: RunSequencer;
+  547  1  135 --   ST_EVENT_SELECT: RunEventSelect;
+  548  1  136 --   ST_RESULTS, ST_FINAL:
+  549  1  137 --   RunResultsDialog;
+  550  1  138 --   ST_REGISTRATION: RunRegistration;
+  551  1  139 --   ST_RECORDS: RunWorldRecords;
+  552  1  140 --   ST_VOLUME: RunVolumeDialog;
+  553  1  141 --   ST_OPENING: OpeningMain;
+  554  1  142 --   ST_SKI_JUMP: SkiJumpMain;
+  555  1  143 --   ST_HOT_DOG: HotDogMain;
+  556  1  144 --   ST_BOBSLED: BobsledMain;
+  557  1  145 --   ST_FREE: SkateMain;
+  558  1  146 --   ST_FIGURE: SkateMain;
+  559  1  147 --   ST_BIATHLON: biathlo1
+  560  1  148 -1   END;
+  561  1  149 --   UnloadSeg(@SkiJumpMain);
+  562  1  150 --   UnloadSeg(@SkateMain);
+  563  1  151 --   UnloadSeg(@biathlo1);
+  564  1  152 --   UnloadSeg(@HotDogMain);
+  565  1  153 --   UnloadSeg(@BobsledMain);
+  566  1  154 --   UnloadSeg(@RunEventSelect);
+  567  1  155 --   UnloadSeg(@OpeningMain);
+  568  1  156 --   UnloadSeg(@RunResultsDialog);
+  569  1  157 --   UnloadSeg(@RunRegistration);
+  570  1  158 --   UnloadSeg(@RunWorldRecords);
+  571  1  159 --   UnloadSeg(@RunVolumeDialog);
+  572  1  160 --   UnloadSeg(@StepAnimation)
+  573  1  161 -0 A END;
+  574  1  162 --   
+  575  1  163 --   
+  576  1  164 --   
+  577  1  165 --   
+  578  1  166 --   
+  579  1  167 --   
+  580  1  168 --   
+  581  1  169 --   
+  582  1  170 --   
+  583     258 --   {$I g3.text}
+  584  1    1 -- A PROCEDURE CloseEventOverlay(baseID: INTEGER);
+  585  1    2 --   VAR
+  586  1    3 --   i: INTEGER;
+  587  1    4 --   r: Rect;
+  588  1    5 0- A BEGIN
+  589  1    6 --   StopSound;
+  590  1    7 --   FOR i := 0 TO 1 DO
+  591  1    8 1-   BEGIN
+  592  1    9 --   IF ORD(player.saveUnder[i]) < ORD(GetAltScreenBase) THEN
+  593  1   10 --   DisposPtrAnyZone(Ptr(player.saveUnder[i]));
+  594  1   11 --   player.saveUnder[i] := NIL
+  595  1   12 -1   END;
+  596  1   13 --   DisposeSpriteSet(spriteSet);
+  597  1   14 --   DisposeSpriteSet(animSet);
+  598  1   15 --   HUnlock(sndTable);
+  599  1   16 --   HPurge(sndTable);
+  600  1   17 --   ReleaseAllVEIN(baseID);
+  601  1   18 --   DisposPtrAnyZone(Ptr(frameUnpackBuf));
+  602  1   19 --   CloseResFile(overlayRefNum);
+  603  1   20 --   SetPort(@screenPort);
+  604  1   21 --   r := screenPort.portRect;
+  605  1   22 --   ClipRect(r);
+  606  1   23 --   SetPort(@altPort);
+  607  1   24 --   ClipRect(r)
+  608  1   25 -0 A END;
+  609  1   26 -- A PROCEDURE InitActor(limtID, veinID, anim: INTEGER);
+  610  1   27 --   VAR
+  611  1   28 --   i: INTEGER;
+  612  1   29 0- A BEGIN
+  613  1   30 --   IF animSet <> NIL THEN
+  614  1   31 --   SetAnimation(player.anim, anim, animSet, spriteSet);
+  615  1   32 --   GetVEIN(player.motion, veinID);
+  616  1   33 --   LoadLIMT(limtID, 0);
+  617  1   34 --   FOR i := 0 TO 1 DO
+  618  1   35 --   player.saveUnder[i]^ := -1
+  619  1   36 -0 A END;
+  620  1   37 -- A PROCEDURE BeginTurn;
+  621  1   38 --   VAR
+  622  1   39 --   r: Rect;
+  623  1   40 --   better, higherWins: BOOLEAN;
+  624  1   41 --   rgn: RgnHandle;
+  625  1   42 0- A BEGIN
+  626  1   43 --   ShowMainPage;
+  627  1   44 --   shownPage := TRUE;
+  628  1   45 --   higherWins := gameState IN [ST_HOT_DOG, ST_FIGURE, ST_SKI_JUMP, ST_FREE];
+  629  1   46 --   WITH players[curPlayer] DO
+  630  1   47 1-   BEGIN
+  631  1   48 --   IF attempt = 1 THEN
+  632  1   49 --   IF higherWins THEN
+  633  1   50 --   best.all := 0
+  634  1   51 --   ELSE
+  635  1   52 --   best.all := $00633B09
+  636  1   53 --   ELSE
+  637  1   54 2-   BEGIN
+  638  1   55 --   better := best.all < score.all;
+  639  1   56 --   IF higherWins = better THEN
+  640  1   57 --   best := score
+  641  1   58 -2   END;
+  642  1   59 --   score.all := 0
+  643  1   60 -1   END;
+  644  1   61 --   SetPort(@altPort);
+  645  1   62 --   ClipRect(altPort.portRect);
+  646  1   63 --   SetPort(@screenPort);
+  647  1   64 --   ClipRect(screenPort.portRect);
+  648  1   65 --   SetRect(r, 0, 327, 300, 342);
+  649  1   66 --   FillRect(r, black);
+  650  1   67 --   TextMode(11);
+  651  1   68 --   MoveTo(10, 339);
+  652  1   69 --   DrawString(players[curPlayer].name);
+  653  1   70 --   MoveTo(180, 339);
+  654  1   71 --   DrawString(players[curPlayer].country);
+  655  1   72 --   IF attempt > 1 THEN
+  656  1   73 --   DrawScore(players[curPlayer].best.all, gameState, 240, 339);
+  657  1   74 --   TextMode(9);
+  658  1   75 --   WITH screenPort DO
+  659  1   76 --   CopyBits(portBits, altPort.portBits, r, r, srcCopy, NIL);
+  660  1   77 --   SetPort(@screenPort);
+  661  1   78 --   rgn := NewRgn;
+  662  1   79 --   RectRgn(rgn, r);
+  663  1   80 --   DiffRgn(screenPort.clipRgn, rgn, rgn);
+  664  1   81 --   SetClip(rgn);
+  665  1   82 --   SetPort(@altPort);
+  666  1   83 --   SetClip(rgn);
+  667  1   84 --   DisposRgn(rgn)
+  668  1   85 -0 A END;
+  669  1   86 -- A PROCEDURE WaitForStart;
+  670  1   87 --   VAR
+  671  1   88 --   next: LongInt;
+  672  1   89 --   inverted: BOOLEAN;
+  673  1   90 --   r: Rect;
+  674  1   91 --   port: GrafPort;
+  675  1   92 --   unused: INTEGER;
+  676  1   93 0- A BEGIN
+  677  1   94 --   PlaySound(0);
+  678  1   95 --   SetRect(r, 0, 327, 300, 342);
+  679  1   96 --   OpenPort(@port);
+  680  1   97 --   SetPort(@port);
+  681  1   98 --   next := TickCount;
+  682  1   99 --   inverted := FALSE;
+  683  1  100 1-   REPEAT
+  684  1  101 --   IF next < TickCount THEN
+  685  1  102 2-   BEGIN
+  686  1  103 --   InvertRect(r);
+  687  1  104 --   next := next + 40;
+  688  1  105 --   inverted := NOT inverted
+  689  1  106 -2   END
+  690  1  107 -1   UNTIL OSEventAvail(10, theEvent);
+  691  1  108 --   IF inverted THEN
+  692  1  109 --   InvertRect(r);
+  693  1  110 --   ClosePort(@port);
+  694  1  111 --   StopSound
+  695  1  112 -0 A END;
+  696  1  113 --   END.
+  697  1  114 --   
+  698  1  115 --   
+  699  1  116 --   
+  700  1  117 --   
+  701  1  118 --   
+  702  1  119 --   
+  703  1  120 --   
+  704  1  121 --   
+  705  1  122 --   
+  706  1  123 --   
+  707     259 --   
+  708     260 --   
+  709     261 --   
+
+Elapsed time: 27.460 seconds.
+
+Compilation complete - no errors found.  709 lines.

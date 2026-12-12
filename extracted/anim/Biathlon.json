@@ -1,0 +1,1261 @@
+{
+ "ANIN": {
+  "400": {
+   "id": 400,
+   "name": null,
+   "size": 12,
+   "count": 5,
+   "ids": [
+    400,
+    401,
+    402,
+    403,
+    404
+   ],
+   "trailing_bytes": 0,
+   "missing_ASer": []
+  }
+ },
+ "SPIN": {
+  "400": {
+   "id": 400,
+   "name": null,
+   "size": 50,
+   "count": 24,
+   "ids": [
+    400,
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    412,
+    413,
+    420,
+    421,
+    422,
+    423,
+    424,
+    425,
+    430,
+    440,
+    441,
+    9999
+   ],
+   "trailing_bytes": 0,
+   "missing_SPat": [],
+   "sprites": [
+    {
+     "index": 0,
+     "SPat": 400,
+     "hot_x": -46,
+     "hot_y": -62,
+     "width": 96,
+     "height": 64,
+     "has_mask": true
+    },
+    {
+     "index": 1,
+     "SPat": 401,
+     "hot_x": -52,
+     "hot_y": -61,
+     "width": 112,
+     "height": 63,
+     "has_mask": true
+    },
+    {
+     "index": 2,
+     "SPat": 402,
+     "hot_x": -58,
+     "hot_y": -62,
+     "width": 128,
+     "height": 64,
+     "has_mask": true
+    },
+    {
+     "index": 3,
+     "SPat": 403,
+     "hot_x": -63,
+     "hot_y": -68,
+     "width": 128,
+     "height": 68,
+     "has_mask": true
+    },
+    {
+     "index": 4,
+     "SPat": 404,
+     "hot_x": -47,
+     "hot_y": -63,
+     "width": 112,
+     "height": 69,
+     "has_mask": true
+    },
+    {
+     "index": 5,
+     "SPat": 405,
+     "hot_x": -46,
+     "hot_y": -62,
+     "width": 96,
+     "height": 67,
+     "has_mask": true
+    },
+    {
+     "index": 6,
+     "SPat": 406,
+     "hot_x": -54,
+     "hot_y": -61,
+     "width": 112,
+     "height": 63,
+     "has_mask": true
+    },
+    {
+     "index": 7,
+     "SPat": 407,
+     "hot_x": -62,
+     "hot_y": -62,
+     "width": 128,
+     "height": 64,
+     "has_mask": true
+    },
+    {
+     "index": 8,
+     "SPat": 408,
+     "hot_x": -66,
+     "hot_y": -64,
+     "width": 128,
+     "height": 66,
+     "has_mask": true
+    },
+    {
+     "index": 9,
+     "SPat": 409,
+     "hot_x": -49,
+     "hot_y": -63,
+     "width": 112,
+     "height": 65,
+     "has_mask": true
+    },
+    {
+     "index": 10,
+     "SPat": 410,
+     "hot_x": -51,
+     "hot_y": -62,
+     "width": 112,
+     "height": 73,
+     "has_mask": true
+    },
+    {
+     "index": 11,
+     "SPat": 411,
+     "hot_x": -51,
+     "hot_y": -59,
+     "width": 112,
+     "height": 70,
+     "has_mask": true
+    },
+    {
+     "index": 12,
+     "SPat": 412,
+     "hot_x": -50,
+     "hot_y": -57,
+     "width": 112,
+     "height": 68,
+     "has_mask": true
+    },
+    {
+     "index": 13,
+     "SPat": 413,
+     "hot_x": -50,
+     "hot_y": -49,
+     "width": 112,
+     "height": 60,
+     "has_mask": true
+    },
+    {
+     "index": 14,
+     "SPat": 420,
+     "hot_x": -58,
+     "hot_y": -62,
+     "width": 128,
+     "height": 72,
+     "has_mask": true
+    },
+    {
+     "index": 15,
+     "SPat": 421,
+     "hot_x": -51,
+     "hot_y": -63,
+     "width": 112,
+     "height": 73,
+     "has_mask": true
+    },
+    {
+     "index": 16,
+     "SPat": 422,
+     "hot_x": -47,
+     "hot_y": -66,
+     "width": 112,
+     "height": 78,
+     "has_mask": true
+    },
+    {
+     "index": 17,
+     "SPat": 423,
+     "hot_x": -57,
+     "hot_y": -61,
+     "width": 112,
+     "height": 75,
+     "has_mask": true
+    },
+    {
+     "index": 18,
+     "SPat": 424,
+     "hot_x": -48,
+     "hot_y": -66,
+     "width": 96,
+     "height": 79,
+     "has_mask": true
+    },
+    {
+     "index": 19,
+     "SPat": 425,
+     "hot_x": -53,
+     "hot_y": -64,
+     "width": 112,
+     "height": 75,
+     "has_mask": true
+    },
+    {
+     "index": 20,
+     "SPat": 430,
+     "hot_x": -18,
+     "hot_y": -16,
+     "width": 48,
+     "height": 34,
+     "has_mask": true
+    },
+    {
+     "index": 21,
+     "SPat": 440,
+     "hot_x": -14,
+     "hot_y": 0,
+     "width": 32,
+     "height": 24,
+     "has_mask": false
+    },
+    {
+     "index": 22,
+     "SPat": 441,
+     "hot_x": -15,
+     "hot_y": 0,
+     "width": 32,
+     "height": 26,
+     "has_mask": false
+    },
+    {
+     "index": 23,
+     "SPat": 9999,
+     "hot_x": 0,
+     "hot_y": 0,
+     "width": 64,
+     "height": 42,
+     "has_mask": true
+    }
+   ]
+  }
+ },
+ "Sect": {
+  "400": {
+   "id": 400,
+   "name": "B-map",
+   "size": 66,
+   "last_index": 31,
+   "sections": [
+    "flat",
+    "down",
+    "up",
+    "flat",
+    "down",
+    "up",
+    "flat",
+    "shoot",
+    "down",
+    "up",
+    "flat",
+    "down",
+    "up",
+    "flat",
+    "shoot",
+    "down",
+    "up",
+    "flat",
+    "down",
+    "up",
+    "flat",
+    "shoot",
+    "down",
+    "up",
+    "flat",
+    "down",
+    "up",
+    "flat",
+    "shoot",
+    "down",
+    "up",
+    "flat"
+   ],
+   "raw": [
+    0,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    3,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    3,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    3,
+    2,
+    1,
+    0,
+    2,
+    1,
+    0,
+    3,
+    2,
+    1,
+    0
+   ]
+  }
+ },
+ "VEIN": {
+  "400": {
+   "id": 400,
+   "name": "B-flat",
+   "size": 56,
+   "x": {
+    "accel": {
+     "raw": -768,
+     "value": -0.01171875
+    },
+    "vel": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmax": {
+     "raw": 393216,
+     "value": 6.0
+    },
+    "pos": {
+     "raw": 2097152,
+     "value": 32.0
+    },
+    "pmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pmax": {
+     "raw": 33554432,
+     "value": 512.0
+    }
+   },
+   "y": {
+    "accel": {
+     "raw": 32768,
+     "value": 0.5
+    },
+    "vel": {
+     "raw": 524288,
+     "value": 8.0
+    },
+    "vmin": {
+     "raw": -524288,
+     "value": -8.0
+    },
+    "vmax": {
+     "raw": 524288,
+     "value": 8.0
+    },
+    "pos": {
+     "raw": 13697024,
+     "value": 209.0
+    },
+    "pmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pmax": {
+     "raw": 20316160,
+     "value": 310.0
+    }
+   }
+  },
+  "401": {
+   "id": 401,
+   "name": "B-up",
+   "size": 56,
+   "x": {
+    "accel": {
+     "raw": -3072,
+     "value": -0.046875
+    },
+    "vel": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmax": {
+     "raw": 393216,
+     "value": 6.0
+    },
+    "pos": {
+     "raw": 2097152,
+     "value": 32.0
+    },
+    "pmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pmax": {
+     "raw": 33554432,
+     "value": 512.0
+    }
+   },
+   "y": {
+    "accel": {
+     "raw": 32768,
+     "value": 0.5
+    },
+    "vel": {
+     "raw": 131072,
+     "value": 2.0
+    },
+    "vmin": {
+     "raw": -524288,
+     "value": -8.0
+    },
+    "vmax": {
+     "raw": 524288,
+     "value": 8.0
+    },
+    "pos": {
+     "raw": 16646144,
+     "value": 254.0
+    },
+    "pmin": {
+     "raw": 2097152,
+     "value": 32.0
+    },
+    "pmax": {
+     "raw": 20316160,
+     "value": 310.0
+    }
+   }
+  },
+  "402": {
+   "id": 402,
+   "name": "B-down",
+   "size": 56,
+   "x": {
+    "accel": {
+     "raw": -512,
+     "value": -0.0078125
+    },
+    "vel": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmax": {
+     "raw": 393216,
+     "value": 6.0
+    },
+    "pos": {
+     "raw": 1310720,
+     "value": 20.0
+    },
+    "pmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pmax": {
+     "raw": 33554432,
+     "value": 512.0
+    }
+   },
+   "y": {
+    "accel": {
+     "raw": 8192,
+     "value": 0.125
+    },
+    "vel": {
+     "raw": 131072,
+     "value": 2.0
+    },
+    "vmin": {
+     "raw": -262144,
+     "value": -4.0
+    },
+    "vmax": {
+     "raw": 262144,
+     "value": 4.0
+    },
+    "pos": {
+     "raw": 9830400,
+     "value": 150.0
+    },
+    "pmin": {
+     "raw": 2097152,
+     "value": 32.0
+    },
+    "pmax": {
+     "raw": 20316160,
+     "value": 310.0
+    }
+   }
+  },
+  "403": {
+   "id": 403,
+   "name": "B-shoot",
+   "size": 56,
+   "x": {
+    "accel": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vel": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmax": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pos": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pmax": {
+     "raw": 33554432,
+     "value": 512.0
+    }
+   },
+   "y": {
+    "accel": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vel": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "vmin": {
+     "raw": -65536,
+     "value": -1.0
+    },
+    "vmax": {
+     "raw": 655360,
+     "value": 10.0
+    },
+    "pos": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pmin": {
+     "raw": 0,
+     "value": 0.0
+    },
+    "pmax": {
+     "raw": 7864320,
+     "value": 120.0
+    }
+   }
+  }
+ },
+ "LIMT": {
+  "400": {
+   "id": 400,
+   "name": "bFlat",
+   "size": 8,
+   "points": [
+    {
+     "y": 209,
+     "x": 0
+    },
+    {
+     "y": 209,
+     "x": 540
+    }
+   ]
+  },
+  "401": {
+   "id": 401,
+   "name": "bUp",
+   "size": 12,
+   "points": [
+    {
+     "y": 254,
+     "x": 0
+    },
+    {
+     "y": 254,
+     "x": 256
+    },
+    {
+     "y": 170,
+     "x": 580
+    }
+   ]
+  },
+  "402": {
+   "id": 402,
+   "name": "bDown",
+   "size": 8,
+   "points": [
+    {
+     "y": 145,
+     "x": 0
+    },
+    {
+     "y": 280,
+     "x": 540
+    }
+   ]
+  },
+  "403": {
+   "id": 403,
+   "name": "bShoot",
+   "size": 8,
+   "points": [
+    {
+     "y": 340,
+     "x": 0
+    },
+    {
+     "y": 340,
+     "x": 512
+    }
+   ]
+  }
+ },
+ "ASer": {
+  "400": {
+   "id": 400,
+   "name": null,
+   "size": 16,
+   "flags": 5,
+   "flags_decoded": {
+    "forward": true,
+    "backward": false,
+    "wrap": true,
+    "pingpong": false,
+    "pairs": false,
+    "other": 0
+   },
+   "delay_ticks": 10,
+   "last_index": 11,
+   "data_hex": "00ff0102030405ff06070809",
+   "items": [
+    {
+     "index": 0,
+     "frame": 0,
+     "ticks": 10,
+     "SPat": 400
+    },
+    {
+     "index": 1,
+     "op": "jump",
+     "rel": -1,
+     "target": 0
+    },
+    {
+     "index": 2,
+     "frame": 1,
+     "ticks": 10,
+     "SPat": 401
+    },
+    {
+     "index": 3,
+     "frame": 2,
+     "ticks": 10,
+     "SPat": 402
+    },
+    {
+     "index": 4,
+     "frame": 3,
+     "ticks": 10,
+     "SPat": 403
+    },
+    {
+     "index": 5,
+     "frame": 4,
+     "ticks": 10,
+     "SPat": 404
+    },
+    {
+     "index": 6,
+     "frame": 5,
+     "ticks": 10,
+     "SPat": 405
+    },
+    {
+     "index": 7,
+     "op": "jump",
+     "rel": -1,
+     "target": 6
+    },
+    {
+     "index": 8,
+     "frame": 6,
+     "ticks": 10,
+     "SPat": 406
+    },
+    {
+     "index": 9,
+     "frame": 7,
+     "ticks": 10,
+     "SPat": 407
+    },
+    {
+     "index": 10,
+     "frame": 8,
+     "ticks": 10,
+     "SPat": 408
+    },
+    {
+     "index": 11,
+     "frame": 9,
+     "ticks": 10,
+     "SPat": 409
+    }
+   ],
+   "trailing_bytes": 0,
+   "anin_indices": [
+    0
+   ],
+   "playback": {
+    "end": "cycle",
+    "spin_list": 400,
+    "frames": [
+     {
+      "cursor": 0,
+      "frame": 0,
+      "SPat": 400,
+      "ticks": 10
+     },
+     {
+      "cursor": 0,
+      "frame": 0,
+      "SPat": 400,
+      "ticks": 10
+     },
+     {
+      "cursor": 0,
+      "frame": 0,
+      "SPat": 400,
+      "ticks": 10
+     },
+     {
+      "cursor": 2,
+      "frame": 1,
+      "SPat": 401,
+      "ticks": 10
+     },
+     {
+      "cursor": 3,
+      "frame": 2,
+      "SPat": 402,
+      "ticks": 10
+     },
+     {
+      "cursor": 4,
+      "frame": 3,
+      "SPat": 403,
+      "ticks": 10
+     },
+     {
+      "cursor": 5,
+      "frame": 4,
+      "SPat": 404,
+      "ticks": 10
+     },
+     {
+      "cursor": 6,
+      "frame": 5,
+      "SPat": 405,
+      "ticks": 10
+     },
+     {
+      "cursor": 6,
+      "frame": 5,
+      "SPat": 405,
+      "ticks": 10
+     },
+     {
+      "cursor": 6,
+      "frame": 5,
+      "SPat": 405,
+      "ticks": 10
+     },
+     {
+      "cursor": 8,
+      "frame": 6,
+      "SPat": 406,
+      "ticks": 10
+     },
+     {
+      "cursor": 9,
+      "frame": 7,
+      "SPat": 407,
+      "ticks": 10
+     },
+     {
+      "cursor": 10,
+      "frame": 8,
+      "SPat": 408,
+      "ticks": 10
+     },
+     {
+      "cursor": 11,
+      "frame": 9,
+      "SPat": 409,
+      "ticks": 10
+     },
+     {
+      "cursor": 0,
+      "frame": 0,
+      "SPat": 400,
+      "ticks": 10
+     },
+     {
+      "cursor": 2,
+      "frame": 1,
+      "SPat": 401,
+      "ticks": 10
+     },
+     {
+      "cursor": 3,
+      "frame": 2,
+      "SPat": 402,
+      "ticks": 10
+     },
+     {
+      "cursor": 4,
+      "frame": 3,
+      "SPat": 403,
+      "ticks": 10
+     },
+     {
+      "cursor": 5,
+      "frame": 4,
+      "SPat": 404,
+      "ticks": 10
+     },
+     {
+      "cursor": 6,
+      "frame": 5,
+      "SPat": 405,
+      "ticks": 10
+     }
+    ]
+   },
+   "gif": "Biathlon_ASer_400.gif"
+  },
+  "401": {
+   "id": 401,
+   "name": null,
+   "size": 12,
+   "flags": 5,
+   "flags_decoded": {
+    "forward": true,
+    "backward": false,
+    "wrap": true,
+    "pingpong": false,
+    "pairs": false,
+    "other": 0
+   },
+   "delay_ticks": 10,
+   "last_index": 7,
+   "data_hex": "10ff111213ff0e0f",
+   "items": [
+    {
+     "index": 0,
+     "frame": 16,
+     "ticks": 10,
+     "SPat": 422
+    },
+    {
+     "index": 1,
+     "op": "jump",
+     "rel": -1,
+     "target": 0
+    },
+    {
+     "index": 2,
+     "frame": 17,
+     "ticks": 10,
+     "SPat": 423
+    },
+    {
+     "index": 3,
+     "frame": 18,
+     "ticks": 10,
+     "SPat": 424
+    },
+    {
+     "index": 4,
+     "frame": 19,
+     "ticks": 10,
+     "SPat": 425
+    },
+    {
+     "index": 5,
+     "op": "jump",
+     "rel": -1,
+     "target": 4
+    },
+    {
+     "index": 6,
+     "frame": 14,
+     "ticks": 10,
+     "SPat": 420
+    },
+    {
+     "index": 7,
+     "frame": 15,
+     "ticks": 10,
+     "SPat": 421
+    }
+   ],
+   "trailing_bytes": 0,
+   "anin_indices": [
+    1
+   ],
+   "playback": {
+    "end": "cycle",
+    "spin_list": 400,
+    "frames": [
+     {
+      "cursor": 0,
+      "frame": 16,
+      "SPat": 422,
+      "ticks": 10
+     },
+     {
+      "cursor": 0,
+      "frame": 16,
+      "SPat": 422,
+      "ticks": 10
+     },
+     {
+      "cursor": 0,
+      "frame": 16,
+      "SPat": 422,
+      "ticks": 10
+     },
+     {
+      "cursor": 2,
+      "frame": 17,
+      "SPat": 423,
+      "ticks": 10
+     },
+     {
+      "cursor": 3,
+      "frame": 18,
+      "SPat": 424,
+      "ticks": 10
+     },
+     {
+      "cursor": 4,
+      "frame": 19,
+      "SPat": 425,
+      "ticks": 10
+     },
+     {
+      "cursor": 4,
+      "frame": 19,
+      "SPat": 425,
+      "ticks": 10
+     },
+     {
+      "cursor": 4,
+      "frame": 19,
+      "SPat": 425,
+      "ticks": 10
+     },
+     {
+      "cursor": 6,
+      "frame": 14,
+      "SPat": 420,
+      "ticks": 10
+     },
+     {
+      "cursor": 7,
+      "frame": 15,
+      "SPat": 421,
+      "ticks": 10
+     },
+     {
+      "cursor": 0,
+      "frame": 16,
+      "SPat": 422,
+      "ticks": 10
+     },
+     {
+      "cursor": 2,
+      "frame": 17,
+      "SPat": 423,
+      "ticks": 10
+     },
+     {
+      "cursor": 3,
+      "frame": 18,
+      "SPat": 424,
+      "ticks": 10
+     },
+     {
+      "cursor": 4,
+      "frame": 19,
+      "SPat": 425,
+      "ticks": 10
+     }
+    ]
+   },
+   "gif": "Biathlon_ASer_401.gif"
+  },
+  "402": {
+   "id": 402,
+   "name": null,
+   "size": 13,
+   "flags": 133,
+   "flags_decoded": {
+    "forward": true,
+    "backward": false,
+    "wrap": true,
+    "pingpong": false,
+    "pairs": true,
+    "other": 0
+   },
+   "delay_ticks": 6,
+   "last_index": 8,
+   "data_hex": "0a06fe0b060c060d28",
+   "items": [
+    {
+     "index": 0,
+     "frame": 10,
+     "ticks": 6,
+     "SPat": 410
+    },
+    {
+     "index": 2,
+     "op": "jump",
+     "rel": -2,
+     "target": 0
+    },
+    {
+     "index": 3,
+     "frame": 11,
+     "ticks": 6,
+     "SPat": 411
+    },
+    {
+     "index": 5,
+     "frame": 12,
+     "ticks": 6,
+     "SPat": 412
+    },
+    {
+     "index": 7,
+     "frame": 13,
+     "ticks": 40,
+     "SPat": 413
+    }
+   ],
+   "trailing_bytes": 0,
+   "anin_indices": [
+    2
+   ],
+   "playback": {
+    "end": "cycle",
+    "spin_list": 400,
+    "frames": [
+     {
+      "cursor": 0,
+      "frame": 10,
+      "SPat": 410,
+      "ticks": 6
+     },
+     {
+      "cursor": 0,
+      "frame": 10,
+      "SPat": 410,
+      "ticks": 6
+     },
+     {
+      "cursor": 0,
+      "frame": 10,
+      "SPat": 410,
+      "ticks": 6
+     },
+     {
+      "cursor": 3,
+      "frame": 11,
+      "SPat": 411,
+      "ticks": 6
+     },
+     {
+      "cursor": 5,
+      "frame": 12,
+      "SPat": 412,
+      "ticks": 6
+     },
+     {
+      "cursor": 7,
+      "frame": 13,
+      "SPat": 413,
+      "ticks": 40
+     },
+     {
+      "cursor": 0,
+      "frame": 10,
+      "SPat": 410,
+      "ticks": 6
+     }
+    ]
+   },
+   "gif": "Biathlon_ASer_402.gif"
+  },
+  "403": {
+   "id": 403,
+   "name": null,
+   "size": 5,
+   "flags": 0,
+   "flags_decoded": {
+    "forward": false,
+    "backward": false,
+    "wrap": false,
+    "pingpong": false,
+    "pairs": false,
+    "other": 0
+   },
+   "delay_ticks": 60,
+   "last_index": 0,
+   "data_hex": "14",
+   "items": [
+    {
+     "index": 0,
+     "frame": 20,
+     "ticks": 60,
+     "SPat": 430
+    }
+   ],
+   "trailing_bytes": 0,
+   "anin_indices": [
+    3
+   ],
+   "playback": {
+    "end": "manual",
+    "spin_list": 400,
+    "frames": [
+     {
+      "cursor": 0,
+      "frame": 20,
+      "SPat": 430,
+      "ticks": 60
+     }
+    ]
+   },
+   "gif": "Biathlon_ASer_403.gif"
+  },
+  "404": {
+   "id": 404,
+   "name": "heart",
+   "size": 6,
+   "flags": 1,
+   "flags_decoded": {
+    "forward": true,
+    "backward": false,
+    "wrap": false,
+    "pingpong": false,
+    "pairs": false,
+    "other": 0
+   },
+   "delay_ticks": 12,
+   "last_index": 1,
+   "data_hex": "1516",
+   "items": [
+    {
+     "index": 0,
+     "frame": 21,
+     "ticks": 12,
+     "SPat": 440
+    },
+    {
+     "index": 1,
+     "frame": 22,
+     "ticks": 12,
+     "SPat": 441
+    }
+   ],
+   "trailing_bytes": 0,
+   "anin_indices": [
+    4
+   ],
+   "playback": {
+    "end": "hold",
+    "spin_list": 400,
+    "frames": [
+     {
+      "cursor": 0,
+      "frame": 21,
+      "SPat": 440,
+      "ticks": 12
+     },
+     {
+      "cursor": 1,
+      "frame": 22,
+      "SPat": 441,
+      "ticks": 12
+     }
+    ]
+   },
+   "gif": "Biathlon_ASer_404.gif"
+  }
+ }
+}

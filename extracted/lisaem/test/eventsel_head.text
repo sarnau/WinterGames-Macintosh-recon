@@ -1,0 +1,18 @@
+{%TYPES}
+ControlRecord = PACKED RECORD nextControl: Handle; contrlOwner: WindowPtr;
+contrlRect: Rect; contrlVis, contrlHilite: 0..255; contrlValue, contrlMin,
+contrlMax: INTEGER; contrlDefProc: Handle; contrlData: Handle; contrlAction: ProcPtr;
+contrlRfCon: LongInt; contrlTitle: Str255 END;
+ControlPtr = ^ControlRecord;
+ControlHandle = ^ControlPtr;
+{%IMPL}
+CONST ST_EVENTSELECT = 3; MODE_ALL = 0; MODE_SOME = 1; MODE_ONE = 2;
+ctrlItem = 4; btnCtrl = 0; checkBoxProc = 1;
+PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN); EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+PROCEDURE GetDItem(theDialog: DialogPtr; itemNo: INTEGER; VAR itemType: INTEGER;
+VAR item: Handle; VAR box: Rect); INLINE $A98D;
+PROCEDURE MoveControl(theControl: ControlHandle; h, v: INTEGER); INLINE $A959;
+PROCEDURE ShowWindow(theWindow: WindowPtr); INLINE $A915;
+FUNCTION GetCtlValue(theControl: ControlHandle): INTEGER; INLINE $A960;
+PROCEDURE SetCtlValue(theControl: ControlHandle; theValue: INTEGER); INLINE $A963;

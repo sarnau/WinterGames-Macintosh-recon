@@ -1,0 +1,297 @@
+{$D-}
+{$R-}
+{$X-}
+UNIT Regist;
+INTERFACE
+CONST
+ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+ST_FINAL = 14;
+everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+TYPE
+SignedByte = -128..127;
+Ptr = ^SignedByte;
+Handle = ^Ptr;
+ProcPtr = Ptr;
+Size = LongInt;
+Str255 = STRING[255];
+Str19 = STRING[19];
+Str3 = STRING[3];
+ResType = PACKED ARRAY [1..4] OF CHAR;
+Pattern = PACKED ARRAY [0..7] OF 0..255;
+Point = RECORD v, h: INTEGER END;
+Rect = RECORD top, left, bottom, right: INTEGER END;
+BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+RgnPtr = ^Region;
+RgnHandle = ^RgnPtr;
+GrafPort = RECORD
+device: INTEGER; portBits: BitMap; portRect: Rect;
+visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+END;
+GrafPtr = ^GrafPort;
+WindowPtr = GrafPtr;
+DialogPtr = WindowPtr;
+Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+modifiers: INTEGER END;
+StateID = 0..14;
+StateSet = SET OF 0..15;
+LongWords = RECORD CASE INTEGER OF
+0: (all: LongInt);
+1: (hi, lo: INTEGER);
+2: (b0, b1, b2, b3: -128..127);
+3: (c0, mins, secs, tenths: -128..127)
+END;
+PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+ResPtr = ^ResRec;
+ResList = ^ResPtr;
+SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+SpatPtr = ^SpatFrame;
+SpatHandle = ^SpatPtr;
+SpriteSavePtr = Ptr;
+Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+Motion = RECORD x, y: VeinAxis END;
+MotionPtr = ^Motion;
+MotionHandle = ^MotionPtr;
+ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+data: ARRAY [0..0] OF -128..127 END;
+ASerPtr = ^ASerSeries;
+ASerHandle = ^ASerPtr;
+AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+spin: ResList END;
+GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+anim: AnimState END;
+VAR
+players: ARRAY [1..8] OF PlayerRec;
+attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+pendingStates: StateSet;
+compMode: 0..2;
+showResults, competing, eventDone: BOOLEAN;
+gameState, lastEvent: StateID;
+curDialog: DialogPtr;
+overlayRefNum: INTEGER;
+frameUnpackBuf: SpatPtr;
+player: GameObject;
+sndTable: Handle;
+animSet, spriteSet: ResList;
+savedCrsrPin: Rect;
+screenPort, altPort: GrafPort;
+quitFlag: BOOLEAN;
+watchCursor: Cursor;
+theEvent: EventRecord;
+shownPage: BOOLEAN;
+flipRequest: BOOLEAN;
+gray, black: Pattern;
+PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+PROCEDURE DrawString(s: Str255); INLINE $A884;
+PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+maskRgn: RgnHandle); INLINE $A8EC;
+FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+PROCEDURE InitCursor; INLINE $A850;
+PROCEDURE HideCursor; INLINE $A852;
+PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+INLINE $A97C;
+PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+FUNCTION TickCount: LongInt; INLINE $A975;
+PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+IMPLEMENTATION
+CONST patXor = 10;
+PROCEDURE BlockMove(srcPtr, destPtr: Ptr; byteCount: Size); EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+PROCEDURE SetSoundTable(table: Handle); EXTERNAL;
+PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN); EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE StopSound; EXTERNAL;
+PROCEDURE HUnlock(h: Handle); EXTERNAL;
+PROCEDURE HPurge(h: Handle); EXTERNAL;
+FUNCTION OpenResFile(fileName: Str255): INTEGER; INLINE $A997;
+PROCEDURE PenSize(width, height: INTEGER); INLINE $A89B;
+PROCEDURE PenMode(mode: INTEGER); INLINE $A89C;
+PROCEDURE PenNormal; INLINE $A89E;
+PROCEDURE FrameRect(r: Rect); INLINE $A8A1;
+PROCEDURE ShowWindow(theWindow: WindowPtr); INLINE $A915;
+PROCEDURE InvalRect(badRect: Rect); INLINE $A928;
+PROCEDURE GetDItem(theDialog: DialogPtr; itemNo: INTEGER; VAR itemType: INTEGER;
+VAR item: Handle; VAR box: Rect); INLINE $A98D;
+PROCEDURE SetDItem(theDialog: DialogPtr; itemNo: INTEGER; itemType: INTEGER;
+item: Handle; box: Rect); INLINE $A98E;
+PROCEDURE GetIText(item: Handle; VAR text: Str255); INLINE $A990;
+PROCEDURE SetIText(item: Handle; text: Str255); INLINE $A98F;
+PROCEDURE EnterRegistration;
+VAR
+tmp: Str255;
+BEGIN
+WITH players[1] DO
+BEGIN
+flag := 9;
+country := 'EPX';
+tmp := 'Contestant';
+BlockMove(@tmp, @name, 20)
+END;
+IF NOT competing THEN
+BEGIN
+numPlayers := 1;
+SetState(ST_SEQUENCER)
+END
+ELSE
+BEGIN
+sndTable := GetResource('SndT', 100);
+SetSoundTable(sndTable);
+overlayRefNum := OpenResFile('Flags');
+OpenGameDialog(302, TRUE)
+END
+END;
+PROCEDURE RunRegistration;
+VAR
+done: BOOLEAN;
+len: INTEGER;
+itemHit: INTEGER;
+itemHandle, textHandle: Handle;
+i: INTEGER;
+itemType: INTEGER;
+hiliteBox, box: Rect;
+page: INTEGER;
+sel: -128..127;
+s, countries: Str255;
+PROCEDURE Unhighlight;
+BEGIN
+IF sel <> 0 THEN
+BEGIN
+StopSound;
+PenSize(3, 3);
+PenMode(patXor);
+FrameRect(hiliteBox);
+sel := 0;
+PenNormal
+END
+END;
+PROCEDURE HighlightItem(item: INTEGER);
+BEGIN
+IF sel <> 0 THEN Unhighlight;
+GetDItem(curDialog, item, itemType, itemHandle, hiliteBox);
+WITH hiliteBox DO
+BEGIN
+top := top - 4;
+left := left - 4;
+right := right + 3;
+bottom := bottom + 3
+END;
+PenSize(3, 3);
+WITH hiliteBox DO
+BEGIN
+bottom := bottom + 1;
+right := right + 1
+END;
+FrameRect(hiliteBox);
+sel := item - 4 + page - 301;
+PlaySound(sel - 1)
+END;
+BEGIN
+numPlayers := 0;
+page := 301;
+sel := 0;
+countries := 'USAFRAGBRURSCANMEXJPNHOLEPXFRGAUTITAESPDENAUSNORIRLBRA';
+ShowWindow(curDialog);
+SetPort(curDialog);
+REPEAT
+ModalDialog(NIL, itemHit);
+done := FALSE;
+CASE itemHit OF
+2: BEGIN
+Unhighlight;
+IF page = 301 THEN page := 310
+ELSE page := 301;
+FOR i := 0 TO 8 DO
+BEGIN
+itemHit := i + 4 + 1;
+GetDItem(curDialog, itemHit, itemType, itemHandle, box);
+HPurge(itemHandle);
+itemHandle := GetResource('PICT', page + i);
+SetDItem(curDialog, itemHit, itemType, itemHandle, box);
+InvalRect(box)
+END
+END;
+1: BEGIN
+GetDItem(curDialog, 4, itemType, textHandle, box);
+GetIText(textHandle, s);
+len := ORD(s[0]);
+IF len <> 0 THEN
+BEGIN
+SetIText(textHandle, '');
+IF sel = 0 THEN
+HighlightItem(13);
+numPlayers := numPlayers + 1;
+WITH players[numPlayers] DO
+BEGIN
+flag := sel;
+country[0] := CHR(3);
+FOR i := 1 TO 3 DO
+country[i] := countries[(sel - 1) * 3 + i];
+IF len > 19 THEN s[0] := CHR(19);
+BlockMove(@s, @name, 20)
+END;
+Unhighlight;
+IF numPlayers >= 8 THEN
+done := TRUE
+ELSE
+BEGIN
+GetDItem(curDialog, 3, itemType, textHandle, box);
+GetIText(textHandle, s);
+len := ORD(s[0]);
+s[len] := CHR(numPlayers + 49);
+SetIText(textHandle, s);
+InvalRect(box)
+END
+END
+ELSE
+done := TRUE
+END;
+OTHERWISE
+IF itemHit > 4 THEN HighlightItem(itemHit)
+END;
+PenNormal
+UNTIL done;
+CloseResFile(overlayRefNum);
+DisposDialog(curDialog);
+HideCursor;
+StopSound;
+HUnlock(sndTable);
+HPurge(sndTable);
+IF numPlayers = 0 THEN pendingStates := [];
+SetState(ST_SEQUENCER)
+END;
+END.

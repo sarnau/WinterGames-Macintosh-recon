@@ -1,0 +1,23 @@
+{%TYPES}
+OSErr = INTEGER;
+QDProcs = RECORD textProc, lineProc, rectProc, rRectProc, ovalProc, arcProc, polyProc,
+rgnProc, bitsProc, commentProc, txMeasProc, getPicProc, putPicProc: ProcPtr END;
+Picture = RECORD picSize: INTEGER; picFrame: Rect END;
+PicPtr = ^Picture;
+PicHandle = ^PicPtr;
+{%IMPL}
+CONST noErr = 0;
+PROCEDURE BlockMove(srcPtr, destPtr: Ptr; byteCount: Size); EXTERNAL;
+FUNCTION OSEventAvail(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN; EXTERNAL;
+FUNCTION FSOpen(fileName: Str255; vRefNum: INTEGER; VAR refNum: INTEGER): OSErr; EXTERNAL;
+FUNCTION FSRead(refNum: INTEGER; VAR count: LongInt; buffPtr: Ptr): OSErr; EXTERNAL;
+FUNCTION FSClose(refNum: INTEGER): OSErr; EXTERNAL;
+FUNCTION NewHandle(logicalSize: Size): Handle; EXTERNAL;
+PROCEDURE HLock(h: Handle); EXTERNAL;
+PROCEDURE HUnlock(h: Handle); EXTERNAL;
+PROCEDURE DisposHandle(h: Handle); EXTERNAL;
+PROCEDURE ShowAltPage; EXTERNAL;
+PROCEDURE SetDeskPattern(VAR pat: Pattern); EXTERNAL;
+PROCEDURE GetPicBytesProc(dataPtr: Ptr; byteCount: INTEGER); EXTERNAL;
+PROCEDURE SetStdProcs(VAR procs: QDProcs); INLINE $A8EA;
+PROCEDURE DrawPicture(myPicture: PicHandle; dstRect: Rect); INLINE $A8F6;

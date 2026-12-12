@@ -1,0 +1,988 @@
+{
+ "enums": {
+  "GameState": {
+   "size": 1,
+   "values": {
+    "ST_MAIN_MENU": 0,
+    "ST_SEQUENCER": 1,
+    "ST_REGISTRATION": 2,
+    "ST_EVENT_SELECT": 3,
+    "ST_WORLD_RECORDS": 4,
+    "ST_EVENT_RESULTS": 5,
+    "ST_SOUND_VOLUME": 6,
+    "ST_OPENING_CEREMONY": 7,
+    "ST_HOT_DOG": 8,
+    "ST_BIATHLON": 9,
+    "ST_FIGURE_SKATING": 10,
+    "ST_SKI_JUMP": 11,
+    "ST_FREE_SKATING": 12,
+    "ST_BOBSLED": 13,
+    "ST_FINAL_STANDINGS": 14
+   },
+   "comment": "Game state / event number (gameState A5-508, lastEvent A5-507). 8..13 are the six events in DITL 301 button order; the same numbering is the FormatScore/DrawScore format selector (14 = medal points) and, minus 8, the World Records file index. There is no Speed Skating in the Mac version. Enter routine = SetState switch, Run routine = RunState switch.",
+   "evidence": "SetState 4:0x0a46 switch (Enter: 0 EnterMainMenu, 2 EnterRegistration 19:0x0000, 3 EnterEventSelect 12:0x0000, 4 EnterWorldRecords 22:0x0000, 5 CheckWorldRecords 21:0x0000, 6 EnterVolumeDialog 13:0x0000, 7 OpeningInit 18:0x0000, 8 HotDogInit 14:0x0000, 9 BiathlonInit 15:0x0000, 10/12 SkateInit 7:0x059e, 11 SkiJumpInit 17:0x0000, 13 BobsledInit 16:0x0000, 14 ComputeMedalStandings 21:0x01bc); RunState 4:0x0c3a switch (0 RunMainMenu 4:0x0b16, 1 RunSequencer 4:0x0bb4, 2 RunRegistration 19:0x0186, 3 RunEventSelect 12:0x008c, 4 RunWorldRecords 22:0x0078, 5 RunResultsDialog 21:0x026c, 6 RunVolumeDialog 13:0x008c, 7 OpeningMain, 8 HotDogMain 14:0x075c, 9 BiathlonMain 15:0x0e54, 10/12 SkateMain 7:0x12dc, 11 SkiJumpMain 17:0x0b2c, 13 BobsledMain 8:0x0abe, 14 RunResultsDialog). Each Enter* also writes gameState itself (4:0x0a2e =0, 12:0x0000 =3, 13:0x0000 =6); SkateInit 7:0x059e tests ==12 to load SndT 601; RunResultsDialog tests gameState==14; ComputeMedalStandings sets lastEvent=14; RunWorldRecords 22:0x0078 loops eventState 8..13; FormatScore 4:0x03ee switch on state-8; SkiJumpScore calls FormatScore(...,11)."
+  },
+  "StateSet": {
+   "size": 2,
+   "values": {
+    "SS_MAIN_MENU": 1,
+    "SS_SEQUENCER": 2,
+    "SS_REGISTRATION": 4,
+    "SS_EVENT_SELECT": 8,
+    "SS_WORLD_RECORDS": 16,
+    "SS_EVENT_RESULTS": 32,
+    "SS_SOUND_VOLUME": 64,
+    "SS_OPENING_CEREMONY": 128,
+    "SS_HOT_DOG": 256,
+    "SS_BIATHLON": 512,
+    "SS_FIGURE_SKATING": 1024,
+    "SS_SKI_JUMP": 2048,
+    "SS_FREE_SKATING": 4096,
+    "SS_BOBSLED": 8192,
+    "SS_FINAL_STANDINGS": 16384,
+    "SS_REGISTER_THEN_SELECT": 12,
+    "SS_FULL_COMPETITION": 32640
+   },
+   "comment": "Bitfield-style enum for pendingStates (A5-514), a Lisa Pascal 'set of 0..15' stored as a big-endian word: bit n = 1<<n = GameState n pending. Two composites are the literal values the code stores (=[2,3] and =[7..14]); drop them if Ghidra's OR-rendering of flag enums is preferred.",
+   "evidence": "RunSequencer 4:0x0bb4 tests byte (&pendingStates+1-(n>>3)) bit n&7 for n=0..14, takes the lowest; StartCompetition 12:0x001a pendingStates=0xc ([registration, event select]); RunEventSelect 12:0x008c =0x7f80 for ALL, =0x4000 (final standings) for SOME, |=0x80 (opening) when competing; Main 1:0x005e sets [7] at boot."
+  },
+  "EventRecIndex": {
+   "size": 1,
+   "values": {
+    "EV_HOT_DOG": 0,
+    "EV_BIATHLON": 1,
+    "EV_FIGURE_SKATING": 2,
+    "EV_SKI_JUMP": 3,
+    "EV_FREE_SKATING": 4,
+    "EV_BOBSLED": 5
+   },
+   "comment": "Zero-based event index = GameState-8: order of RecordsFile.rec[] (World Records data fork) and of the FormatScore switch. No variable holds it directly (code always computes it from the state), so it has no application point; kept as documentation of the second numbering.",
+   "evidence": "FormatScore 4:0x03ee switch(state-8): 0/2/4 judges x.y, 1/5 time M:SS.t, 3 distance points, 6 integer; CheckWorldRecords 21:0x0000 indexes records by lastEvent*28 from a shifted origin; globals_spec RecordsFile 'indexed by event state-8'."
+  },
+  "DlgEventSelectItem": {
+   "size": 2,
+   "values": {
+    "EVSEL_OK": 1,
+    "EVSEL_CANCEL": 2,
+    "EVSEL_HOT_DOG": 3,
+    "EVSEL_BIATHLON": 4,
+    "EVSEL_FIGURE_SKATING": 5,
+    "EVSEL_SKI_JUMP": 6,
+    "EVSEL_FREE_SKATING": 7,
+    "EVSEL_BOBSLED": 8,
+    "EVSEL_TITLE": 9
+   },
+   "comment": "DITL 301 'Select Event' item numbers (third event numbering: item = GameState-5).",
+   "evidence": "DITL 301 in extracted/text_resources.txt; RunEventSelect 12:0x008c switch(itemNo-1): items 3..8 -> states 8..13, item 2 (Cancel) empties pendingStates, items 3..8 turned into checkboxes for SOME, item 1 (OK) moved to 1000,1000 for ONE."
+  },
+  "OverlayResID": {
+   "size": 2,
+   "values": {
+    "OVL_OPENING": 100,
+    "OVL_HOT_DOG": 300,
+    "OVL_BIATHLON": 400,
+    "OVL_BOBSLED_CLOSE": 500,
+    "OVL_BOBSLED": 502,
+    "OVL_SKATE": 600,
+    "OVL_SKI_JUMP": 700
+   },
+   "comment": "Fourth event numbering: event overlay base resource id (SPIN/ANIN/SndT/VEIN family id) passed to OpenEventOverlay/CloseEventOverlay. CloseEventOverlay forwards it to ReleaseAllVEIN 4:0x02dc, which ignores it (releases every VEIN), so the mismatched close ids are harmless: Bobsled closes with 500 (opens 502), SkateCleanup closes with 400 (copy-paste quirk, the Biathlon id).",
+   "evidence": "OpenEventOverlay calls: 18:0x0000 100, 14:0x0000 300, 15:0x0000 400, 16:0x0000 502, 7:0x059e 600, 17:0x0000 700; CloseEventOverlay calls: 18 OpeningCleanup 100, 14:0x003c 300, 15 BiathlonCleanup 400, 8:0x0196 500, 7:0x07be 400, 17:0x0058 700."
+  },
+  "CompMode": {
+   "size": 1,
+   "values": {
+    "CM_ALL": 0,
+    "CM_SOME": 1,
+    "CM_ONE": 2
+   },
+   "comment": "Competition mode (compMode A5-512); practice is CM_ONE with competing=false.",
+   "evidence": "RunMainMenu 4:0x0b16: StartCompetition(0,true)/(1,true)/(2,true)/(2,false); RunEventSelect 12:0x008c tests compMode==0 (ALL) and ==2 (ONE)."
+  },
+  "DialogID": {
+   "size": 2,
+   "values": {
+    "DLG_MAIN_MENU": 300,
+    "DLG_EVENT_SELECT": 301,
+    "DLG_REGISTRATION": 302,
+    "DLG_SOUND_VOLUME": 440,
+    "DLG_RESULTS": 777,
+    "DLG_PRACTICE_AGAIN": 900
+   },
+   "comment": "DLOG resource ids opened through OpenGameDialog. 302 lives in the 'Flags' file (opened just before). DLOG 20623 / DITL 9525 (copy protection) is not opened through OpenGameDialog.",
+   "evidence": "EnterMainMenu 4:0x0a2e 300; EnterEventSelect 12:0x0000 0x12d; EnterRegistration 19:0x0000 0x12e; EnterVolumeDialog 13:0x0000 0x1b8; RunResultsDialog 21:0x026c 0x309; EndOfTurn 4:0x0956 900. Titles from extracted/text_resources.txt."
+  },
+  "DlgMainMenuItem": {
+   "size": 2,
+   "values": {
+    "MM_TITLE": 1,
+    "MM_COMPETE_ALL": 2,
+    "MM_COMPETE_SOME": 3,
+    "MM_COMPETE_ONE": 4,
+    "MM_PRACTICE_ONE": 5,
+    "MM_WORLD_RECORDS": 6,
+    "MM_OPENING_CEREMONY": 7,
+    "MM_SOUND_VOLUME": 8,
+    "MM_QUIT": 9
+   },
+   "comment": "DITL 300 main-menu item numbers.",
+   "evidence": "RunMainMenu 4:0x0b16 loops while itemHit==1, then switch(itemHit-2); DITL 300."
+  },
+  "DlgPracticeItem": {
+   "size": 2,
+   "values": {
+    "PRAC_YES": 1,
+    "PRAC_NO": 2,
+    "PRAC_PROMPT": 3
+   },
+   "comment": "DITL 900 'Do you want to practice again?'.",
+   "evidence": "EndOfTurn 4:0x0956: eventDone = itemHit != 1."
+  },
+  "DlgVolumeItem": {
+   "size": 2,
+   "values": {
+    "VOL_OK": 1,
+    "VOL_LEVEL_0": 2,
+    "VOL_LEVEL_1": 3,
+    "VOL_LEVEL_2": 4,
+    "VOL_LEVEL_3": 5,
+    "VOL_LEVEL_4": 6,
+    "VOL_LEVEL_5": 7,
+    "VOL_LEVEL_6": 8,
+    "VOL_LEVEL_7": 9,
+    "VOL_TITLE": 10
+   },
+   "comment": "DITL 440 'Set Sound Volume': radio item = volume+2.",
+   "evidence": "RunVolumeDialog 13:0x008c: itemHit = GetSoundVol+2, loop until itemHit==1; UpdateVolumeRadios 13:0x001a SetSoundVol(item-2)."
+  },
+  "DlgFlagsItem": {
+   "size": 2,
+   "values": {
+    "REG_DONE": 1,
+    "REG_MORE_FLAGS": 2,
+    "REG_PLAYER_LABEL": 3,
+    "REG_NAME": 4,
+    "REG_FLAG_1": 5,
+    "REG_FLAG_2": 6,
+    "REG_FLAG_3": 7,
+    "REG_FLAG_4": 8,
+    "REG_FLAG_5": 9,
+    "REG_FLAG_6": 10,
+    "REG_FLAG_7": 11,
+    "REG_FLAG_8": 12,
+    "REG_FLAG_9": 13
+   },
+   "comment": "DITL 302 (Flags file) registration dialog. Flag pictures 5..13 show PICT 301..309 or 310..318 ('More Flags'); selected Country = item + (pictBase-300) - 4.",
+   "evidence": "RunRegistration 19:0x0186: item 1 adds the player (name from item 4, label item 3 '#n'), item 2 toggles pictBase 301/310 and refreshes items 5..13, items >4 -> RegistrationHighlightItem 19:0x00d8; default selection RegistrationHighlightItem(13) = EPX flag."
+  },
+  "Country": {
+   "size": 1,
+   "values": {
+    "CTRY_NONE": 0,
+    "CTRY_USA": 1,
+    "CTRY_FRA": 2,
+    "CTRY_GBR": 3,
+    "CTRY_URS": 4,
+    "CTRY_CAN": 5,
+    "CTRY_MEX": 6,
+    "CTRY_JPN": 7,
+    "CTRY_HOL": 8,
+    "CTRY_EPX": 9,
+    "CTRY_FRG": 10,
+    "CTRY_AUT": 11,
+    "CTRY_ITA": 12,
+    "CTRY_ESP": 13,
+    "CTRY_DEN": 14,
+    "CTRY_AUS": 15,
+    "CTRY_NOR": 16,
+    "CTRY_IRL": 17,
+    "CTRY_BRA": 18
+   },
+   "comment": "PlayerRec.flag: 1-based country/flag number = PICT 300+n (Flags file) and SndT 100 anthem n-1. 0 = nothing selected yet (RunRegistration selCountry init). NB globals_spec comment says 0..17, the code uses 1..18.",
+   "evidence": "Country codes string 'USAFRAGBRURSCANMEXJPNHOLEPXFRGAUTITAESPDENAUSNORIRLBRA' at 19:0x03ea indexed (sel-1)*3 in RunRegistration 19:0x0186; EnterRegistration 19:0x0000 practice player flag=9 with country 'EPX'; RegistrationHighlightItem 19:0x00d8 PlaySound(sel-1); RunResultsDialog 21:0x026c GetResource('PICT', flag+300) and PlaySound(flag-1)."
+  },
+  "SndAnthems": {
+   "size": 2,
+   "values": {
+    "SND100_ANTHEM_USA": 0,
+    "SND100_ANTHEM_FRA": 1,
+    "SND100_ANTHEM_GBR": 2,
+    "SND100_ANTHEM_URS": 3,
+    "SND100_ANTHEM_CAN": 4,
+    "SND100_ANTHEM_MEX": 5,
+    "SND100_ANTHEM_JPN": 6,
+    "SND100_ANTHEM_HOL": 7,
+    "SND100_ANTHEM_EPX": 8,
+    "SND100_ANTHEM_FRG": 9,
+    "SND100_ANTHEM_AUT": 10,
+    "SND100_ANTHEM_ITA": 11,
+    "SND100_ANTHEM_ESP": 12,
+    "SND100_ANTHEM_DEN": 13,
+    "SND100_ANTHEM_AUS": 14,
+    "SND100_ANTHEM_NOR": 15,
+    "SND100_ANTHEM_IRL": 16,
+    "SND100_ANTHEM_BRA": 17,
+    "SND100_NEW_WORLD_RECORD": 18,
+    "SND100_WORLD_RECORDS_SCREEN": 19,
+    "SND100_OPENING_CEREMONY": 20,
+    "SND100_FINAL_STANDINGS": 21
+   },
+   "comment": "SndT 100 (ceremony bank, all four-tone music) entry numbers. Anthem index = Country-1 (computed at runtime, no constant). Anthems 0,1,2,4 confirmed by melody (docs/sound.md), others follow the flag order.",
+   "evidence": "Constant call sites: CheckWorldRecords 21:0x0120 #18 'New World Record'; RunWorldRecords 22:0x009e #19; OpeningMain 18:0x0706 #20; RunResultsDialog 21:0x02c8 #21 only when gameState==14 (600-tick fanfare before the winner's anthem); anthems via 19:0x0174 and 21:0x0726 (register operand)."
+  },
+  "SndHotDog": {
+   "size": 2,
+   "values": {
+    "SND300_START_SCREEN": 0,
+    "SND300_JUDGE_BLIP": 1,
+    "SND300_STUNT_POSE_ZE": 2,
+    "SND300_BAD_RELEASE": 3,
+    "SND300_STUNT_POSE_QC": 4,
+    "SND300_STUNT_SOMERSAULT": 5,
+    "SND300_CHEER": 6,
+    "SND300_LANDING": 7,
+    "SND300_RUN_START": 8,
+    "SND300_CRASH": 9
+   },
+   "comment": "SndT 300 (Hot Dog) entries. Pose/somersault split read from the jump table at 14:0x03d4 (stunts 3,5 -> #4; 4,6 -> #2; 7,8 -> #5; the decompiler's switch shows stunt 8 -> #4, which is wrong). #6/#7/#9 are noise effects; 'cheer'/'landing'/'crash' names from context.",
+   "evidence": "14:0x01c8 #7 clean landing (phase 5); 14:0x01da #9 crash (phase 6); 14:0x03e0 #4, 14:0x03ea #5, 14:0x03f4 #2 on stunt start (HotDogStepStunt); 14:0x04c2 #3 marker passed after a bad release; 14:0x05e0 #8 after WaitForStart (phase 1); 14:0x0630 #6 scoring a non-crash, 14:0x074c #6 if points>=90; #0 via WaitForStart 4:0x0fce; #1 via ShowJudgesScores 9:0x01e0/0x0224."
+  },
+  "SndBiathlon": {
+   "size": 2,
+   "values": {
+    "SND400_START_SCREEN": 0,
+    "SND400_HEARTBEAT": 1,
+    "SND400_SHOT": 4,
+    "SND400_SKI_PUSH": 5
+   },
+   "comment": "SndT 400 (Biathlon). Entries #2 (noise burst that CALLs into #3) and #3 exist in the bank but no code plays them, so they are not listed.",
+   "evidence": "BiathlonStepFrame 15:0x0790 #1 on each heartbeat while sectionType==3 (range); BiathlonFireShot 15:0x04fc #4; BiathlonSkiStroke 15:0x0ae6 #5 on the push frame; #0 music via WaitForStart."
+  },
+  "SndBobsled": {
+   "size": 2,
+   "values": {
+    "SND502_START_SCREEN": 0,
+    "SND502_CURVE_RUMBLE": 1,
+    "SND502_STRAIGHT_RUN": 2,
+    "SND502_CRASH": 3
+   },
+   "comment": "SndT 502 (Bobsled). #1 and #2 are endless noise loops (#1 rises to the higher noise clock, #2 falls back to the low one).",
+   "evidence": "BobsledLoadSegment 8:0x072e #1 when entering a curve part, 8:0x074a #2 when leaving it; BobsledRun 8:0x0a66 #2 at the start of the run; BobsledDrawFrame 8:0x02e2 #3 when rimTicks>4 (sets crashSide)."
+  },
+  "SndSkate": {
+   "size": 2,
+   "values": {
+    "SND600_START_SCREEN": 0,
+    "SND600_JUDGE_BLIP": 1,
+    "SND600_ROUTINE_MUSIC": 2
+   },
+   "comment": "SndT 600 (Figure Skating) and SndT 601 (Free Skating) share the layout; #0 is a bare END (silent start screen).",
+   "evidence": "SkateSetupRun 7:0x0792 #2; SkateInit 7:0x059e swaps in SndT 601 when gameState==12; #1 via ShowJudgesScores."
+  },
+  "SndSkiJump": {
+   "size": 2,
+   "values": {
+    "SND700_START_SCREEN": 0,
+    "SND700_IN_RUN": 1,
+    "SND700_TAKE_OFF": 2,
+    "SND700_LANDING": 3,
+    "SND700_CRASH": 4,
+    "SND700_MISSED_TAKE_OFF": 5,
+    "SND700_RESULT": 6,
+    "SND700_RESULT_LONG_JUMP": 7
+   },
+   "comment": "SndT 700 (Ski Jump). #2 is an endless wind loop (plays through the flight). #7 = beeps then cheer, for distances >= 61.6 m.",
+   "evidence": "SkiJumpPlay 17:0x08fe #1; SkiJumpInRun 17:0x0408 #2 (phase 2); SkiJumpFlight 17:0x07b2 #3 (phase 4), 17:0x07fa #4 (phase 6); SkiJumpMissedTakeOff 17:0x0458 #5; SkiJumpScore 17:0x09f0 #6 if dist<616 tenths, 17:0x09e6 #7 otherwise."
+  },
+  "SndShared": {
+   "size": 2,
+   "values": {
+    "SND_START_SCREEN": 0,
+    "SND_JUDGE_BLIP": 1
+   },
+   "comment": "Entries every event bank agrees on: #0 start-screen loop (WaitForStart) and #1 judge-score blip (identical in SndT 300/600/601).",
+   "evidence": "WaitForStart 4:0x0fce clrw (no immediate operand, cannot take an equate); ShowJudgesScores 9:0x01e0, 9:0x0224 PlaySound(1)."
+  },
+  "HotDogPhase": {
+   "size": 1,
+   "values": {
+    "HDP_WAIT_START": 0,
+    "HDP_IN_RUN": 1,
+    "HDP_RAMP": 2,
+    "HDP_LAUNCH": 3,
+    "HDP_AIRBORNE": 4,
+    "HDP_LANDED": 5,
+    "HDP_CRASHED": 6
+   },
+   "comment": "HotDogVars.phase. 1..3 advance on each LIMT ground-segment trigger; the names of 1 and 2 (in-run / ramp) are a guess, only 3 (launch, vy=-5) and 4+ are certain.",
+   "evidence": "HotDogPlayRun 14:0x05a8 phase 0 -> WaitForStart -> 1; HotDogDrawFrame 14:0x0054 phase<4 && GroundHeightAt -> phase+1, ==3 sets y.vel=-5; phase 4 + Y hit pmax -> 5 (clean, sound 7) or 6 (crash, sound 9); HotDogReadKeys 14:0x0214 only in phase 4; HotDogScore 14:0x0614 phase 6 scores 0."
+  },
+  "HotDogStunt": {
+   "size": 1,
+   "values": {
+    "HDS_NONE": 0,
+    "HDS_POSE_Q": 3,
+    "HDS_POSE_Z": 4,
+    "HDS_POSE_C": 5,
+    "HDS_POSE_E": 6,
+    "HDS_SOMERSAULT_D": 7,
+    "HDS_SOMERSAULT_A": 8
+   },
+   "comment": "Hot Dog stunt id = ANIN 300 animation index started for it. 3..6 are held poses, 7..8 somersaults (stunt<7 tests). Visual names of the poses unknown, so they are named by key.",
+   "evidence": "HotDogReadKeys 14:0x0214 keyDown A->8, C->5, D->7, E->6, Q->3, Z->4, other->0; HotDogStepStunt 14:0x033a SetAnimation(queuedStunt), stuntCount[stunt-3]++; HotDogScore 14:0x0614 stunt<7 = pose, else flip; HotDogDrawFrame crash anim 1 if curStunt<7 else 2."
+  },
+  "HotDogRelease": {
+   "size": 1,
+   "values": {
+    "HDR_HELD": 0,
+    "HDR_BAD_RELEASE": 1,
+    "HDR_CLEAN_RELEASE": 2,
+    "HDR_OVER_HELD": 3
+   },
+   "comment": "HotDogVars.releaseState.",
+   "evidence": "HotDogReadKeys 14:0x0214 keyUp: 2 if state 0 and atMarker, else 1 and points-=14; HotDogStepStunt 14:0x033a at a marker: 0/3 loop back (pose -> 3), 2 skips the marker cleanly, 1 plays sound 3; reset to 0 after landing."
+  },
+  "SkiJumpPhase": {
+   "size": 1,
+   "values": {
+    "SJP_IN_RUN": 0,
+    "SJP_MISSED_TAKE_OFF": 1,
+    "SJP_TAKE_OFF": 2,
+    "SJP_FLIGHT": 3,
+    "SJP_LANDED": 4,
+    "SJP_CRASHED": 6
+   },
+   "comment": "SkiJumpVars.phase (schar). Phase 5 is a no-op slot in the jump table and is never set.",
+   "evidence": "SkiJumpStepPhase 17:0x08a6 jump table at 17:0x08cc: 0 InRun 17:0x03ba, 1 MissedTakeOff 17:0x0448, 2 TakeOffAir 17:0x0426, 3 Flight 17:0x075c, 4 and 6 RunOut 17:0x0838, 5 -> exit; SkiJumpFlightView 17:0x030e sets 3; SkiJumpFlight sets 4/6; SkiJumpScore skips phase 1."
+  },
+  "MouseStickDir": {
+   "size": 1,
+   "values": {
+    "STICK_NONE": 0,
+    "STICK_UP": 1,
+    "STICK_DOWN": 2,
+    "STICK_RIGHT": 3,
+    "STICK_LEFT": 4
+   },
+   "comment": "Mouse 'joystick' direction from ReadMouseStick (edge-triggered; 0 = no new direction or button down). Opposite pairs differ in bit 0 of (dir-1).",
+   "evidence": "ReadMouseStick 10:0x0064 (dir=3/4 for horizontal, 1/2 vertical, 0 while button down, lastStickDir A5-1169); ResetMouseStick clears lastStickDir; SkiJumpStepPhase stores it in ev.skijump.stickDir; SkiJumpLatchStickDir 17:0x0464 latchedDir (0 = none, (a-1)^(b-1)==1 = opposite)."
+  },
+  "SkiJumpWobbleDir": {
+   "size": 1,
+   "values": {
+    "WOB_UP": 0,
+    "WOB_DOWN": 1,
+    "WOB_RIGHT": 2,
+    "WOB_LEFT": 3,
+    "WOB_NONE": 4
+   },
+   "comment": "SkiJumpVars.wobbleDir = MouseStickDir-1, 4 = balanced.",
+   "evidence": "SkiJumpApplyWobble 17:0x0722 picks TickCount&3 when ==4; SkiJumpCorrectWobble 17:0x04c0 wobbleDir ^ (latchedDir-1); reset to 4 at 17:0x04c0 and in SkiJumpUpdateDistance; init 4 in SkiJumpShowHill."
+  },
+  "BiathlonTerrain": {
+   "size": 2,
+   "values": {
+    "BT_FLAT": 0,
+    "BT_UPHILL": 1,
+    "BT_DOWNHILL": 2,
+    "BT_SHOOTING_RANGE": 3
+   },
+   "comment": "Sect 400 course section type; also BiathlonSetTerrainPush's argument. On uphill screens the push switch starts with BT_FLAT and changes to BT_UPHILL at the slope.",
+   "evidence": "BiathlonLoadSection 15:0x0840 picks bFlat/bUp/bDown/bShoot.pic and VEIN/LIMT 400+type; BiathlonSetTerrainPush 15:0x0574 cases 0..3; BiathlonStepFrame 15:0x05d2 sectionType==3 heartbeat sound, ==1 -> SetTerrainPush(1)."
+  },
+  "BobsledPart": {
+   "size": 1,
+   "values": {
+    "BP_FINISH": 0,
+    "BP_STRAIGHT": 1,
+    "BP_STRAIGHT_ALT": 2,
+    "BP_CURVE_POS": 3,
+    "BP_CURVE_NEG": 4
+   },
+   "comment": "Trak 500 part type = Part resource 500+type. BP_STRAIGHT_ALT = 8-frame straight with other scenery (bridges? guess).",
+   "evidence": "BobsledLoadSegment 8:0x066e: 0 finish straight (onFinishStraight), 1 looped straight, 2 8-frame straight, 3/4 curve (curved=1, sound 1/2); docs/events.md track table."
+  },
+  "BobsledCrash": {
+   "size": 1,
+   "values": {
+    "BC_NONE": 0,
+    "BC_AT_MAX_INDEX": 1,
+    "BC_AT_INDEX_0": 2
+   },
+   "comment": "BobsledVars.crashSide: which rim the sled flew over (sledIndex clamped at maxIdx or 0). Crash sprite = 8 + crashSide.",
+   "evidence": "BobsledDrawFrame 8:0x0296: rimTicks>4 -> crashSide = (idx==0) ? 2 : 1, sledFrame = crashSide+8; cleared at 8:0x08da."
+  },
+  "SkateDir": {
+   "size": 1,
+   "values": {
+    "SKD_UP": 1,
+    "SKD_DOWN": 2,
+    "SKD_LEFT": 4,
+    "SKD_UP_LEFT": 5,
+    "SKD_DOWN_LEFT": 6,
+    "SKD_RIGHT": 8,
+    "SKD_UP_RIGHT": 9,
+    "SKD_DOWN_RIGHT": 10,
+    "SKD_TIME_UP": 15,
+    "SKD_PRESSED": 16,
+    "SKD_END_OF_LIST": 255
+   },
+   "comment": "Skating input: Atari-joystick direction bits (up 1, down 2, left 4, right 8) from the QWE/ASD/ZXC keys, |0x10 while pressed; 15 = pseudo-input fed after time-up; -1 (0xFF) ends a SkateTransition list. S maps to LEFT like A.",
+   "evidence": "SkateReadKeys 7:0x0c4c (disasm 7:0xd14..0xd40: Q5 W1 E9 A4 S4 D8 Z6 X2 C10, |0x10 into keyCur A5-852; keyUp clears 0x10); SkateHandleInput 7:0x0d56 SkateApplyTransition(keyCur) on new press, (15) after timeUp; SkateApplyTransition 7:0x0ba0 dir==-1 ends, dir==(key&0xf)."
+  },
+  "SkateCategory": {
+   "size": 1,
+   "values": {
+    "SKC_NONE": 0,
+    "SKC_SPIN_UP": 1,
+    "SKC_SPIN_DOWN": 2,
+    "SKC_JUMP_BACK_175": 3,
+    "SKC_JUMP_FWD_175": 4,
+    "SKC_JUMP_BACK_275": 5,
+    "SKC_JUMP_FWD_275": 6,
+    "SKC_SPIN_COMBO": 7
+   },
+   "comment": "Skating element category (move record b6). Spins named by the key that starts them (W camel?, X sit? - visual names are guesses); jumps by take-off direction and turns (1.75 / 2.75). 3..6 = airborne.",
+   "evidence": "SkateEnterMove 7:0x0dd0 copies b6 into curCategory and elements[]; SkateHandleInput 7:0x0d56 categories 3..6 -> SkateLatchLandPress; landThreshold indexed by category (3:92 4:122 5:80 6:116); SkateScore 7:0x1064 point tables 00 07 07 06 06 0B 0B 0C / 00 03 03 02 02 04 04 05; action 4 sets category 7."
+  },
+  "SkatePenalty": {
+   "size": 1,
+   "values": {
+    "SKP_NONE": 0,
+    "SKP_FALL": 1,
+    "SKP_STUMBLE": 2
+   },
+   "comment": "Skating move record b7.",
+   "evidence": "SkateEnterMove 7:0x0dd0 (7:0xe24..0xe48): 1 -> falls++, 2 -> stumbles++."
+  },
+  "SkateAction": {
+   "size": 1,
+   "values": {
+    "SKA_RESET_COUNTERS": 0,
+    "SKA_COUNT_REV": 1,
+    "SKA_ELEMENT_DONE": 2,
+    "SKA_ELEMENT_CANCEL": 3,
+    "SKA_SPIN_COMBO": 4,
+    "SKA_FINAL_POSE": 5
+   },
+   "comment": "Skating move record b8 (jump table at 7:0xe68).",
+   "evidence": "SkateEnterMove 7:0x0dd0: 0 clears revCount/air timers, 1 revCount++, 2 append element (spins need revCount==7), 3 elemCount--, 4 category=7 revCount=1, 5 deadline now+30."
+  },
+  "ParadeStage": {
+   "size": 1,
+   "values": {
+    "PAR_BEARER_RUNS_IN": 0,
+    "PAR_BEARER_STOPPED": 1,
+    "PAR_MARCHERS_ENTER": 2,
+    "PAR_ALL_MARCH": 3
+   },
+   "comment": "Opening Ceremony ParadeBuf.stage.",
+   "evidence": "OpeningInit 18:0x0000 stage=0; OpeningRunParade 18:0x05a6 0->1 when the bearer stops, 1->2 after 120 ticks, 2->3 after 360 ticks; OpeningParade 18:0x0246 draws marchers 3..5 from stage 2, all from stage 3."
+  },
+  "MoveActorFlags": {
+   "size": 2,
+   "values": {
+    "MV_Y_AT_MIN": 1,
+    "MV_Y_AT_MAX": 2,
+    "MV_YVEL_AT_MIN": 4,
+    "MV_YVEL_AT_MAX": 8,
+    "MV_X_AT_MIN": 16,
+    "MV_X_AT_MAX": 32,
+    "MV_XVEL_AT_MIN": 64,
+    "MV_XVEL_AT_MAX": 128,
+    "MV_BOUNCE_Y": 256,
+    "MV_BOUNCE_X": 512,
+    "MV_X_ONLY": 1024,
+    "MV_Y_ONLY": 2048
+   },
+   "comment": "In/out flag word of MoveActor (VAR flags: INTEGER). High byte = input options, kept on return; low byte = output, rebuilt by AddClamp shifting 2 bits per clamp (bit0 hit min, bit1 hit max) in the order Xvel, Xpos, Yvel, Ypos; X_ONLY shifts the X result up by 4 so X bits are always 0x10..0x80. BOUNCE negates the axis velocity when its position was clamped (the NEG.L blocks the decompiler drops).",
+   "evidence": "Disasm 4:0x0886..0x08ea: clrb d4; btst #11 skip X; btst #9 + (d4&3) negl x.vel; btst #10 aslb #4 and skip Y; btst #8 negl y.vel; movew d4,(a0). AddClamp 4:0x08ec aslb #2, bset #0 (min) / #1 (max). Callers: HotDogDrawFrame 0x400 then 0x800, tests 0x20 (X pmax 470) and 0x02 (ground); BiathlonStepFrame 0x20; ParadeBuf relaunch on 0x21 (X max + Y min)."
+  },
+  "EventMask": {
+   "size": 2,
+   "values": {
+    "EVMASK_MOUSE_DOWN": 2,
+    "EVMASK_MOUSE_UP": 4,
+    "EVMASK_KEY_DOWN": 8,
+    "EVMASK_KEY_UP": 16,
+    "EVMASK_AUTO_KEY": 32,
+    "EVMASK_UPDATE": 64,
+    "EVMASK_DISK": 128,
+    "EVMASK_ACTIVATE": 256,
+    "EVMASK_NETWORK": 1024,
+    "EVMASK_DRIVER": 2048,
+    "EVMASK_EVERY": 65535
+   },
+   "comment": "Standard Macintosh event mask bits (Inside Macintosh). Values used: 0x1a (Hot Dog), 10 (WaitForStart/WaitTicksOrInput/Opening), 2 (Biathlon), 0x1e (Skating GetNextEvent), -1 (Bobsled, ReadMouseStick), SysEvtMask 0xffef = everyEvent-keyUp (EndOfTurn).",
+   "evidence": "GetOSEvent 1:0x032e / OSEventAvail 1:0x0312 mask params; HotDogReadKeys 14:0x0214, WaitForStart 4:0x0fc6, BiathlonSkiSection 15:0x0b0e, BobsledRun 8:0x0a2c, EndOfTurn 4:0x0956."
+  },
+  "EventKind": {
+   "size": 2,
+   "values": {
+    "EVT_NULL": 0,
+    "EVT_MOUSE_DOWN": 1,
+    "EVT_MOUSE_UP": 2,
+    "EVT_KEY_DOWN": 3,
+    "EVT_KEY_UP": 4,
+    "EVT_AUTO_KEY": 5,
+    "EVT_UPDATE": 6,
+    "EVT_DISK": 7,
+    "EVT_ACTIVATE": 8,
+    "EVT_NETWORK": 10,
+    "EVT_DRIVER": 11
+   },
+   "comment": "Standard Macintosh EventRecord.what codes.",
+   "evidence": "HotDogReadKeys 14:0x0214 and SkateReadKeys 7:0x0c4c compare theEvent.what with 3 (keyDown) and 4 (keyUp)."
+  }
+ },
+ "apply": {
+  "params": [
+   [
+    "4:0x0a46",
+    "newState",
+    "GameState"
+   ],
+   [
+    "4:0x03ee",
+    "state",
+    "GameState"
+   ],
+   [
+    "4:0x0532",
+    "eventState",
+    "GameState"
+   ],
+   [
+    "20:0x0172",
+    "eventState",
+    "GameState"
+   ],
+   [
+    "12:0x001a",
+    "mode",
+    "CompMode"
+   ],
+   [
+    "4:0x090e",
+    "dlogID",
+    "DialogID"
+   ],
+   [
+    "5:0x01a6",
+    "baseID",
+    "OverlayResID"
+   ],
+   [
+    "4:0x0d34",
+    "baseID",
+    "OverlayResID"
+   ],
+   [
+    "4:0x02dc",
+    "baseID",
+    "OverlayResID"
+   ],
+   [
+    "19:0x00d8",
+    "itemNo",
+    "DlgFlagsItem"
+   ],
+   [
+    "15:0x0574",
+    "terrain",
+    "BiathlonTerrain"
+   ],
+   [
+    "4:0x0886",
+    "flags",
+    "MoveActorFlags*"
+   ],
+   [
+    "1:0x032e",
+    "mask",
+    "EventMask"
+   ],
+   [
+    "1:0x0312",
+    "mask",
+    "EventMask"
+   ]
+  ],
+  "globals": [
+   [
+    "gameState",
+    "GameState"
+   ],
+   [
+    "lastEvent",
+    "GameState"
+   ],
+   [
+    "pendingStates",
+    "StateSet"
+   ],
+   [
+    "compMode",
+    "CompMode"
+   ],
+   [
+    "lastStickDir",
+    "MouseStickDir"
+   ]
+  ],
+  "fields": [
+   [
+    "PlayerRec",
+    "flag",
+    "Country"
+   ],
+   [
+    "HotDogVars",
+    "phase",
+    "HotDogPhase"
+   ],
+   [
+    "HotDogVars",
+    "curStunt",
+    "HotDogStunt"
+   ],
+   [
+    "HotDogVars",
+    "queuedStunt",
+    "HotDogStunt"
+   ],
+   [
+    "HotDogVars",
+    "releaseState",
+    "HotDogRelease"
+   ],
+   [
+    "SkiJumpVars",
+    "phase",
+    "SkiJumpPhase"
+   ],
+   [
+    "SkiJumpVars",
+    "stickDir",
+    "MouseStickDir"
+   ],
+   [
+    "SkiJumpVars",
+    "latchedDir",
+    "MouseStickDir"
+   ],
+   [
+    "SkiJumpVars",
+    "wobbleDir",
+    "SkiJumpWobbleDir"
+   ],
+   [
+    "BiathlonVars",
+    "sectionType",
+    "BiathlonTerrain"
+   ],
+   [
+    "SectCourse",
+    "type",
+    "BiathlonTerrain[1]"
+   ],
+   [
+    "TrakSegment",
+    "partType",
+    "BobsledPart"
+   ],
+   [
+    "BobsledVars",
+    "crashSide",
+    "BobsledCrash"
+   ],
+   [
+    "SkateTransition",
+    "dir",
+    "SkateDir"
+   ],
+   [
+    "SkatingVars",
+    "keyCur",
+    "SkateDir"
+   ],
+   [
+    "SkatingVars",
+    "keyPrev",
+    "SkateDir"
+   ],
+   [
+    "SkateMove",
+    "category",
+    "SkateCategory"
+   ],
+   [
+    "SkatingVars",
+    "curCategory",
+    "SkateCategory"
+   ],
+   [
+    "SkatingVars",
+    "elements",
+    "SkateCategory[40]"
+   ],
+   [
+    "SkateMove",
+    "penalty",
+    "SkatePenalty"
+   ],
+   [
+    "SkateMove",
+    "action",
+    "SkateAction"
+   ],
+   [
+    "ParadeBuf",
+    "stage",
+    "ParadeStage"
+   ],
+   [
+    "EventRecord",
+    "what",
+    "EventKind"
+   ]
+  ],
+  "returns": [
+   [
+    "10:0x0064",
+    "MouseStickDir"
+   ]
+  ],
+  "locals": [
+   [
+    "4:0x0b16",
+    "itemHit",
+    "DlgMainMenuItem",
+    "RunMainMenu; decompiler shows 'int' (2-byte INTEGER in Pascal) - retype to the 2-byte enum"
+   ],
+   [
+    "12:0x008c",
+    "itemNo",
+    "DlgEventSelectItem",
+    "RunEventSelect (short)"
+   ],
+   [
+    "4:0x0956",
+    "itemHit",
+    "DlgPracticeItem",
+    "EndOfTurn"
+   ],
+   [
+    "13:0x008c",
+    "itemHit",
+    "DlgVolumeItem",
+    "RunVolumeDialog (undefined2)"
+   ],
+   [
+    "4:0x0bb4",
+    "newState",
+    "GameState",
+    "RunSequencer loop variable (uchar)"
+   ],
+   [
+    "22:0x0078",
+    "eventState",
+    "GameState",
+    "RunWorldRecords loop variable (uchar)"
+   ]
+  ],
+  "equates": {
+   "_doc": "PlaySound(short) 3:0x004e serves every SndT bank, so typing its parameter would mislabel 6 of 7 banks. Set equates on the immediate of the 'move.w #n,-(sp)' push instead: [instr addr, operand index, enum, value name]. 14:0x03e0 sits right after the jump table at 14:0x03d4, so make sure Ghidra disassembled it (the objdump listing mis-decodes it).",
+   "sites": [
+    [
+     "14:0x01c8",
+     0,
+     "SndHotDog",
+     "SND300_LANDING"
+    ],
+    [
+     "14:0x01da",
+     0,
+     "SndHotDog",
+     "SND300_CRASH"
+    ],
+    [
+     "14:0x03e0",
+     0,
+     "SndHotDog",
+     "SND300_STUNT_POSE_QC"
+    ],
+    [
+     "14:0x03ea",
+     0,
+     "SndHotDog",
+     "SND300_STUNT_SOMERSAULT"
+    ],
+    [
+     "14:0x03f4",
+     0,
+     "SndHotDog",
+     "SND300_STUNT_POSE_ZE"
+    ],
+    [
+     "14:0x04c2",
+     0,
+     "SndHotDog",
+     "SND300_BAD_RELEASE"
+    ],
+    [
+     "14:0x05e0",
+     0,
+     "SndHotDog",
+     "SND300_RUN_START"
+    ],
+    [
+     "14:0x0630",
+     0,
+     "SndHotDog",
+     "SND300_CHEER"
+    ],
+    [
+     "14:0x074c",
+     0,
+     "SndHotDog",
+     "SND300_CHEER"
+    ],
+    [
+     "15:0x04fc",
+     0,
+     "SndBiathlon",
+     "SND400_SHOT"
+    ],
+    [
+     "15:0x0790",
+     0,
+     "SndBiathlon",
+     "SND400_HEARTBEAT"
+    ],
+    [
+     "15:0x0ae6",
+     0,
+     "SndBiathlon",
+     "SND400_SKI_PUSH"
+    ],
+    [
+     "8:0x02e2",
+     0,
+     "SndBobsled",
+     "SND502_CRASH"
+    ],
+    [
+     "8:0x072e",
+     0,
+     "SndBobsled",
+     "SND502_CURVE_RUMBLE"
+    ],
+    [
+     "8:0x074a",
+     0,
+     "SndBobsled",
+     "SND502_STRAIGHT_RUN"
+    ],
+    [
+     "8:0x0a66",
+     0,
+     "SndBobsled",
+     "SND502_STRAIGHT_RUN"
+    ],
+    [
+     "7:0x0792",
+     0,
+     "SndSkate",
+     "SND600_ROUTINE_MUSIC"
+    ],
+    [
+     "17:0x0408",
+     0,
+     "SndSkiJump",
+     "SND700_TAKE_OFF"
+    ],
+    [
+     "17:0x0458",
+     0,
+     "SndSkiJump",
+     "SND700_MISSED_TAKE_OFF"
+    ],
+    [
+     "17:0x07b2",
+     0,
+     "SndSkiJump",
+     "SND700_LANDING"
+    ],
+    [
+     "17:0x07fa",
+     0,
+     "SndSkiJump",
+     "SND700_CRASH"
+    ],
+    [
+     "17:0x08fe",
+     0,
+     "SndSkiJump",
+     "SND700_IN_RUN"
+    ],
+    [
+     "17:0x09e6",
+     0,
+     "SndSkiJump",
+     "SND700_RESULT_LONG_JUMP"
+    ],
+    [
+     "17:0x09f0",
+     0,
+     "SndSkiJump",
+     "SND700_RESULT"
+    ],
+    [
+     "18:0x0706",
+     0,
+     "SndAnthems",
+     "SND100_OPENING_CEREMONY"
+    ],
+    [
+     "21:0x0120",
+     0,
+     "SndAnthems",
+     "SND100_NEW_WORLD_RECORD"
+    ],
+    [
+     "21:0x02c8",
+     0,
+     "SndAnthems",
+     "SND100_FINAL_STANDINGS"
+    ],
+    [
+     "22:0x009e",
+     0,
+     "SndAnthems",
+     "SND100_WORLD_RECORDS_SCREEN"
+    ],
+    [
+     "9:0x01e0",
+     0,
+     "SndShared",
+     "SND_JUDGE_BLIP"
+    ],
+    [
+     "9:0x0224",
+     0,
+     "SndShared",
+     "SND_JUDGE_BLIP"
+    ]
+   ]
+  },
+  "notes": [
+   "Sizes: GameState/CompMode/Country/all per-event byte fields are 1 byte (uchar/schar fields and Pascal byte params passed in a stack word, Ghidra storage Stack[..]:1); DialogID, OverlayResID, dialog items, StateSet, BiathlonTerrain, MoveActorFlags, EventMask, EventKind are 2 bytes.",
+   "MoveActorFlags goes on a pointer param: retype 4:0x0886 'flags' from short* to MoveActorFlags*. Caller locals (e.g. HotDogDrawFrame moveFlags, shown as uint[2]) would need retyping to MoveActorFlags too for the constants to show.",
+   "SkateApplyTransition 7:0x0ba0 keyState is a 2-byte short; SkateDir is 1 byte, so it is not applied there (add a 2-byte copy if wanted).",
+   "Key-code compares (HotDogReadKeys 14:0x0214 keyCode & 0x5f vs 0x41..0x5a, SkateReadKeys 7:0x0c4c keyChar vs 'A'..'z', Cmd-. test 0x2e) read best by retyping those locals to char, not by an enum.",
+   "EventRecord.what / EventKind and EventMask are standard Toolbox constants; apply only if EventRecord is a project-owned struct in the Ghidra DB.",
+   "DlgResultsItem (DITL 777) not defined: items are computed (podium pictures 6=1st,7=2nd,8=3rd; row r items 4r+5..4r+8 = score,name,country,medals), so an enum would not attach anywhere."
+  ]
+ }
+}

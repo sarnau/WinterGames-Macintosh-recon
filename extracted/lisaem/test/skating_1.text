@@ -1,0 +1,518 @@
+PROCEDURE UNOFFS(offPtr: Ptr; VAR p: UNIV Ptr); EXTERNAL;
+PROCEDURE Rec024; EXTERNAL;
+PROCEDURE Rec3EA; EXTERNAL;
+PROCEDURE Rec4AE; EXTERNAL;
+PROCEDURE Rec524; EXTERNAL;
+PROCEDURE Rec536; EXTERNAL;
+PROCEDURE Rec54A; EXTERNAL;
+PROCEDURE Rec578; EXTERNAL;
+PROCEDURE Rec586; EXTERNAL;
+{$SC+}
+PROCEDURE ISKATE;
+VAR
+i: INTEGER;
+h: Handle;
+BEGIN
+OpenEventOverlay(OVL_SKATE, FALSE, 'Skate');
+IF gameState = ST_FREESKATE THEN
+BEGIN
+ReleaseResource(sndTable);
+sndTable := GetResource('SndT', 601);
+SetSoundTable(sndTable)
+END;
+LoadPicFile('Skate.pic');
+SetDeskPattern(white);
+StuffHex(@ev.skating.landThreshold, '0000005C7A507400');
+FOR i := 0 TO 4 DO
+h := GetResource('VEIN', i * 3 + 600);
+ev.skating.lastSprite[0] := -1;
+ev.skating.lastSprite[1] := -1
+END;
+PROCEDURE SHOWTIME;
+VAR
+r: Rect;
+BEGIN
+SetPort(backPort);
+SetRect(r, 350, 301, 414, 310);
+FillRect(r, white);
+DrawScore(ev.skating.clock.all, FMT_CLOCK, 350, 310);
+WITH backPort^ DO
+CopyBits(portBits, frontPort^.portBits, r, r, srcCopy, NIL)
+END;
+PROCEDURE SETPTRS; FORWARD;
+PROCEDURE SHOWMAN; FORWARD;
+PROCEDURE PREACTION;
+VAR
+i: INTEGER;
+unused: INTEGER;
+BEGIN
+WITH ev.skating DO
+BEGIN
+IF ev.skating.lastSprite[0] <> -1 THEN
+WITH player DO
+BEGIN
+FillPatternBlock(saveUnder[0]);
+FillPatternBlock(saveUnder[1])
+END;
+CopyAltPageToScreen;
+FOR i := 0 TO 39 DO
+ev.skating.elements[i] := 0;
+ev.skating.lastSprite[0] := -1;
+ev.skating.lastSprite[1] := -1;
+GetVEIN(player.motion, 600);
+ev.skating.frame := 0;
+ev.skating.scrollSpeed := 0;
+ev.skating.curCategory := 0;
+ev.skating.elemCount := 0;
+ev.skating.falls := 0;
+ev.skating.stumbles := 0;
+ev.skating.keyCur := 0;
+ev.skating.keyPrev := 0;
+nextFrameTick := TickCount + 20;
+ev.skating.curMove := @Rec024;
+SETPTRS;
+WITH clock DO
+BEGIN
+secs := 0;
+tenths := 0;
+IF gameState = ST_FREESKATE THEN
+mins := 2
+ELSE
+mins := 1
+END;
+ev.skating.timeUp := FALSE;
+SHOWTIME;
+SHOWMAN;
+WaitForStart;
+PlaySound(SND_START);
+ev.skating.lastMotionTick := TickCount;
+ev.skating.nextClockTick := ev.skating.lastMotionTick + 6
+END
+END;
+PROCEDURE FINSKATE;
+VAR
+i: INTEGER;
+h: Handle;
+BEGIN
+CloseEventOverlay(400);
+UnloadSeg(@ShowJudgesScores);
+FOR i := 0 TO 4 DO
+BEGIN
+h := GetResource('VEIN', i * 3 + 600);
+ReleaseResource(h)
+END
+END;
+PROCEDURE SHOWMAN;
+LABEL 1;
+VAR
+savedPort: GrafPtr;
+moveFlags: INTEGER;
+page: INTEGER;
+sprite: -128..127;
+airborne: BOOLEAN;
+srcA, dstA, srcB, dstB: Rect;
+slowing: BOOLEAN;
+now: LongInt;
+BEGIN
+slowing := FALSE;
+IF ev.skating.targetSpeed <> 0 THEN
+BEGIN
+IF ev.skating.scrollSpeed < ev.skating.targetSpeed THEN
+ev.skating.scrollSpeed := ev.skating.scrollSpeed + ev.skating.scrollSpeed;
+IF ev.skating.scrollSpeed > ev.skating.targetSpeed THEN
+ev.skating.scrollSpeed := ev.skating.targetSpeed;
+IF ev.skating.scrollSpeed = 0 THEN
+ev.skating.scrollSpeed := 1
+END
+ELSE IF ev.skating.scrollSpeed > 0 THEN
+BEGIN
+ev.skating.scrollSpeed := BSR(ev.skating.scrollSpeed, 1);
+slowing := TRUE
+END;
+IF (ev.skating.scrollSpeed > 0) OR slowing THEN
+BEGIN
+srcA := screenBits.bounds;
+srcA.top := 0;
+srcA.bottom := 41;
+dstA := srcA;
+srcB := srcA;
+dstB := srcA;
+srcA.left := srcA.left + ev.skating.scrollSpeed;
+dstA.right := dstA.right - ev.skating.scrollSpeed;
+srcB.right := srcB.left + ev.skating.scrollSpeed;
+dstB.left := dstB.right - ev.skating.scrollSpeed
+END;
+sprite := ev.skating.frameList^[ev.skating.frame].sprite;
+WHILE flipRequest DO
+;
+now := TickCount;
+GetPort(savedPort);
+IF shownPage THEN
+BEGIN
+backPort := @screenPort; frontPort := @altPort; page := 0
+END
+ELSE
+BEGIN
+backPort := @altPort; frontPort := @screenPort; page := 1
+END;
+SetPort(backPort);
+IF (ev.skating.scrollSpeed > 0) OR slowing THEN
+BEGIN
+CopyBits(frontPort^.portBits, backPort^.portBits, srcA, dstA, srcCopy, NIL);
+CopyBits(frontPort^.portBits, backPort^.portBits, srcB, dstB, srcCopy, NIL)
+END;
+IF sprite <> ev.skating.lastSprite[page] THEN
+BEGIN
+airborne := player.motion.y.accel.all <> 0;
+IF airborne THEN
+DrawSprite(200, 255, @ev.skating.spriteScratch, GetSpriteFrame(spriteSet, 60)^,
+backPort^.portBits);
+FillPatternBlock(player.saveUnder[page]);
+DrawSprite(player.motion.y.pos.int + 200, 255, player.saveUnder[page],
+GetSpriteFrame(spriteSet, sprite)^, backPort^.portBits);
+IF airborne THEN
+sprite := -1;
+ev.skating.lastSprite[page] := sprite
+END;
+flipRequest := TRUE;
+SetPort(savedPort);
+WITH player, motion DO
+IF y.accel.all <> 0 THEN
+WHILE now > ev.skating.lastMotionTick DO
+BEGIN
+moveFlags := $800;
+MoveActor(player.motion, moveFlags);
+ev.skating.lastMotionTick := ev.skating.lastMotionTick + 1;
+ev.skating.airTicks := ev.skating.airTicks + 1;
+IF BAND(moveFlags, 2) = 2 THEN
+BEGIN
+GetVEIN(player.motion, 600);
+GOTO 1
+END
+END;
+1:
+ev.skating.lastMotionTick := now
+END;
+PROCEDURE CALCJEND;
+VAR
+limit, pressed, backward: INTEGER;
+BEGIN
+ev.skating.frame := 0;
+IF ev.skating.landPressTime = 0 THEN
+ev.skating.curMove := @Rec524
+ELSE
+BEGIN
+backward := BAND(ev.skating.curCategory, 1);
+pressed := BAND(ev.skating.landPressTime, $FF);
+limit := BAND(ev.skating.landThreshold[ev.skating.curCategory], $FF);
+IF pressed >= limit THEN
+IF backward = 0 THEN
+ev.skating.curMove := @Rec578
+ELSE
+ev.skating.curMove := @Rec54A
+ELSE
+IF backward = 0 THEN
+ev.skating.curMove := @Rec586
+ELSE
+ev.skating.curMove := @Rec536
+END
+END;
+PROCEDURE PROCJUMP;
+BEGIN
+IF ev.skating.revCount <> 0 THEN
+IF (ev.skating.landPressTime = 0) AND (BAND(ev.skating.keyPrev, $10) = 0)
+AND (BAND(ev.skating.keyCur, $10) <> 0) THEN
+ev.skating.landPressTime := ev.skating.airTicks;
+ev.skating.keyPrev := ev.skating.keyCur
+END;
+PROCEDURE CHECKJ0(d: INTEGER);
+BEGIN
+d := BAND(d, 15);
+WHILE ev.skating.transPtr^.dir <> -1 DO
+BEGIN
+WITH ev.skating.transPtr^ DO
+IF (d = dir) AND (minFrame <= ev.skating.frame)
+AND (ev.skating.frame < maxFrame) THEN
+BEGIN
+IF queueFrame <> -1 THEN
+BEGIN
+UNOFFS(@target, ev.skating.nextMove);
+ev.skating.queueFrame := queueFrame;
+ev.skating.nextStartFrame := startFrame
+END
+ELSE
+BEGIN
+UNOFFS(@target, ev.skating.curMove);
+ev.skating.frame := startFrame;
+SETPTRS
+END;
+EXIT(CHECKJ0)
+END;
+ev.skating.transPtr := POINTER(ORD4(ev.skating.transPtr) + 8)
+END
+END;
+PROCEDURE GETJOY;
+VAR
+key: INTEGER;
+dir: -128..127;
+BEGIN
+IF NOT GetNextEvent(30, theEvent) THEN
+EXIT(GETJOY);
+key := BAND(theEvent.message, charCodeMask);
+IF BAND(theEvent.modifiers, cmdKey) <> 0 THEN
+IF key = 46 THEN
+eventDone := TRUE;
+IF eventDone THEN
+EXIT(GETJOY);
+CASE theEvent.what OF
+keyUp:
+ev.skating.keyCur := BAND(ev.skating.keyCur, 15);
+keyDown:
+BEGIN
+CASE key OF
+81, 113 : dir := 5;
+87, 119 : dir := 1;
+69, 101 : dir := 9;
+65, 97 : dir := 4;
+83, 115 : dir := 4;
+68, 100 : dir := 8;
+90, 122 : dir := 6;
+88, 120 : dir := 2;
+67, 99 : dir := 10
+END;
+ev.skating.keyCur := BOR(dir, 16)
+END
+END
+END;
+PROCEDURE CHECKJOY;
+BEGIN
+GETJOY;
+IF (ev.skating.curCategory >= 3) AND (ev.skating.curCategory <= 6) THEN
+PROCJUMP
+ELSE IF ev.skating.timeUp THEN
+CHECKJ0(15)
+ELSE
+BEGIN
+IF (BAND(ev.skating.keyPrev, $10) = 0) AND (BAND(ev.skating.keyCur, $10) <> 0) THEN
+CHECKJ0(ev.skating.keyCur);
+ev.skating.keyPrev := ev.skating.keyCur
+END
+END;
+PROCEDURE SETPTRS;
+LABEL 1;
+BEGIN
+1:
+WITH ev.skating.curMove^, player, motion DO
+BEGIN
+IF (y.accel.all = 0) AND (vein <> 0) THEN
+GetVEIN(player.motion, vein + 600);
+ev.skating.targetSpeed := targetSpeed;
+IF category <> 0 THEN
+BEGIN
+ev.skating.curCategory := category;
+ev.skating.elemCount := ev.skating.elemCount + 1
+END;
+IF penalty <> 0 THEN
+IF penalty = 1 THEN
+ev.skating.falls := ev.skating.falls + 1
+ELSE
+ev.skating.stumbles := ev.skating.stumbles + 1;
+CASE action OF
+0: BEGIN
+ev.skating.revCount := 0;
+ev.skating.airTicks := 0;
+ev.skating.landPressTime := 0
+END;
+1: ev.skating.revCount := ev.skating.revCount + 1;
+2: BEGIN
+ev.skating.elements[ev.skating.elemCount - 1] := ev.skating.curCategory;
+IF (ev.skating.curCategory = 1) OR (ev.skating.curCategory = 2)
+OR (ev.skating.curCategory = 7) THEN
+IF ev.skating.revCount <> 7 THEN
+BEGIN
+IF BAND(ev.skating.curCategory, 1) = 0 THEN
+ev.skating.curMove := @Rec3EA
+ELSE
+ev.skating.curMove := @Rec4AE;
+ev.skating.curCategory := 0;
+GOTO 1
+END;
+ev.skating.curCategory := 0
+END;
+3: IF ev.skating.curCategory <> 0 THEN
+BEGIN
+ev.skating.elemCount := ev.skating.elemCount - 1;
+ev.skating.curCategory := 0
+END;
+4: BEGIN
+ev.skating.curCategory := 7;
+ev.skating.revCount := 1
+END;
+5: ev.skating.endTick := TickCount + 30
+END;
+UNOFFS(@frameli1, ev.skating.frameList);
+UNOFFS(@transListOff, ev.skating.transPtr);
+UNOFFS(@nextmov1, ev.skating.nextMove);
+ev.skating.reqRevs := reqRevs;
+ev.skating.nextStartFrame := nextStartFrame;
+ev.skating.queueFrame := -1
+END
+END;
+PROCEDURE SEQUENCE;
+VAR
+now: LongInt;
+prev: INTEGER;
+BEGIN
+now := TickCount;
+IF now >= nextFrameTick THEN
+BEGIN
+prev := ev.skating.frame;
+ev.skating.frame := ev.skating.frame + 1;
+WHILE (prev = ev.skating.queueFrame)
+OR (ev.skating.frameList^[ev.skating.frame].sprite = -1) DO
+IF ev.skating.revCount = ev.skating.reqRevs THEN
+IF (ev.skating.curCategory = 1) OR (ev.skating.curCategory = 2)
+OR (ev.skating.curCategory = 7) THEN
+BEGIN
+ev.skating.frame := 1;
+prev := 1;
+CHECKJ0(5)
+END
+ELSE
+ev.skating.revCount := 0
+ELSE
+BEGIN
+ev.skating.curMove := ev.skating.nextMove;
+ev.skating.frame := ev.skating.nextStartFrame;
+prev := ev.skating.frame;
+IF ev.skating.nextStartFrame < 0 THEN
+BEGIN
+CALCJEND;
+prev := 99
+END;
+SETPTRS
+END;
+nextFrameTick := now + ev.skating.frameList^[ev.skating.frame].ticks
+END
+END;
+PROCEDURE SCORING;
+LABEL 1, 2;
+VAR
+i: INTEGER;
+base: INTEGER;
+count: ARRAY [0..7] OF INTEGER;
+figVal: ARRAY [0..7] OF -128..127;
+freeVal: ARRAY [0..7] OF -128..127;
+floor: INTEGER;
+cap: INTEGER;
+n: INTEGER;
+cat: INTEGER;
+BEGIN
+IF eventDone THEN
+EXIT(SCORING);
+StuffHex(@figVal, '00070706060B0B0C');
+StuffHex(@freeVal, '0003030202040405');
+base := 0;
+FOR i := 0 TO 7 DO
+count[i] := 0;
+n := ev.skating.elemCount;
+floor := n;
+IF floor < 0 THEN floor := 0;
+IF gameState = st_figu1 THEN
+BEGIN
+floor := floor * 4;
+WHILE TRUE DO
+BEGIN
+n := n - 1;
+IF n < 0 THEN BEGIN GOTO 1 END;
+cat := ev.skating.elements[n];
+IF count[cat] = 0 THEN
+BEGIN
+count[cat] := 1;
+base := base + figVal[cat]
+END
+END;
+1:
+base := base - ev.skating.stumbles * 2;
+base := base - ev.skating.falls * 7;
+cap := 60
+END
+ELSE
+BEGIN
+floor := floor * 2;
+WHILE TRUE DO
+BEGIN
+n := n - 1;
+IF n < 0 THEN BEGIN GOTO 2 END;
+cat := ev.skating.elements[n];
+IF count[cat] < 3 THEN
+BEGIN
+count[cat] := count[cat] + 1;
+base := base + freeVal[cat]
+END
+END;
+2:
+base := base - ev.skating.stumbles * 2;
+base := base - ev.skating.falls * 5;
+cap := 60 - BSR(ev.skating.stumbles, 1) - BSL(ev.skating.falls, 1);
+IF cap < 0 THEN cap := 0
+END;
+IF base > cap THEN base := cap;
+IF base < floor THEN base := floor;
+i := ShowJudgesScores(base, 286, 58);
+players[curPlayer].score.tenths := i
+END;
+PROCEDURE DOTIMER;
+BEGIN
+IF ev.skating.timeUp THEN
+EXIT(DOTIMER);
+WITH ev.skating DO
+IF ev.skating.nextClockTick <= TickCount THEN
+WITH clock DO
+BEGIN
+ev.skating.nextClockTick := ev.skating.nextClockTick + 6;
+tenths := tenths - 1;
+IF tenths < 0 THEN
+BEGIN
+tenths := 9;
+secs := secs - 1;
+IF secs < 0 THEN
+BEGIN
+secs := 59;
+mins := mins - 1;
+IF mins < 0 THEN
+BEGIN
+ev.skating.clock.all := 0;
+ev.skating.timeUp := TRUE;
+ev.skating.endTick := TickCount + 600
+END
+END
+END
+END;
+SHOWTIME
+END;
+PROCEDURE ACTIONLOOP;
+VAR
+finished: BOOLEAN;
+BEGIN
+REPEAT
+SHOWMAN;
+DOTIMER;
+CHECKJOY;
+SEQUENCE;
+finished := ev.skating.timeUp AND (TickCount > ev.skating.endTick)
+UNTIL finished OR eventDone
+END;
+PROCEDURE TSKATE;
+BEGIN
+eventDone := FALSE;
+REPEAT
+SetEventMask(30);
+BeginTurn;
+PREACTION;
+ACTIONLOOP;
+SCORING;
+EndOfTurn
+UNTIL eventDone;
+FINSKATE
+END;

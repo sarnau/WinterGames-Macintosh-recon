@@ -1,0 +1,22 @@
+{
+ "bin": "../../extracted/ghidra/CODE_2.bin",
+ "header": "; =============================================================================================\n;  Winter Games (Epyx, Macintosh, 1985) - the assembly tail of CODE 2 (Setup)\n;\n;  A RECONSTRUCTION, not the original source. CODE 2 ends with ResetWMgrPort, a hand-written\n;  routine of 22 bytes linked in after the last Pascal routine, SetupInt, and its MacsBug\n;  name SETUPINT (both compiled from Setup.pas). ResetWMgrPort has no LINK frame and reads\n;  the low-memory globals WMgrPort and GrayRgn directly; no Pascal routine in the game\n;  compiles like that. Setup.pas declares it EXTERNAL and calls it first thing in\n;  InitScreenPorts.\n;\n;  Generated from the code bytes by tools/reasm.py (spec tools/reasm_specs/code2.json).\n;  Assembled with `m68k-elf-as --mri` it gives the bytes 0x0F4-0x109 of\n;  extracted/ghidra/CODE_2.bin back byte for byte (`reasm.py ... --verify`).\n;\n;  What it does: re-initialises the Window Manager's port and gives it the whole desktop\n;  as its visible region:\n;     InitPort(WMgrPort);  RectRgn(GrayRgn, WMgrPort^.portRect)\n;  (the second argument is pushed first: Pascal order; portRect is at offset 16).\n;\n;  What is original, because the bytes fix it: every instruction, its encoding and the\n;  order. What is ours: the label, the comments and the layout.\n;\n;  Low memory used: WMgrPort $9DE, GrayRgn $9EE.\n; =============================================================================================",
+ "regions": [
+  [
+   "f4",
+   "10a",
+   "code"
+  ]
+ ],
+ "labels": {
+  "f4": "ResetWMgrPort"
+ },
+ "blocks": {
+  "f4": "PROCEDURE ResetWMgrPort;  (no parameters, no frame)"
+ },
+ "comments": {
+  "f4": "InitPort(WMgrPort)",
+  "fa": "RectRgn(GrayRgn, ...",
+  "fe": "... @WMgrPort^.portRect)"
+ }
+}

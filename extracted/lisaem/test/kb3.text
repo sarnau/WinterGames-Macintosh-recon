@@ -1,0 +1,113 @@
+PROCEDURE CloseEventOverlay(baseID: INTEGER);
+VAR
+i: INTEGER;
+r: Rect;
+BEGIN
+StopSound;
+FOR i := 0 TO 1 DO
+BEGIN
+IF ORD(player.saveUnder[i]) < ORD(GetAltScreenBase) THEN
+DisposPtrAnyZone(Ptr(player.saveUnder[i]));
+player.saveUnder[i] := NIL
+END;
+DisposeSpriteSet(spriteSet);
+DisposeSpriteSet(animSet);
+HUnlock(sndTable);
+HPurge(sndTable);
+ReleaseAllVEIN(baseID);
+DisposPtrAnyZone(Ptr(frameUnpackBuf));
+CloseResFile(overlayRefNum);
+SetPort(@screenPort);
+r := screenPort.portRect;
+ClipRect(r);
+SetPort(@altPort);
+ClipRect(r)
+END;
+PROCEDURE InitActor(limtID, veinID, anim: INTEGER);
+VAR
+i: INTEGER;
+BEGIN
+IF animSet <> NIL THEN
+SetAnimation(player.anim, anim, animSet, spriteSet);
+GetVEIN(player.motion, veinID);
+LoadLIMT(limtID, 0);
+FOR i := 0 TO 1 DO
+player.saveUnder[i]^ := -1
+END;
+PROCEDURE BeginTurn;
+VAR
+r: Rect;
+better, higherWins: BOOLEAN;
+rgn: RgnHandle;
+BEGIN
+ShowMainPage;
+shownPage := TRUE;
+higherWins := gameState IN [ST_HOT_DOG, ST_FIGURE, ST_SKI_JUMP, ST_FREE];
+WITH players[curPlayer] DO
+BEGIN
+IF attempt = 1 THEN
+IF higherWins THEN
+best.all := 0
+ELSE
+best.all := $00633B09
+ELSE
+BEGIN
+better := best.all < score.all;
+IF higherWins = better THEN
+best := score
+END;
+score.all := 0
+END;
+SetPort(@altPort);
+ClipRect(altPort.portRect);
+SetPort(@screenPort);
+ClipRect(screenPort.portRect);
+SetRect(r, 0, 327, 300, 342);
+FillRect(r, black);
+TextMode(11);
+MoveTo(10, 339);
+DrawString(players[curPlayer].name);
+MoveTo(180, 339);
+DrawString(players[curPlayer].country);
+IF attempt > 1 THEN
+DrawScore(players[curPlayer].best.all, gameState, 240, 339);
+TextMode(9);
+WITH screenPort DO
+CopyBits(portBits, altPort.portBits, r, r, srcCopy, NIL);
+SetPort(@screenPort);
+rgn := NewRgn;
+RectRgn(rgn, r);
+DiffRgn(screenPort.clipRgn, rgn, rgn);
+SetClip(rgn);
+SetPort(@altPort);
+SetClip(rgn);
+DisposRgn(rgn)
+END;
+PROCEDURE WaitForStart;
+VAR
+next: LongInt;
+inverted: BOOLEAN;
+r: Rect;
+port: GrafPort;
+unused: INTEGER;
+BEGIN
+PlaySound(0);
+SetRect(r, 0, 327, 300, 342);
+OpenPort(@port);
+SetPort(@port);
+next := TickCount;
+inverted := FALSE;
+REPEAT
+IF next < TickCount THEN
+BEGIN
+InvertRect(r);
+next := next + 40;
+inverted := NOT inverted
+END
+UNTIL OSEventAvail(10, theEvent);
+IF inverted THEN
+InvertRect(r);
+ClosePort(@port);
+StopSound
+END;
+END.

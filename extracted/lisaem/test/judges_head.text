@@ -1,0 +1,12 @@
+{%VARS}
+white: Pattern;
+{%IMPL}
+PROCEDURE Delay(numTicks: LongInt; VAR finalTicks: LongInt); EXTERNAL;
+PROCEDURE ShowMainPage; EXTERNAL;
+PROCEDURE DrawScore(value: LongInt; kind: SignedByte; h, v: INTEGER); EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE FrameRect(r: Rect); INLINE $A8A1;
+PROCEDURE PenSize(width, height: INTEGER); INLINE $A89B;
+PROCEDURE InsetRect(VAR r: Rect; dh, dv: INTEGER); INLINE $A8A9;
+PROCEDURE OffsetRect(VAR r: Rect; dh, dv: INTEGER); INLINE $A8A8;
+FUNCTION Random: INTEGER; INLINE $A861;

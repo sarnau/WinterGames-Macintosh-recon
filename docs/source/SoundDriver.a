@@ -1,0 +1,425 @@
+; =============================================================================================
+;  Winter Games (Epyx, Macintosh, 1985/86) - the sound driver: CODE 3 (1528 bytes)
+;
+;  A RECONSTRUCTION of an assembly-language source, not the original. CODE 3 is hand-written
+;  assembly, not compiled Pascal: no LINK frames, data and state kept PC-relative inside the
+;  segment, a VBL task, and register conventions no Pascal compiler produces. This file was
+;  generated from the code bytes by tools/reasm.py (spec tools/reasm_specs/code3.json) and
+;  then named and commented. Assembled with `m68k-elf-as --mri` it gives the 1524 code bytes
+;  of extracted/ghidra/CODE_3.bin back byte for byte (`reasm.py ... --verify`). The syntax is
+;  Motorola / MDS style; the Lisa Workshop assembler's directives (.PROC, .DEF) are not used,
+;  because the exported names cannot be told from the code.
+;
+;  What is original, because the bytes fix it: every instruction and its encoding (short
+;  branches, absolute short addresses, MOVE.L #329 rather than MOVEQ), the data tables, and
+;  the order of everything. What is ours: all labels, the comments, the layout.
+;  Behaviour, byte code and tables are documented in docs/sound.md. The entry names are
+;  those of docs/symbols.json; sound.md calls them SetBank, Stop, Play, Init and Shutdown.
+;
+;  Pascal interface (called through the jump table; Pascal calling convention, callee pops):
+;     PROCEDURE SetSoundTable(bank: Handle);   EXTERNAL;     { 3:0x000 }
+;     PROCEDURE StopSound;                     EXTERNAL;     { 3:0x018 }
+;     PROCEDURE PlaySound(n: INTEGER);         EXTERNAL;     { 3:0x04E }
+;     PROCEDURE StartSoundDriver;              EXTERNAL;     { 3:0x0CA, from CODE 2 Setup }
+;     PROCEDURE StopSoundDriver;               EXTERNAL;     { 3:0x12C, from CODE 1 at exit }
+;
+;  Low memory used: VBLQueue.qHead $162, SdVolume $260, SoundBase $266, SoundVBL.vblAddr
+;  $270, SoundActive $27E; VIA vBufB $EFE1FE (bit 7 = vSndEnb, active low).
+;
+;  Open points:
+;   - StartSoundDriver links its VBL task at the head of the queue by hand, with interrupts
+;     masked, and does not touch VBLQueue.qTail. That is only safe while the queue is not
+;     empty; StopSoundDriver removes the task with _VRemove.
+;   - The parameter block at Params is 48 bytes, so a full 50-byte ioParam would overlap the
+;     first word of the write buffer FTBuf. The Device Manager does not write ioPosOffset
+;     for this driver call, so no effect is expected; not tested.
+;   - NoteToRate does not range-check S + transpose: S + transpose >= 24 reads past
+;     PitchTable into State and then past the segment end; a negative transpose wraps to
+;     index 256 + S + t (docs/sound.md §8). Not reached by the game's data.
+; =============================================================================================
+
+
+; SetSoundTable(bank: Handle)
+SetSoundTable    MOVEA.L   4(SP),A0             ; bank handle: lock it
+                 _HLock
+                 MOVEA.L   4(SP),A0
+                 MOVEA.L   (A0),A0
+                 LEA       State(PC),A1         ; State+0 := bank^ (all offsets are from here)
+                 MOVE.L    A0,(A1)
+                 MOVEA.L   (SP)+,A0             ; pop the return address
+                 ADDQ.W    #4,SP                ; pop bank
+                 JMP       (A0)
+
+; StopSound
+StopSound        MOVE.L    A2,-(SP)
+                 LEA       State(PC),A2
+                 MOVE.B    #$FF,24(A2)          ; counter := $FF: idle
+                 LEA       FTSound(PC),A1       ; FT duration := 0
+                 CLR.W     (A1)
+                 CLR.B     $27E.W               ; SoundActive := 0
+                 CLR.B     28(A2)               ; mode := effect
+                 LEA       SynthWaveTone(PC),A1 ; synth := SynthWaveTone
+                 MOVE.L    A1,32(A2)
+                 LEA       EndOfData(PC),A1     ; stream := EndOfData
+                 MOVE.L    A1,20(A2)
+                 MOVE.B    #1,24(A2)            ; counter := 1
+                 MOVEA.L   (SP)+,A2
+                 RTS
+EndOfData        DC.B    $FF,$FF
+
+; PlaySound(n: INTEGER)
+PlaySound        MOVE.B    $260.W,D0            ; SdVolume = 0: no sound at all
+                 ANDI.W    #7,D0
+                 BEQ.S     PlayExit
+                 LEA       State(PC),A0
+                 MOVE.B    #$FF,24(A0)          ; stop the stream while it is set up
+                 BCLR      #7,$EFE1FE           ; enable the sound output (vSndEnb low)
+                 LEA       Waveform(PC),A1      ; waveform := Waveform
+                 MOVE.L    A1,16(A0)
+                 LEA       SynthWaveTone(PC),A1 ; synth := SynthWaveTone
+                 MOVE.L    A1,32(A0)
+                 MOVE.W    4(SP),D1             ; entry n AND 31
+                 ANDI.W    #31,D1
+                 LSL.W     #1,D1
+                 MOVEA.L   (A0),A1
+                 MOVE.W    0(A1,D1.W),D0        ; bit 15 set: music
+                 BPL.S     StartEffect
+                 BCLR      #15,D0
+                 MOVE.B    #1,28(A0)            ; mode := music
+                 MOVE.L    36(A0),D1            ; synth := the driver's four-tone routine
+                 MOVE.L    D1,32(A0)
+                 BRA.S     StartStream
+StartEffect      MOVE.B    #$FF,25(A0)          ; effect: mask := $FF
+                 MOVEQ     #0,D1                ; slide := 0
+                 MOVE.L    D1,12(A0)
+                 MOVE.B    D1,26(A0)            ; mask delta := 0
+                 MOVE.B    D1,27(A0)            ; transpose := 0
+                 MOVE.B    D1,28(A0)            ; mode := effect
+StartStream      ADDA.W    D0,A1                ; stream := bank + offset
+                 MOVE.L    A1,20(A0)
+                 MOVE.B    #1,24(A0)            ; counter := 1: read on the next tick
+PlayExit         MOVEA.L   (SP)+,A0
+                 TST.W     (SP)+                ; pop n
+                 JMP       (A0)
+
+; StartSoundDriver
+StartSoundDriver LEA       VBLTask(PC),A0       ; VBL element: vblAddr := SoundVBLTask
+                 LEA       SoundVBLTask(PC),A1
+                 MOVE.L    A1,6(A0)
+                 MOVE.W    SR,D0                ; mask interrupts
+                 ORI.W     #1792,D0
+                 MOVE.W    D0,SR
+                 LEA       $162.W,A1            ; VBLQueue.qHead
+                 MOVE.L    (A1),(A0)            ; qLink := old head
+                 MOVE.L    A0,(A1)              ; head := our element (qTail untouched)
+                 MOVE.W    SR,D0                ; unmask
+                 ANDI.W    #-1793,D0
+                 MOVE.W    D0,SR
+                 LEA       FTSound(PC),A0
+                 LEA       Waveform(PC),A1
+                 MOVE.L    A1,34(A0)            ; all four voices use Waveform
+                 MOVE.L    A1,38(A0)
+                 MOVE.L    A1,42(A0)
+                 MOVE.L    A1,46(A0)
+                 LEA       FTBuf(PC),A1
+                 MOVE.L    A0,2(A1)             ; FTBuf: ftMode 1, then FTSound
+                 LEA       Params(PC),A0
+                 MOVE.L    A1,32(A0)            ; ioBuffer := FTBuf
+                 _Write                         ; durations and rates 0: puts the driver in four-tone mode
+                 MOVE.L    $270.W,D0            ; its four-tone routine (low-memory SoundVBL.vblAddr)
+                 LEA       State(PC),A0
+                 MOVE.L    D0,36(A0)            ; keep it in State+36
+                 MOVE.B    #$FF,$27E.W          ; SoundActive := $FF
+                 RTS
+
+; StopSoundDriver
+StopSoundDriver  LEA       VBLTask(PC),A0
+                 _VRemove
+                 SUBA.L    #50,SP
+                 CLR.L     12(SP)
+                 MOVE.W    #-4,24(SP)           ; ioRefNum := -4: the Sound Driver
+                 LEA       (SP),A0
+                 _KillIO
+                 ADDA.L    #50,SP
+                 RTS
+
+; Driver data: VBL task element, I/O parameter block, Sound Driver buffers
+VBLTask          DC.W    $0000,$0000,$0001,$0000,$0000 ; qLink, qType 1, vblAddr
+VBLCount         DC.W    $0002,$0001            ; vblCount 2, vblPhase 1
+Params           DC.W    $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000 ; ioParam for _Write (+24 ioRefNum -4, +32 ioBuffer, +36 ioReqCount 6)
+                 DC.W    $0000,$0000,$0000,$0000,$FFFC,$0000,$0000,$0000
+                 DC.W    $0000,$0000,$0000,$0006,$0000,$0000,$0000,$0000
+FTBuf            DC.W    $0001,$0000,$0000      ; ftMode = 1, then the FTSoundRec pointer
+FTSound          DC.W    $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000 ; FTSoundRec: duration; rate/phase for sounds 1..4 (+2..+33); wave pointers 1..4 (+34..+49)
+                 DC.W    $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
+                 DC.W    $0000,$0000,$0000,$0000,$0000,$0000,$0000,$0000
+                 DC.W    $0000
+
+; Music tick (mode 1): four-tone records n1 n2 n3 d
+MusicTick        SUBQ.B    #1,24(A2)            ; music: count down
+                 BEQ.S     MusicRead
+                 CMPI.B    #2,24(A2)            ; two ticks before the next note:
+                 BNE.W     CallSynth
+                 MOVEQ     #0,D0                ; silence all four voices (gap)
+                 LEA       FTSound(PC),A0
+                 MOVE.L    D0,2(A0)
+                 MOVE.L    D0,10(A0)
+                 MOVE.L    D0,18(A0)
+                 MOVE.L    D0,26(A0)
+                 BRA.W     CallSynth
+MusicRead        MOVEA.L   20(A2),A0
+MusicNext        MOVE.B    (A0)+,D0
+                 CMPI.B    #$FF,D0
+                 BEQ.S     MusicEnd
+                 CMPI.B    #$85,D0              ; $85 n: jump back 2n bytes
+                 BNE.S     MusicNotes
+                 CLR.L     D1
+                 MOVE.B    (A0),D1
+                 LSL.W     #1,D1
+                 SUBQ.W    #1,A0
+                 SUBA.L    D1,A0
+                 BRA.S     MusicNext
+MusicNotes       BSR.W     NoteToRate           ; three notes; voice 3 also plays as voice 4
+                 LEA       FTSound(PC),A1
+                 MOVE.L    D0,2(A1)
+                 MOVE.B    (A0)+,D0
+                 BSR.W     NoteToRate
+                 MOVE.L    D0,10(A1)
+                 MOVE.B    (A0)+,D0
+                 BSR.W     NoteToRate
+                 MOVE.L    D0,18(A1)
+                 MOVE.L    D0,26(A1)
+                 MOVE.W    #-1,(A1)             ; FT duration := $FFFF
+                 BRA.W     SetCounter
+MusicEnd         LEA       FTSound(PC),A0       ; $FF: end of the tune
+                 CLR.W     (A0)
+                 CLR.B     $27E.W
+                 MOVE.B    #$FF,24(A2)
+                 CLR.B     28(A2)
+                 LEA       SynthWaveTone(PC),A1
+                 MOVE.L    A1,32(A2)
+                 BRA.W     VBLExit
+
+; SoundVBLTask - the game's VBL task. A2 = State throughout.
+SoundVBLTask     MOVEM.L   D0-A4,-(SP)          ; the game's VBL task: runs every retrace
+                 LEA       VBLCount(PC),A0      ; run again next tick
+                 MOVE.W    #1,(A0)
+                 LEA       State(PC),A2
+                 CMPI.B    #$FF,24(A2)          ; idle?
+                 BEQ.W     VBLExit
+                 CMPI.B    #1,28(A2)            ; music mode?
+                 BEQ.W     MusicTick
+                 SUBQ.B    #1,24(A2)            ; effect: count down
+                 BNE.W     TickUpdate
+                 MOVEA.L   20(A2),A0
+EffectRead       MOVEQ     #0,D0
+                 MOVE.B    (A0)+,D0             ; a note byte (0..$7F)?
+                 BPL.S     CmdNote
+                 CMPI.B    #$FF,D0              ; $FF: end
+                 BNE.S     CmdDispatch
+CmdEnd           MOVE.B    #$FF,24(A2)
+                 CLR.L     8(A2)
+                 CLR.L     12(A2)
+                 BRA.W     TickUpdate
+CmdNote          BSR.W     NoteToRate           ; NOTE nn dd: rate := note(nn)
+                 MOVE.L    D0,8(A2)
+SetCounter       MOVE.B    (A0)+,24(A2)         ; counter := dd
+                 MOVE.L    A0,20(A2)
+                 BRA.W     TickUpdate
+
+; NoteToRate: D0 = note byte -> D0 = 8.16 rate. Uses D1, D4, A3.
+NoteToRate       ANDI.W    #255,D0              ; d0 = byte $OS: octave O, semitone S
+                 MOVE.L    D0,D1
+                 ANDI.B    #15,D0
+                 CMPI.B    #12,D0               ; S = 12: a rest, rate 0
+                 BNE.S     NoteRate
+                 MOVEQ     #0,D0
+                 RTS
+NoteRate         ADD.B     27(A2),D0            ; S + transpose
+                 LSL.W     #2,D0
+                 LSR.W     #4,D1
+                 LEA       PitchTable(PC),A3    ; PitchTable[S + transpose] SHR (7 - O)
+                 MOVE.L    0(A3,D0.W),D0
+                 MOVEQ     #7,D4
+                 SUB.L     D1,D4
+                 BEQ.S     NoteExit
+                 LSR.L     D4,D0
+NoteExit         RTS
+
+; Effect commands $80..$8F (docs/sound.md §4)
+CmdDispatch      MOVE.L    D0,D1                ; command $8x: low nibble only
+                 ANDI.W    #15,D1
+                 ADD.W     D1,D1
+                 LEA       CmdTable(PC),A1
+                 ADDA.W    0(A1,D1.W),A1
+                 JMP       (A1)
+CmdTable         DC.W      CmdSlide-CmdTable    ; $80..$8F
+                 DC.W      CmdRawRate-CmdTable
+                 DC.W      CmdSlideOff-CmdTable
+                 DC.W      CmdMask-CmdTable
+                 DC.W      CmdMaskDelta-CmdTable
+                 DC.W      CmdLoop-CmdTable
+                 DC.W      CmdEnd-CmdTable
+                 DC.W      CmdSynth-CmdTable
+                 DC.W      CmdCall-CmdTable
+                 DC.W      CmdReturn-CmdTable
+                 DC.W      CmdTranspose-CmdTable
+                 DC.W      CmdEnd-CmdTable
+                 DC.W      CmdEnd-CmdTable
+                 DC.W      CmdEnd-CmdTable
+                 DC.W      CmdEnd-CmdTable
+                 DC.W      CmdEnd-CmdTable
+CmdTranspose     MOVE.B    (A0)+,27(A2)         ; $8A
+                 BRA.W     EffectRead
+CmdCall          ADDQ.L    #1,A0                ; $88 xx hh ll: one level only
+                 CLR.L     D0
+                 MOVE.W    (A0)+,D0
+                 MOVE.L    A0,40(A2)
+                 ADD.L     (A2),D0
+                 MOVEA.L   D0,A0
+                 BRA.W     EffectRead
+CmdReturn        MOVEA.L   40(A2),A0            ; $89
+                 BRA.W     EffectRead
+CmdSlide         SUBQ.W    #1,A0                ; $80 hh mm ll: slide := $00hhmmll
+                 MOVE.L    (A0)+,12(A2)
+                 CLR.B     12(A2)
+                 BRA.W     EffectRead
+CmdSlideOff      CLR.L     12(A2)               ; $82: operand ignored
+                 ADDQ.W    #1,A0
+                 BRA.W     EffectRead
+CmdMask          MOVE.B    (A0)+,25(A2)         ; $83: sample AND mask
+                 BRA.W     EffectRead
+CmdMaskDelta     MOVE.B    (A0)+,26(A2)         ; $84: added to the mask every tick
+                 BRA.W     EffectRead
+CmdLoop          CLR.L     D1                   ; $85 n: jump back 2n bytes
+                 MOVE.B    (A0),D1
+                 LSL.W     #1,D1
+                 SUBQ.W    #1,A0
+                 SUBA.L    D1,A0
+                 BRA.W     EffectRead
+CmdSynth         MOVE.B    (A0)+,D0             ; $87 x: x <> 0 = noise
+                 OR.B      D0,D0
+                 BEQ.W     UseToneSynth
+                 LEA       SynthNoise(PC),A1
+                 MOVE.L    A1,32(A2)
+                 MOVE.W    #22440,4(A2)         ; seed the LFSR
+                 BRA.W     EffectRead
+UseToneSynth     LEA       SynthWaveTone(PC),A1 ; x = 0: the tone synth
+                 MOVE.L    A1,32(A2)
+                 BRA.W     EffectRead
+CmdRawRate       CLR.L     8(A2)                ; $81 hh ll dd: rate := $0000hhll
+                 MOVE.B    (A0)+,10(A2)
+                 MOVE.B    (A0)+,11(A2)
+                 MOVE.B    (A0)+,24(A2)
+                 MOVE.L    A0,20(A2)
+
+; Per-tick update and synthesis
+TickUpdate       MOVE.L    8(A2),D1             ; every tick: rate += slide
+                 ADD.L     12(A2),D1
+                 MOVE.L    D1,8(A2)
+                 MOVE.B    25(A2),D6            ; mask += mask delta
+                 ADD.B     26(A2),D6
+                 MOVE.B    D6,25(A2)
+CallSynth        MOVEA.L   32(A2),A0            ; wave, noise or the driver's four-tone routine
+                 JSR       (A0)
+VBLExit          MOVEM.L   (SP)+,D0-A4
+                 RTS
+
+; SynthWaveTone: D1 = rate, D6 = mask
+SynthWaveTone    MOVE.W    6(A2),D0             ; 370 samples per tick, 8.16 phase
+                 MOVE.W    4(A2),D3
+                 ANDI.W    #255,D3
+                 MOVE.L    D1,D2
+                 SWAP      D2
+                 MOVEA.L   16(A2),A0
+                 MOVEA.L   $266.W,A1            ; SoundBase
+                 ADDA.W    #80,A1               ; +80 = sample 40 (high byte of each word)
+                 MOVE.L    #329,D4              ; 330 samples, then 40 from sample 0
+                 MOVEQ     #1,D5
+WaveLoop         ADD.W     D1,D0
+                 ADDX.B    D2,D3                ; phase integer += rate integer + carry
+                 MOVE.B    0(A0,D3.W),D7        ; wave[phase] AND mask
+                 AND.B     D6,D7
+                 MOVE.B    D7,(A1)
+                 ADDQ.W    #2,A1
+                 DBF       D4,WaveLoop
+                 MOVEA.L   $266.W,A1
+                 MOVEQ     #39,D4
+                 DBF       D5,WaveLoop
+                 MOVE.W    D0,6(A2)
+                 MOVE.W    D3,4(A2)
+                 RTS
+
+; SynthNoise: D1 = rate (low word = noise clock), D6 = mask. D0, the clock accumulator,
+; is neither initialised nor saved: its phase restarts arbitrarily every tick.
+SynthNoise       MOVE.W    4(A2),D3             ; noise: LFSR at State+4, held sample at State+6
+                 MOVE.W    6(A2),D7
+                 MOVE.W    #7559,D2             ; LFSR taps $1D87
+                 MOVEA.L   $266.W,A1
+                 ADDA.W    #80,A1
+                 MOVE.L    #329,D4
+                 MOVEQ     #1,D5
+NoiseLoop        ADD.W     D1,D0                ; clock += rate (D0 is not saved between ticks)
+                 BCC.S     NoiseOut
+                 ADD.W     D3,D3                ; on a carry: shift the LFSR
+                 BCC.S     NoiseClock
+                 EOR.W     D2,D3                ; carry out: XOR the taps
+NoiseClock       MOVE.W    D3,D7
+                 AND.B     D6,D7
+NoiseOut         MOVE.B    D7,(A1)
+                 ADDQ.W    #2,A1
+                 DBF       D4,NoiseLoop
+                 MOVEA.L   $266.W,A1
+                 MOVEQ     #39,D4
+                 DBF       D5,NoiseLoop
+                 MOVE.W    D3,4(A2)
+                 MOVE.W    D7,6(A2)
+                 RTS
+
+; Tables and state
+Waveform         DC.B    $7F,$86,$8E,$95,$9D,$A4,$AB,$B2 ; 256-byte waveform (all voices)
+                 DC.B    $B9,$BF,$C5,$CB,$D1,$D7,$DC,$E1
+                 DC.B    $E5,$E9,$ED,$F1,$F4,$F6,$F9,$FB
+                 DC.B    $FC,$FD,$FE,$FE,$FE,$F3,$FC,$FB
+                 DC.B    $FA,$F8,$F5,$F3,$F0,$ED,$EA,$E6
+                 DC.B    $E2,$DE,$DA,$D6,$D1,$CD,$C8,$C3
+                 DC.B    $BE,$BA,$B5,$B0,$AC,$A7,$A3,$9E
+                 DC.B    $9A,$96,$92,$8E,$8B,$88,$84,$82
+                 DC.B    $7F,$7D,$7B,$79,$77,$76,$75,$74
+                 DC.B    $73,$73,$73,$73,$73,$74,$74,$75
+                 DC.B    $77,$78,$79,$7B,$7D,$7E,$80,$82
+                 DC.B    $84,$86,$88,$8A,$8C,$8E,$90,$92
+                 DC.B    $94,$96,$97,$99,$9A,$9B,$9C,$9D
+                 DC.B    $9E,$9F,$9F,$9F,$9F,$9F,$9F,$9E
+                 DC.B    $9D,$9D,$9B,$9A,$99,$97,$96,$94
+                 DC.B    $92,$90,$8D,$8B,$89,$86,$84,$81
+                 DC.B    $7F,$7D,$7A,$78,$75,$73,$71,$6E
+                 DC.B    $6C,$6A,$68,$67,$65,$64,$63,$61
+                 DC.B    $61,$60,$5F,$5F,$5F,$5F,$5F,$5F
+                 DC.B    $60,$61,$62,$63,$64,$65,$67,$68
+                 DC.B    $6A,$6C,$6E,$70,$72,$74,$76,$78
+                 DC.B    $7A,$7C,$7E,$80,$81,$83,$85,$86
+                 DC.B    $87,$89,$8A,$8A,$8B,$8B,$8B,$8B
+                 DC.B    $8B,$8A,$89,$88,$87,$85,$83,$81
+                 DC.B    $7F,$7C,$7A,$76,$73,$70,$6C,$68
+                 DC.B    $64,$60,$5B,$57,$52,$4E,$49,$44
+                 DC.B    $40,$3B,$36,$31,$2D,$28,$24,$20
+                 DC.B    $1C,$18,$14,$11,$0E,$0B,$09,$06
+                 DC.B    $04,$03,$01,$01,$00,$00,$00,$01
+                 DC.B    $02,$03,$05,$08,$0A,$0D,$11,$15
+                 DC.B    $19,$1D,$22,$27,$2D,$33,$39,$3F
+                 DC.B    $45,$4C,$53,$5A,$61,$69,$70,$78
+PitchTable       DC.L    $00604B78,$00660550,$006C1658,$00728590 ; 24 longs: C..B over two octaves, 8.16 rates at octave 7
+                 DC.L    $007952E0,$008089C0,$00882E70,$00904770
+                 DC.L    $0098DBC0,$00A1F2A0,$00AB93E8,$00B5C7C0
+                 DC.L    $00C096F0,$00CC0AA0,$00D82CB0,$00E50B20
+                 DC.L    $00F2A5C0,$01011380,$01105CE0,$01208EE0
+                 DC.L    $0131B780,$0143E540,$015727D0,$016B8F80
+State            DC.B    $00,$00,$00,$00,$00,$00,$00,$00 ; 0 bank ptr, 4/6 phase or LFSR, 8 rate, 12 slide, 16 wave ptr, 20 stream ptr, 24 counter, 25 mask, 26 mask delta, 27 transpose, 28 mode, 32 synth, 36 four-tone routine, 40 CALL return
+                 DC.B    $00,$00,$00,$00,$00,$00,$00,$00
+                 DC.B    $00,$00,$00,$00,$00,$00,$00,$00
+                 DC.B    $FF,$FF,$00,$00,$00,$00,$00,$00
+                 DC.B    $00,$00,$00,$00,$00,$00,$00,$00
+                 DC.B    $00,$00,$00,$00,$00,$00,$00,$00
+                 DC.B    $00,$00,$00,$00
+                 END

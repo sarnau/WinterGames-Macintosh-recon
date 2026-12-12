@@ -1,0 +1,15 @@
+{%TYPES}
+AnimPtr = ^AnimState;
+GameObjPtr = ^GameObject;
+LimtProfile = ARRAY [0..0] OF Point;
+LimtPtr = ^LimtProfile;
+LimtHandle = ^LimtPtr;
+{%VARS}
+limtCurPt, limtNextPt: Point;
+limtSegIndex: INTEGER;
+limtRes: LimtHandle;
+{%IMPL}
+FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle; EXTERNAL;
+PROCEDURE LoadResource(theResource: Handle); INLINE $A9A2;
+PROCEDURE HNoPurge(h: Handle); EXTERNAL;
+PROCEDURE HPurge(h: Handle); EXTERNAL;

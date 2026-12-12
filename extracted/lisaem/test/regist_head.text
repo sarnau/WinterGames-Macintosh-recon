@@ -1,0 +1,23 @@
+{%IMPL}
+CONST patXor = 10;
+PROCEDURE BlockMove(srcPtr, destPtr: Ptr; byteCount: Size); EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+PROCEDURE SetSoundTable(table: Handle); EXTERNAL;
+PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN); EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE StopSound; EXTERNAL;
+PROCEDURE HUnlock(h: Handle); EXTERNAL;
+PROCEDURE HPurge(h: Handle); EXTERNAL;
+FUNCTION OpenResFile(fileName: Str255): INTEGER; INLINE $A997;
+PROCEDURE PenSize(width, height: INTEGER); INLINE $A89B;
+PROCEDURE PenMode(mode: INTEGER); INLINE $A89C;
+PROCEDURE PenNormal; INLINE $A89E;
+PROCEDURE FrameRect(r: Rect); INLINE $A8A1;
+PROCEDURE ShowWindow(theWindow: WindowPtr); INLINE $A915;
+PROCEDURE InvalRect(badRect: Rect); INLINE $A928;
+PROCEDURE GetDItem(theDialog: DialogPtr; itemNo: INTEGER; VAR itemType: INTEGER;
+VAR item: Handle; VAR box: Rect); INLINE $A98D;
+PROCEDURE SetDItem(theDialog: DialogPtr; itemNo: INTEGER; itemType: INTEGER;
+item: Handle; box: Rect); INLINE $A98E;
+PROCEDURE GetIText(item: Handle; VAR text: Str255); INLINE $A990;
+PROCEDURE SetIText(item: Handle; text: Str255); INLINE $A98F;

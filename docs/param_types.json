@@ -1,0 +1,966 @@
+{
+ "_comment": "Parameter names/types for the Lisa Pascal routines (storage unchanged; parentFrame = static link of a nested procedure). Applied by tools/ghidra/WGApplyProtos.java docs/param_types.json",
+ "7:0x0000": {
+  "name": "SkateResolveMoveOffset",
+  "params": [
+   [
+    "offsetPtr",
+    "short*"
+   ],
+   [
+    "dest",
+    "void*"
+   ]
+  ],
+  "ret": null
+ },
+ "7:0x0ba0": {
+  "name": "SkateApplyTransition",
+  "params": [
+   [
+    "keyState",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "8:0x0296": {
+  "name": "BobsledDrawFrame",
+  "params": [
+   [
+    "chuteFrameA",
+    "short"
+   ],
+   [
+    "chuteFrameB",
+    "short"
+   ],
+   [
+    "markerOffset",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "8:0x050c": {
+  "name": "BobsledReadInput",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "8:0x066e": {
+  "name": "BobsledLoadSegment",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "8:0x0760": {
+  "name": "BobsledTrackSection",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "8:0x07fc": {
+  "name": "BobsledNextSegment",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "8:0x0816": {
+  "name": "BobsledAdvanceFrame",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "8:0x08da": {
+  "name": "BobsledPlayRun",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "14:0x0054": {
+  "name": "HotDogDrawFrame",
+  "params": [
+   [
+    "tick",
+    "long"
+   ],
+   [
+    "doMove",
+    "bool"
+   ]
+  ],
+  "ret": null
+ },
+ "14:0x033a": {
+  "name": "HotDogStepStunt",
+  "params": [
+   [
+    "tick",
+    "long"
+   ]
+  ],
+  "ret": null
+ },
+ "15:0x0060": {
+  "name": "BiathlonDrawHUDLabel",
+  "params": [
+   [
+    "label",
+    "Str255*"
+   ],
+   [
+    "h",
+    "short"
+   ],
+   [
+    "v",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "15:0x00e4": {
+  "name": "BiathlonDrawHUDNumber",
+  "params": [
+   [
+    "value",
+    "short"
+   ],
+   [
+    "h",
+    "short"
+   ],
+   [
+    "v",
+    "short"
+   ],
+   [
+    "width",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "15:0x040a": {
+  "name": "BiathlonCheckTargetHit",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "15:0x0574": {
+  "name": "BiathlonSetTerrainPush",
+  "params": [
+   [
+    "terrain",
+    "BiathlonTerrain"
+   ]
+  ],
+  "ret": null
+ },
+ "15:0x05d2": {
+  "name": "BiathlonStepFrame",
+  "params": [
+   [
+    "tick",
+    "long"
+   ]
+  ],
+  "ret": null
+ },
+ "18:0x0246": {
+  "name": "OpeningParade",
+  "params": [
+   [
+    "tick",
+    "long"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x015e": {
+  "name": "FSOpen",
+  "params": [
+   [
+    "fileName",
+    "Str255*"
+   ],
+   [
+    "vRefNum",
+    "short"
+   ],
+   [
+    "refNum",
+    "short*"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x0198": {
+  "name": "FSClose",
+  "params": [
+   [
+    "refNum",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x01b4": {
+  "name": "FSRead",
+  "params": [
+   [
+    "refNum",
+    "short"
+   ],
+   [
+    "count",
+    "long*"
+   ],
+   [
+    "buffPtr",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x01b8": {
+  "name": "FSWrite",
+  "params": [
+   [
+    "refNum",
+    "short"
+   ],
+   [
+    "count",
+    "long*"
+   ],
+   [
+    "buffPtr",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x0200": {
+  "name": "GetFInfo",
+  "params": [
+   [
+    "fileName",
+    "Str255*"
+   ],
+   [
+    "vRefNum",
+    "short"
+   ],
+   [
+    "fndrInfo",
+    "void*"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x023c": {
+  "name": "Eject",
+  "params": [
+   [
+    "volName",
+    "Str255*"
+   ],
+   [
+    "vRefNum",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x025e": {
+  "name": "FlushVol",
+  "params": [
+   [
+    "volName",
+    "Str255*"
+   ],
+   [
+    "vRefNum",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x0280": {
+  "name": "Create",
+  "params": [
+   [
+    "fileName",
+    "Str255*"
+   ],
+   [
+    "vRefNum",
+    "short"
+   ],
+   [
+    "creator",
+    "ResType"
+   ],
+   [
+    "fileType",
+    "ResType"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x02c4": {
+  "name": "FSDelete",
+  "params": [
+   [
+    "fileName",
+    "Str255*"
+   ],
+   [
+    "vRefNum",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x02ea": {
+  "name": "SetFPos",
+  "params": [
+   [
+    "refNum",
+    "short"
+   ],
+   [
+    "posMode",
+    "short"
+   ],
+   [
+    "posOff",
+    "long"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x07a2": {
+  "name": "WaitTicksOrInput",
+  "params": [
+   [
+    "flushEvents",
+    "bool"
+   ],
+   [
+    "ticks",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x081c": {
+  "name": "LoadPicFile",
+  "params": [
+   [
+    "fileName",
+    "Str255*"
+   ]
+  ],
+  "ret": null
+ },
+ "1:0x08fa": {
+  "name": "ClearBothPages",
+  "params": [
+   [
+    "pat",
+    "Pattern*"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0172": {
+  "name": "UnpackSpriteFrame",
+  "params": [
+   [
+    "frame",
+    "SpatFrame**"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0206": {
+  "name": "GetSpriteFrame",
+  "params": [
+   [
+    "spriteSet",
+    "SpinList**"
+   ],
+   [
+    "frameIndex",
+    "short"
+   ]
+  ],
+  "ret": "SpatFrame**"
+ },
+ "4:0x0264": {
+  "name": "DisposeSpriteSet",
+  "params": [
+   [
+    "spriteSet",
+    "Handle"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x02aa": {
+  "name": "GetVEIN",
+  "params": [
+   [
+    "obj",
+    "GameObject*"
+   ],
+   [
+    "resID",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x02dc": {
+  "name": "ReleaseAllVEIN",
+  "params": [
+   [
+    "baseID",
+    "OverlayResID"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0378": {
+  "name": "AppendDigit",
+  "params": [
+   [
+    "digit",
+    "short"
+   ],
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0396": {
+  "name": "Append2Digits",
+  "params": [
+   [
+    "value",
+    "short"
+   ],
+   [
+    "blankLeadingZero",
+    "bool"
+   ],
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0532": {
+  "name": "DrawScore",
+  "params": [
+   [
+    "score",
+    "long"
+   ],
+   [
+    "eventState",
+    "GameState"
+   ],
+   [
+    "h",
+    "short"
+   ],
+   [
+    "v",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x056e": {
+  "name": "DrawSpriteSaveUnder",
+  "params": [
+   [
+    "v",
+    "short"
+   ],
+   [
+    "h",
+    "short"
+   ],
+   [
+    "saveBuf",
+    "SpriteSaveRec*"
+   ],
+   [
+    "frame",
+    "SpatFrame*"
+   ],
+   [
+    "dstBits",
+    "BitMap*"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x06de": {
+  "name": "DrawSprite",
+  "params": [
+   [
+    "v",
+    "short"
+   ],
+   [
+    "h",
+    "short"
+   ],
+   [
+    "rect",
+    "SpriteRectRec*"
+   ],
+   [
+    "frame",
+    "SpatFrame*"
+   ],
+   [
+    "dstBits",
+    "BitMap*"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0886": {
+  "name": "MoveActor",
+  "params": [
+   [
+    "obj",
+    "GameObject*"
+   ],
+   [
+    "flags",
+    "MoveActorFlags*"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x090e": {
+  "name": "OpenGameDialog",
+  "params": [
+   [
+    "dlogID",
+    "DialogID"
+   ],
+   [
+    "eraseScreen",
+    "bool"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0a46": {
+  "name": "SetState",
+  "params": [
+   [
+    "newState",
+    "GameState"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0d34": {
+  "name": "CloseEventOverlay",
+  "params": [
+   [
+    "baseID",
+    "OverlayResID"
+   ]
+  ],
+  "ret": null
+ },
+ "4:0x0dec": {
+  "name": "InitActor",
+  "params": [
+   [
+    "limtID",
+    "short"
+   ],
+   [
+    "veinID",
+    "short"
+   ],
+   [
+    "animIndex",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "5:0x0000": {
+  "name": "LoadIndexedResSet",
+  "params": [
+   [
+    "listType",
+    "ResType"
+   ],
+   [
+    "itemType",
+    "ResType"
+   ],
+   [
+    "resID",
+    "short"
+   ]
+  ],
+  "ret": "Handle"
+ },
+ "5:0x009c": {
+  "name": "LoadSpriteSet",
+  "params": [
+   [
+    "resID",
+    "short"
+   ]
+  ],
+  "ret": "SpinList**"
+ },
+ "5:0x00cc": {
+  "name": "SpriteSetHelper",
+  "params": [
+   [
+    "spriteSet",
+    "SpinList**"
+   ],
+   [
+    "frameIndex",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "5:0x017c": {
+  "name": "LoadAnimSet",
+  "params": [
+   [
+    "resID",
+    "short"
+   ]
+  ],
+  "ret": "AninList**"
+ },
+ "5:0x01a6": {
+  "name": "OpenEventOverlay",
+  "params": [
+   [
+    "baseID",
+    "OverlayResID"
+   ],
+   [
+    "bigLists",
+    "bool"
+   ],
+   [
+    "fileName",
+    "Str255*"
+   ]
+  ],
+  "ret": null
+ },
+ "6:0x0000": {
+  "name": "code6_start",
+  "params": [
+   [
+    "aninList",
+    "AninList**"
+   ],
+   [
+    "animIndex",
+    "short"
+   ]
+  ],
+  "ret": "ASerSeries**"
+ },
+ "6:0x003a": {
+  "name": "SetAnimation",
+  "params": [
+   [
+    "anim",
+    "AnimState*"
+   ],
+   [
+    "animIndex",
+    "short"
+   ],
+   [
+    "aninList",
+    "AninList**"
+   ],
+   [
+    "spinList",
+    "SpinList**"
+   ]
+  ],
+  "ret": null
+ },
+ "6:0x0084": {
+  "name": "StepAnimation",
+  "params": [
+   [
+    "anim",
+    "AnimState*"
+   ],
+   [
+    "ticks",
+    "long"
+   ]
+  ],
+  "ret": null
+ },
+ "6:0x01dc": {
+  "name": "CurrentAnimFrame",
+  "params": [
+   [
+    "anim",
+    "AnimState*"
+   ]
+  ],
+  "ret": "SpatFrame**"
+ },
+ "6:0x0218": {
+  "name": "SelectLIMTSegment",
+  "params": [
+   [
+    "segIndex",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "6:0x0254": {
+  "name": "LoadLIMT",
+  "params": [
+   [
+    "resID",
+    "short"
+   ],
+   [
+    "startIndex",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "6:0x029e": {
+  "name": "GroundHeightAt",
+  "params": [
+   [
+    "obj",
+    "GameObject*"
+   ]
+  ],
+  "ret": null
+ },
+ "9:0x0000": {
+  "name": "DrawStringAt",
+  "params": [
+   [
+    "str",
+    "Str255*"
+   ],
+   [
+    "h",
+    "short"
+   ],
+   [
+    "v",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "9:0x002c": {
+  "name": "ShowJudgesScores",
+  "params": [
+   [
+    "baseScore",
+    "short"
+   ],
+   [
+    "top",
+    "short"
+   ],
+   [
+    "maxScore",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "10:0x0000": {
+  "name": "PinMouseAroundCenter",
+  "params": [
+   [
+    "halfWidth",
+    "short"
+   ],
+   [
+    "halfHeight",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "10:0x0064": {
+  "name": "ReadMouseStick",
+  "params": [],
+  "ret": "MouseStickDir"
+ },
+ "12:0x001a": {
+  "name": "StartCompetition",
+  "params": [
+   [
+    "mode",
+    "CompMode"
+   ],
+   [
+    "isCompeting",
+    "bool"
+   ]
+  ],
+  "ret": null
+ },
+ "13:0x001a": {
+  "name": "UpdateVolumeRadios",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "19:0x00a0": {
+  "name": "RegistrationUnhighlight",
+  "params": [
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "19:0x00d8": {
+  "name": "RegistrationHighlightItem",
+  "params": [
+   [
+    "itemNo",
+    "DlgFlagsItem"
+   ],
+   [
+    "parentFrame",
+    "Ptr"
+   ]
+  ],
+  "ret": null
+ },
+ "20:0x0000": {
+  "name": "CloseRecordsFile",
+  "params": [
+   [
+    "records",
+    "RecordsFile*"
+   ],
+   [
+    "writeBack",
+    "bool"
+   ]
+  ],
+  "ret": null
+ },
+ "20:0x0062": {
+  "name": "OpenRecordsFile",
+  "params": [
+   [
+    "records",
+    "RecordsFile*"
+   ]
+  ],
+  "ret": null
+ },
+ "20:0x0136": {
+  "name": "DrawStringInField",
+  "params": [
+   [
+    "str",
+    "Str255*"
+   ],
+   [
+    "fieldWidth",
+    "short"
+   ]
+  ],
+  "ret": null
+ },
+ "20:0x0172": {
+  "name": "DrawRecordLine",
+  "params": [
+   [
+    "records",
+    "RecordsFile*"
+   ],
+   [
+    "eventState",
+    "GameState"
+   ]
+  ],
+  "ret": null
+ },
+ "3:0x0000": {
+  "name": "SetSoundTable",
+  "params": [
+   [
+    "sndBank",
+    "SndTBank**"
+   ]
+  ],
+  "ret": null
+ }
+}

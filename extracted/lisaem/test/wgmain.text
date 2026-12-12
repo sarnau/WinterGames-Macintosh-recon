@@ -1,0 +1,53 @@
+{$D-}
+{$R-}
+{$X-}
+PROGRAM WGMain;
+USES {$U g5.OBJ} WGGlob;
+PROCEDURE MoreMasters; EXTERNAL;
+FUNCTION MaxMem(VAR grow: Size): Size; EXTERNAL;
+FUNCTION Eject(volName: Ptr; vRefNum: INTEGER): INTEGER; EXTERNAL;
+PROCEDURE EnsureAltScreen(pageOpt: INTEGER); EXTERNAL;
+PROCEDURE Restart; EXTERNAL;
+PROCEDURE Setup; EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+PROCEDURE RunState; EXTERNAL;
+PROCEDURE StopFlipper; EXTERNAL;
+PROCEDURE ShowMainPage; EXTERNAL;
+PROCEDURE StopSound; EXTERNAL;
+PROCEDURE stopsou1; EXTERNAL;
+PROCEDURE InitGraf(globalPtr: Ptr); INLINE $A86E;
+PROCEDURE InitFonts; INLINE $A8FE;
+PROCEDURE InitWindows; INLINE $A912;
+PROCEDURE InitMenus; INLINE $A930;
+PROCEDURE InitDialogs(resumeProc: ProcPtr); INLINE $A97B;
+PROCEDURE TEInit; INLINE $A9CC;
+BEGIN
+MoreMasters;
+InitGraf(@thePort);
+randSeed := BXOR($1D872B41, TickCount);
+InitFonts;
+FlushEvents(everyEvent, 0);
+InitWindows;
+InitMenus;
+InitDialogs(NIL);
+TEInit;
+EnsureAltScreen(-55);
+Setup;
+UnloadSeg(@Setup);
+maxMemResult := $10000;
+maxMemResult := MaxMem(maxMemResult);
+pendingStates := [ST_OPENING];
+showResults := FALSE;
+SetState(ST_SEQUENCER);
+REPEAT
+RunState
+UNTIL quitFlag;
+StopFlipper;
+StopSound;
+stopsou1;
+ShowMainPage;
+InitCursor;
+SetCursor(watchCursor);
+recordsRefNum := Eject(NIL, 0);
+Restart
+END.

@@ -1,0 +1,58 @@
+[
+ {
+  "type": "MINI",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 15,
+  "file": "MINI/0.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 128,
+  "name": null,
+  "attrs": 0,
+  "size": 8,
+  "file": "FREF/128.bin"
+ },
+ {
+  "type": "BNDL",
+  "id": 128,
+  "name": null,
+  "attrs": 0,
+  "size": 28,
+  "file": "BNDL/128.bin"
+ },
+ {
+  "type": "ICN#",
+  "id": 128,
+  "name": null,
+  "attrs": 0,
+  "size": 256,
+  "file": "ICN#/128.bin"
+ },
+ {
+  "type": "FBTN",
+  "id": 0,
+  "name": null,
+  "attrs": 4,
+  "size": 148,
+  "file": "FBTN/0.bin"
+ },
+ {
+  "type": "CODE",
+  "id": 0,
+  "name": null,
+  "attrs": 32,
+  "size": 24,
+  "file": "CODE/0.bin"
+ },
+ {
+  "type": "CODE",
+  "id": 1,
+  "name": null,
+  "attrs": 52,
+  "size": 2170,
+  "file": "CODE/1.bin"
+ }
+]

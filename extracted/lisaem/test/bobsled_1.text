@@ -1,0 +1,405 @@
+PROCEDURE MiniMapResetPath; EXTERNAL;
+PROCEDURE MiniMapStartSegment(steps, curved: INTEGER); EXTERNAL;
+PROCEDURE MiniMapPlotAndStep; EXTERNAL;
+{$SC+}
+PROCEDURE BobsledInit;
+VAR
+size, page: INTEGER;
+part: -128..127;
+BEGIN
+UnloadSeg(@LoadLIMT);
+OpenEventOverlay(OVL_BOBSLED, TRUE, 'BobSled');
+ev.bobsled.chuteSpritesA := LoadSpriteSet(501);
+ev.bobsled.chutesp1 := spriteSet;
+spriteSet := LoadSpriteSet(500);
+FOR part := 0 TO 4 DO
+ev.bobsled.parts[part] := PartHandle(GetDetachedResource('Part', part + 500));
+ev.bobsled.trak := TrakHandle(GetDetachedResource('Trak', 500));
+ev.bobsled.sled := SledHandle(GetDetachedResource('Sled', 500));
+size := sprites1(ev.bobsled.chuteSpritesA, 20);
+FOR page := 0 TO 1 DO
+BEGIN
+ev.bobsled.markerSave[page] := NewPtrGapFirst(size);
+size := 10;
+ev.bobsled.speedIconSave[page] := NewPtrGapFirst(size)
+END;
+SetDeskPattern(black);
+UnloadSeg(@OpenEventOverlay)
+END;
+PROCEDURE BobsledCleanup;
+VAR
+part: -128..127;
+page: INTEGER;
+BEGIN
+CloseEventOverlay(ovl_bob1);
+DisposeSpriteSet(ev.bobsled.chuteSpritesA);
+DisposeSpriteSet(ev.bobsled.chutesp1);
+FOR part := 0 TO 4 DO
+DisposHandleAnyZone(Handle(ev.bobsled.parts[part]));
+DisposHandleAnyZone(Handle(ev.bobsled.trak));
+DisposHandleAnyZone(Handle(ev.bobsled.sled));
+FOR page := 0 TO 1 DO
+BEGIN
+DisposPtrAnyZone(ev.bobsled.markerSave[page]);
+DisposPtrAnyZone(ev.bobsled.speedIconSave[page])
+END;
+SetDeskPattern(gray)
+END;
+PROCEDURE bobsled1;
+VAR
+timeRect: Rect;
+BEGIN
+SetPort(backPort);
+SetRect(timeRect, 376, 210, 431, 219);
+FillRect(timeRect, white);
+DrawScore(players[curPlayer].score.all, ST_BOBSLED, 376, 219);
+WITH backPort^ DO
+CopyBits(portBits, frontPort^.portBits, timeRect, timeRect, srcCopy, NIL)
+END;
+PROCEDURE BobsledDrawFrame(picA, picB, markerX: INTEGER);
+VAR
+h: INTEGER;
+idx: INTEGER;
+page: INTEGER;
+savedPort: GrafPtr;
+unused1: ARRAY [0..3] OF INTEGER;
+scratch: SpriteRectRec;
+onRim: BOOLEAN;
+v: INTEGER;
+unused2: INTEGER;
+sledFrame: INTEGER;
+unused3: INTEGER;
+BEGIN
+WITH ev.bobsled.sled^^ DO
+BEGIN
+idx := player.motion.y.pos.int + centreIdx;
+onRim := FALSE;
+IF idx <= 0 THEN
+BEGIN
+idx := 0; onRim := TRUE
+END;
+IF idx >= maxIdx THEN
+BEGIN
+idx := maxIdx; onRim := TRUE
+END;
+IF onRim AND (ev.bobsled.crashSide = BC_NONE) THEN
+BEGIN
+ev.bobsled.rimTicks := ev.bobsled.rimTicks + 1;
+IF ev.bobsled.rimTicks > 4 THEN
+BEGIN
+PlaySound(SND502_CRASH);
+player.motion.x.vmin.all := 0;
+IF idx = 0 THEN
+ev.bobsled.crashSide := BC_AT_INDEX_0
+ELSE
+ev.bobsled.crashSide := BC_AT_MAX_INDEX
+END
+END
+ELSE
+ev.bobsled.rimTicks := 0;
+IF ev.bobsled.crashSide <> BC_NONE THEN
+idx := centreIdx;
+ev.bobsled.sledIndex := idx;
+WITH pos[idx] DO
+BEGIN
+sledFrame := frame;
+h := dx + 401;
+v := dy + 114
+END
+END;
+IF ev.bobsled.crashSide <> BC_NONE THEN
+BEGIN
+sledFrame := ev.bobsled.crashSide + 8;
+h := h + BAND(Random, 3) - 2;
+v := v - BAND(BSR(player.motion.x.vel.all, 12), Random)
+END;
+IF flipRequest THEN
+EXIT(BobsledDrawFrame);
+GetPort(savedPort);
+IF shownPage THEN
+BEGIN
+backPort := @screenPort; frontPort := @altPort; page := 0
+END
+ELSE
+BEGIN
+backPort := @altPort; frontPort := @screenPort; page := 1
+END;
+SetPort(backPort);
+FillPatternBlock(ev.bobsled.speedIconSave[page]);
+FillPatternBlock(ev.bobsled.markerSave[page]);
+WITH backPort^ DO
+BEGIN
+DrawSprite(57, 319, @scratch, GetSpriteFrame(ev.bobsled.chuteSpritesA, picA)^,
+portBits);
+DrawSprite(97, 351, @scratch, GetSpriteFrame(ev.bobsled.chutesp1, picB)^,
+portBits);
+WITH player DO
+BEGIN
+drawspr1(v, h, saveUnder[page], GetSpriteFrame(spriteSet, sledFrame)^,
+portBits);
+h := BSR(motion.x.vel.all, 7);
+h := h * 3;
+h := 430 - BSR(h, 3)
+END;
+DrawSprite(235, h, ev.bobsled.speedIconSave[page], GetSpriteFrame(spriteSet, 11)^,
+portBits);
+DrawSprite(165, markerX + 400, ev.bobsled.markerSave[page],
+GetSpriteFrame(ev.bobsled.chuteSpritesA, 20)^, portBits)
+END;
+flipRequest := TRUE;
+SetPort(savedPort)
+END;
+PROCEDURE bobsle11;
+VAR
+clockTick: LongInt;
+now: LongInt;
+frameIdx: INTEGER;
+curPart: -128..127;
+segIndex: INTEGER;
+loopEnd: INTEGER;
+loopStart: INTEGER;
+loops: INTEGER;
+lastFrame: INTEGER;
+curPicB: INTEGER;
+curPicA: INTEGER;
+curSeverity: INTEGER;
+curSpare: INTEGER;
+steer: INTEGER;
+PROCEDURE BobsledReadInput;
+VAR
+centri: LongInt;
+steerTerm: LongInt;
+dev: INTEGER;
+force: LongInt;
+n: INTEGER;
+offCentre: INTEGER;
+BEGIN
+n := ev.bobsled.sled^^.centreIdx + 6 * curSeverity;
+dev := ev.bobsled.sledIndex - n;
+IF dev < 0 THEN dev := -dev;
+IF dev > 8 THEN dev := 8;
+IF curSeverity = 0 THEN
+dev := dev + dev;
+force := 384;
+IF Button THEN force := -32;
+IF ev.bobsled.crashSide <> BC_NONE THEN
+player.motion.x.accel.all := -192
+ELSE
+player.motion.x.accel.all :=
+force - BSR(dev * 144, 2) * BSR(player.motion.x.vel.all, 13);
+n := steer;
+IF n < 0 THEN n := -n;
+steerTerm := ev.bobsled.sled^^.pos[n].steerGain;
+IF steer < 0 THEN steerTerm := -steerTerm;
+offCentre := ev.bobsled.sled^^.centreIdx - ev.bobsled.sledIndex;
+force := 0;
+IF offCentre > 2 THEN force := $10000;
+IF offCentre < -2 THEN force := -$10000;
+IF offCentre = -1 THEN force := -BSR($10000, 1);
+IF offCentre = 1 THEN force := BSR($10000, 1);
+n := curSeverity * 3;
+centri := player.motion.x.vel.all * n;
+IF curSeverity = 0 THEN n := 3 ELSE n := 2;
+steerTerm := steerTerm * BSR(player.motion.x.vel.all, n);
+IF ev.bobsled.onFinishStraight THEN
+player.motion.y.vel.all := BSL(force, 1)
+ELSE
+player.motion.y.vel.all := force + steerTerm + centri
+END;
+PROCEDURE BobsledLoadSegment;
+VAR
+steps, curved: INTEGER;
+BEGIN
+WITH ev.bobsled.trak^^[segIndex] DO
+BEGIN
+curPart := partType;
+loops := count
+END;
+curved := 0;
+frameIdx := 0;
+loopStart := 0;
+loopEnd := 20;
+CASE curPart OF
+BP_FINISH:
+BEGIN
+lastFrame := 7;
+ev.bobsled.onFinishStraight := TRUE
+END;
+bp_stra1:
+lastFrame := 7;
+BP_STRAIGHT:
+BEGIN
+loopStart := 0; loopEnd := 3; lastFrame := 3
+END;
+bp_curv1, BP_CURVE_NEG:
+BEGIN
+loopStart := 5; loopEnd := 8; lastFrame := 9;
+curved := 1
+END
+END;
+steps := lastFrame + 1 + (loops - 1) * (loopEnd - loopStart + 1);
+MiniMapStartSegment(steps, curved);
+IF ev.bobsled.crashSide = BC_NONE THEN
+BEGIN
+IF curved = 1 THEN
+BEGIN
+PlaySound(snd502_1);
+ev.bobsled.inCurve := TRUE
+END;
+IF ev.bobsled.inCurve AND (curved = 0) THEN
+BEGIN
+PlaySound(SND502_STRAIGHT_RUN);
+ev.bobsled.inCurve := FALSE
+END
+END
+END;
+PROCEDURE BobsledTrackSection;
+VAR
+page: INTEGER;
+BEGIN
+ev.bobsled.inCurve := FALSE;
+GetVEIN(player.motion, 500);
+FOR page := 0 TO 1 DO
+BEGIN
+player.saveUnder[page]^ := -1;
+ev.bobsled.markerSave[page]^ := -1;
+ev.bobsled.speedIconSave[page]^ := -1
+END;
+segIndex := 0;
+frameIdx := 0;
+curPart := BP_STRAIGHT;
+curPicA := 0;
+curPicB := 0;
+ev.bobsled.rimTicks := 0;
+ev.bobsled.crashSide := BC_NONE;
+curSeverity := 0;
+ev.bobsled.onFinishStraight := FALSE;
+MiniMapResetPath;
+BobsledLoadSegment;
+MiniMapPlotAndStep;
+bobsled1
+END;
+PROCEDURE BobsledNextSegment;
+BEGIN
+segIndex := segIndex + 1;
+BobsledLoadSegment
+END;
+PROCEDURE BobsledAdvanceFrame;
+BEGIN
+IF (frameIdx = loopEnd) AND (loops > 0) THEN
+BEGIN
+frameIdx := loopStart;
+loops := loops - 1
+END
+ELSE
+frameIdx := frameIdx + 1;
+IF (frameIdx = loopStart) AND (loops = 0) THEN
+frameIdx := loopEnd + 1;
+IF frameIdx > lastFrame THEN
+IF curPart <> BP_FINISH THEN
+BobsledNextSegment
+ELSE
+BEGIN
+ev.bobsled.runOver := TRUE;
+EXIT(BobsledAdvanceFrame)
+END;
+WITH ev.bobsled.parts[curPart]^^[frameIdx] DO
+BEGIN
+curPicA := picA;
+curPicB := picB;
+curSpare := unused;
+curSeverity := severity
+END;
+MiniMapPlotAndStep
+END;
+PROCEDURE BobsledPlayRun;
+LABEL 1;
+VAR
+clockChanged: BOOLEAN;
+oldX: INTEGER;
+moveFlags: INTEGER;
+mouse: Point;
+oldY: INTEGER;
+BEGIN
+now := TickCount;
+IF now < nextFrameTick THEN
+EXIT(BobsledPlayRun);
+GetMouse(mouse);
+steer := mouse.h - 256;
+BobsledDrawFrame(curPicA, curPicB, steer * 2);
+now := TickCount;
+clockChanged := FALSE;
+WHILE clockTick < now DO
+BEGIN
+WITH players[curPlayer].score DO
+BEGIN
+tenths := tenths + 1;
+clockChanged := TRUE;
+IF tenths > 9 THEN
+BEGIN
+tenths := 0;
+secs := secs + 1;
+IF secs > 59 THEN
+BEGIN
+secs := secs - 60;
+mins := mins + 1
+END
+END
+END;
+clockTick := clockTick + 6
+END;
+IF ev.bobsled.crashSide <> BC_NONE THEN
+players[curPlayer].score.all := $00633B00;
+IF clockChanged THEN
+bobsled1;
+BobsledReadInput;
+WHILE nextFrameTick < now DO
+WITH player, motion DO
+BEGIN
+nextFrameTick := nextFrameTick + 1;
+moveFlags := 0;
+oldX := x.pos.int;
+oldY := y.pos.int;
+MoveActor(motion, moveFlags);
+IF oldX <> x.pos.int THEN
+BEGIN
+BobsledAdvanceFrame;
+GOTO 1
+END
+END;
+1:
+nextFrameTick := now + 1;
+IF player.motion.x.vel.all = 0 THEN
+ev.bobsled.runOver := TRUE
+END;
+BEGIN
+ResetMouseStick;
+BobsledTrackSection;
+WaitForStart;
+ResetMouseStick;
+PinMouseAroundCenter(18, 1);
+nextFrameTick := TickCount;
+now := nextFrameTick;
+clockTick := nextFrameTick + 2;
+PlaySound(SND502_STRAIGHT_RUN);
+REPEAT
+IF GetOSEvent(everyEvent, theEvent) THEN
+IF BAND(theEvent.modifiers, cmdKey) <> 0 THEN
+IF BAND(theEvent.message, charCodeMask) = 46 THEN
+eventDone := TRUE;
+ev.bobsled.runOver := eventDone;
+BobsledPlayRun
+UNTIL ev.bobsled.runOver
+END;
+PROCEDURE BobsledMain;
+BEGIN
+eventDone := FALSE;
+REPEAT
+LoadPicFile('BobSled.pic');
+BeginTurn;
+bobsle11;
+StopSound;
+EndOfTurn
+UNTIL eventDone;
+BobsledCleanup
+END;

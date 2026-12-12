@@ -1,0 +1,200 @@
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:36:22 11-Dec-87 
+
+    1       1 --   {$D-}
+    2       2 --   {$R-}
+    3       3 --   {$X-}
+    4       4 --   PROGRAM WGMain;
+    5       5 --   USES {$U g5.OBJ} WGGlob;
+    6  1    1 --   INTERFACE
+    7  1    2 --   CONST
+    8  1    3 --   ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+    9  1    4 --   ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+   10  1    5 --   ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+   11  1    6 --   ST_FINAL = 14;
+   12  1    7 --   everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+   13  1    8 --   TYPE
+   14  1    9 --   SignedByte = -128..127;
+   15  1   10 --   Ptr = ^SignedByte;
+   16  1   11 --   Handle = ^Ptr;
+   17  1   12 --   ProcPtr = Ptr;
+   18  1   13 --   Size = LongInt;
+   19  1   14 --   Str255 = STRING[255];
+   20  1   15 --   Str19 = STRING[19];
+   21  1   16 --   Str3 = STRING[3];
+   22  1   17 --   ResType = PACKED ARRAY [1..4] OF CHAR;
+   23  1   18 --   Pattern = PACKED ARRAY [0..7] OF 0..255;
+   24  1   19 --   Point = RECORD v, h: INTEGER END;
+   25  1   20 --   Rect = RECORD top, left, bottom, right: INTEGER END;
+   26  1   21 --   BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+   27  1   22 --   Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+   28  1   23 --   RgnPtr = ^Region;
+   29  1   24 --   RgnHandle = ^RgnPtr;
+   30  1   25 --   GrafPort = RECORD
+   31  1   26 --   device: INTEGER; portBits: BitMap; portRect: Rect;
+   32  1   27 --   visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+   33  1   28 --   pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+   34  1   29 --   txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+   35  1   30 --   fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+   36  1   31 --   picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+   37  1   32 --   END;
+   38  1   33 --   GrafPtr = ^GrafPort;
+   39  1   34 --   WindowPtr = GrafPtr;
+   40  1   35 --   DialogPtr = WindowPtr;
+   41  1   36 --   Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+   42  1   37 --   EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+   43  1   38 --   modifiers: INTEGER END;
+   44  1   39 --   StateID = 0..14;
+   45  1   40 --   StateSet = SET OF 0..15;
+   46  1   41 --   LongWords = RECORD CASE INTEGER OF
+   47  1   42 --   0: (all: LongInt);
+   48  1   43 --   1: (hi, lo: INTEGER);
+   49  1   44 --   2: (b0, b1, b2, b3: -128..127);
+   50  1   45 --   3: (c0, mins, secs, tenths: -128..127)
+   51  1   46 --   END;
+   52  1   47 --   PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+   53  1   48 --   flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+   54  1   49 --   ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+   55  1   50 --   ResPtr = ^ResRec;
+   56  1   51 --   ResList = ^ResPtr;
+   57  1   52 --   SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+   58  1   53 --   SpatPtr = ^SpatFrame;
+   59  1   54 --   SpatHandle = ^SpatPtr;
+   60  1   55 --   SpriteSavePtr = Ptr;
+   61  1   56 --   Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+   62  1   57 --   VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+   63  1   58 --   Motion = RECORD x, y: VeinAxis END;
+   64  1   59 --   MotionPtr = ^Motion;
+   65  1   60 --   MotionHandle = ^MotionPtr;
+   66  1   61 --   ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+   67  1   62 --   data: ARRAY [0..0] OF -128..127 END;
+   68  1   63 --   ASerPtr = ^ASerSeries;
+   69  1   64 --   ASerHandle = ^ASerPtr;
+   70  1   65 --   AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+   71  1   66 --   spin: ResList END;
+   72  1   67 --   GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+   73  1   68 --   anim: AnimState END;
+   74  1   69 --   VAR
+   75  1   70 --   players: ARRAY [1..8] OF PlayerRec;
+   76  1   71 --   attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+   77  1   72 --   pendingStates: StateSet;
+   78  1   73 --   compMode: 0..2;
+   79  1   74 --   showResults, competing, eventDone: BOOLEAN;
+   80  1   75 --   gameState, lastEvent: StateID;
+   81  1   76 --   curDialog: DialogPtr;
+   82  1   77 --   overlayRefNum: INTEGER;
+   83  1   78 --   frameUnpackBuf: SpatPtr;
+   84  1   79 --   player: GameObject;
+   85  1   80 --   sndTable: Handle;
+   86  1   81 --   animSet, spriteSet: ResList;
+   87  1   82 --   savedCrsrPin: Rect;
+   88  1   83 --   screenPort, altPort: GrafPort;
+   89  1   84 --   quitFlag: BOOLEAN;
+   90  1   85 --   watchCursor: Cursor;
+   91  1   86 --   theEvent: EventRecord;
+   92  1   87 --   shownPage: BOOLEAN;
+   93  1   88 --   flipRequest: BOOLEAN;
+   94  1   89 --   gray, black: Pattern;
+   95  1   90 --   thePort: GrafPtr;
+   96  1   91 --   randSeed: LongInt;
+   97  1   92 --   maxMemResult: LongInt;
+   98  1   93 --   recordsRefNum: INTEGER;
+   99  1   94 --   PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+  100  1   95 --   PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+  101  1   96 --   PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+  102  1   97 --   PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+  103  1   98 --   PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+  104  1   99 --   PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+  105  1  100 --   PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+  106  1  101 --   PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+  107  1  102 --   PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+  108  1  103 --   PROCEDURE DrawString(s: Str255); INLINE $A884;
+  109  1  104 --   PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+  110  1  105 --   maskRgn: RgnHandle); INLINE $A8EC;
+  111  1  106 --   FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+  112  1  107 --   PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+  113  1  108 --   PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+  114  1  109 --   PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+  115  1  110 --   PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+  116  1  111 --   PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+  117  1  112 --   PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+  118  1  113 --   PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+  119  1  114 --   PROCEDURE InitCursor; INLINE $A850;
+  120  1  115 --   PROCEDURE HideCursor; INLINE $A852;
+  121  1  116 --   PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+  122  1  117 --   FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+  123  1  118 --   INLINE $A97C;
+  124  1  119 --   PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+  125  1  120 --   PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+  126  1  121 --   FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+  127  1  122 --   FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+  128  1  123 --   FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+  129  1  124 --   PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+  130  1  125 --   PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+  131  1  126 --   PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+  132  1  127 --   PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+  133  1  128 --   FUNCTION TickCount: LongInt; INLINE $A975;
+  134  1  129 --   PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+  135  1  130 --   PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+  136       6 -- A PROCEDURE MoreMasters; EXTERNAL;
+  137       7 -- A FUNCTION MaxMem(VAR grow: Size): Size; EXTERNAL;
+  138       8 -- A FUNCTION Eject(volName: Ptr; vRefNum: INTEGER): INTEGER; EXTERNAL;
+  139       9 -- A PROCEDURE EnsureAltScreen(pageOpt: INTEGER); EXTERNAL;
+  140      10 -- A PROCEDURE Restart; EXTERNAL;
+  141      11 -- A PROCEDURE Setup; EXTERNAL;
+  142      12 -- A PROCEDURE SetState(s: StateID); EXTERNAL;
+  143      13 -- A PROCEDURE RunState; EXTERNAL;
+  144      14 -- A PROCEDURE StopFlipper; EXTERNAL;
+  145      15 -- A PROCEDURE ShowMainPage; EXTERNAL;
+  146      16 -- A PROCEDURE StopSound; EXTERNAL;
+  147      17 -- A PROCEDURE stopsou1; EXTERNAL;
+  148      18 -- A PROCEDURE InitGraf(globalPtr: Ptr); INLINE $A86E;
+  149      19 -- A PROCEDURE InitFonts; INLINE $A8FE;
+  150      20 -- A PROCEDURE InitWindows; INLINE $A912;
+  151      21 -- A PROCEDURE InitMenus; INLINE $A930;
+  152      22 -- A PROCEDURE InitDialogs(resumeProc: ProcPtr); INLINE $A97B;
+  153      23 -- A PROCEDURE TEInit; INLINE $A9CC;
+  154      24 0-   BEGIN
+  155      25 --   MoreMasters;
+  156      26 --   InitGraf(@thePort);
+  157      27 --   randSeed := BXOR($1D872B41, TickCount);
+  158      28 --   InitFonts;
+  159      29 --   FlushEvents(everyEvent, 0);
+  160      30 --   InitWindows;
+  161      31 --   InitMenus;
+  162      32 --   InitDialogs(NIL);
+  163      33 --   TEInit;
+  164      34 --   EnsureAltScreen(-55);
+  165      35 --   Setup;
+  166      36 --   UnloadSeg(@Setup);
+  167      37 --   maxMemResult := $10000;
+  168      38 --   maxMemResult := MaxMem(maxMemResult);
+  169      39 --   pendingStates := [ST_OPENING];
+  170      40 --   showResults := FALSE;
+  171      41 --   SetState(ST_SEQUENCER);
+  172      42 1-   REPEAT
+  173      43 --   RunState
+  174      44 -1   UNTIL quitFlag;
+  175      45 --   StopFlipper;
+  176      46 --   StopSound;
+  177      47 --   stopsou1;
+  178      48 --   ShowMainPage;
+  179      49 --   InitCursor;
+  180      50 --   SetCursor(watchCursor);
+  181      51 --   recordsRefNum := Eject(NIL, 0);
+  182      52 --   Restart
+  183      53 -0   END.
+  184      54 --   
+  185      55 --   
+  186      56 --   
+  187      57 --   
+  188      58 --   
+  189      59 --   
+  190      60 --   
+  191      61 --   
+  192      62 --   
+  193      63 --   
+  194      64 --   
+
+Elapsed time: 8.799 seconds.
+
+Compilation complete - no errors found.  194 lines.

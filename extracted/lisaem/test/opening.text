@@ -1,0 +1,379 @@
+{$D-}
+{$R-}
+{$X-}
+UNIT Opening;
+INTERFACE
+CONST
+ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+ST_FINAL = 14;
+everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+TYPE
+SignedByte = -128..127;
+Ptr = ^SignedByte;
+Handle = ^Ptr;
+ProcPtr = Ptr;
+Size = LongInt;
+Str255 = STRING[255];
+Str19 = STRING[19];
+Str3 = STRING[3];
+ResType = PACKED ARRAY [1..4] OF CHAR;
+Pattern = PACKED ARRAY [0..7] OF 0..255;
+Point = RECORD v, h: INTEGER END;
+Rect = RECORD top, left, bottom, right: INTEGER END;
+BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+RgnPtr = ^Region;
+RgnHandle = ^RgnPtr;
+GrafPort = RECORD
+device: INTEGER; portBits: BitMap; portRect: Rect;
+visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+END;
+GrafPtr = ^GrafPort;
+WindowPtr = GrafPtr;
+DialogPtr = WindowPtr;
+Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+modifiers: INTEGER END;
+StateID = 0..14;
+StateSet = SET OF 0..15;
+LongWords = RECORD CASE INTEGER OF
+0: (all: LongInt);
+1: (hi, lo: INTEGER);
+2: (b0, b1, b2, b3: -128..127);
+3: (c0, mins, secs, tenths: -128..127)
+END;
+PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+ResPtr = ^ResRec;
+ResList = ^ResPtr;
+SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+SpatPtr = ^SpatFrame;
+SpatHandle = ^SpatPtr;
+SpriteSavePtr = Ptr;
+Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+Motion = RECORD x, y: VeinAxis END;
+MotionPtr = ^Motion;
+MotionHandle = ^MotionPtr;
+ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+data: ARRAY [0..0] OF -128..127 END;
+ASerPtr = ^ASerSeries;
+ASerHandle = ^ASerPtr;
+AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+spin: ResList END;
+GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+anim: AnimState END;
+StrideTable = ARRAY [0..23] OF -128..127;
+StridePtr = ^StrideTable;
+StrideHandle = ^StridePtr;
+ParadeRec = RECORD marchers: ARRAY [0..5] OF GameObject; stage, pad: -128..127;
+jitterH, jitterV: INTEGER; strides: StrideTable END;
+ParadePtr = ^ParadeRec;
+ParadeHandle = ^ParadePtr;
+VAR
+players: ARRAY [1..8] OF PlayerRec;
+attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+pendingStates: StateSet;
+compMode: 0..2;
+showResults, competing, eventDone: BOOLEAN;
+gameState, lastEvent: StateID;
+curDialog: DialogPtr;
+overlayRefNum: INTEGER;
+frameUnpackBuf: SpatPtr;
+player: GameObject;
+sndTable: Handle;
+animSet, spriteSet: ResList;
+savedCrsrPin: Rect;
+screenPort, altPort: GrafPort;
+quitFlag: BOOLEAN;
+watchCursor: Cursor;
+theEvent: EventRecord;
+shownPage: BOOLEAN;
+flipRequest: BOOLEAN;
+gray, black: Pattern;
+paradeBuf: ParadeHandle;
+nextFrameTick: LongInt;
+frontPort, backPort: GrafPtr;
+PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+PROCEDURE DrawString(s: Str255); INLINE $A884;
+PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+maskRgn: RgnHandle); INLINE $A8EC;
+FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+PROCEDURE InitCursor; INLINE $A850;
+PROCEDURE HideCursor; INLINE $A852;
+PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+INLINE $A97C;
+PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+FUNCTION TickCount: LongInt; INLINE $A975;
+PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+IMPLEMENTATION
+CONST OVL_OPENING = 100; SND_ANTHEM = 20;
+PROCEDURE OpenEventOverlay(baseID: INTEGER; bigLists: BOOLEAN; s: Str255); EXTERNAL;
+PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+PROCEDURE InitActor(limtID, veinID, anim: INTEGER); EXTERNAL;
+FUNCTION NewHandle(logicalSize: Size): Handle; EXTERNAL;
+PROCEDURE HLock(h: Handle); EXTERNAL;
+PROCEDURE HUnlock(h: Handle); EXTERNAL;
+PROCEDURE DisposHandle(h: Handle); EXTERNAL;
+FUNCTION sprites1(list: ResList; i: INTEGER): INTEGER; EXTERNAL;
+FUNCTION NewPtrGapFirst(logicalSize: Size): Ptr; EXTERNAL;
+PROCEDURE SetAnimation(VAR anim: AnimState; animIndex: INTEGER; aninList, spinList: ResList); EXTERNAL;
+PROCEDURE StepAnimation(VAR anim: AnimState; tick: LongInt); EXTERNAL;
+FUNCTION CurrentAnimFrame(VAR anim: AnimState): Handle; EXTERNAL;
+PROCEDURE SelectLIMTSegment(i: INTEGER); EXTERNAL;
+FUNCTION GroundHeightAt(VAR m: Motion): BOOLEAN; EXTERNAL;
+PROCEDURE GetVEIN(VAR m: Motion; id: INTEGER); EXTERNAL;
+PROCEDURE DisposPtrAnyZone(p: Ptr); EXTERNAL;
+PROCEDURE CloseEventOverlay(baseID: INTEGER); EXTERNAL;
+PROCEDURE RestoreSpriteBackgrounds(save: SpriteSavePtr); EXTERNAL;
+PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER); EXTERNAL;
+PROCEDURE DrawSpriteSaveUnder(v, h: INTEGER; save: SpriteSavePtr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+FUNCTION OSEventAvail(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN; EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+FUNCTION Random: INTEGER; INLINE $A861;
+PROCEDURE OpeningInit;
+VAR
+vein, animNo: INTEGER;
+size: INTEGER;
+page: INTEGER;
+i: -128..127;
+h: Handle;
+BEGIN
+OpenEventOverlay(OVL_OPENING, TRUE, 'Opening');
+LoadPicFile('Opening.pic');
+InitActor(100, 100, 0);
+paradeBuf := ParadeHandle(NewHandle(498));
+HLock(Handle(paradeBuf));
+WITH paradeBuf^^ DO
+BEGIN
+FOR i := 0 TO 5 DO
+BEGIN
+CASE i OF
+0, 1, 2:
+BEGIN
+size := sprites1(spriteSet, 20) + 32;
+animNo := 3;
+vein := 130
+END;
+3, 4, 5:
+BEGIN
+size := sprites1(spriteSet, 23) + 32;
+animNo := 4;
+vein := i - 3 + 140
+END
+END;
+WITH marchers[i] DO
+BEGIN
+FOR page := 0 TO 1 DO
+BEGIN
+saveUnder[page] := NewPtrGapFirst(size);
+saveUnder[page]^ := -1
+END;
+SetAnimation(anim, animNo, animSet, spriteSet);
+GetVEIN(motion, vein);
+IF i IN [0..2] THEN
+BEGIN
+motion.x.pos.int := motion.x.pos.int - i * 8;
+motion.y.pos.int := motion.y.pos.int - i * 8;
+motion.y.vel.frac := BAND(Random, -4096);
+motion.x.vel.frac := BAND(Random, -4096);
+anim.cursor := i
+END
+END
+END;
+stage := 0;
+jitterH := 0;
+jitterV := 0;
+h := GetResource('ManT', 100);
+strides := StrideHandle(h)^^;
+ReleaseResource(h)
+END;
+HUnlock(Handle(paradeBuf))
+END;
+PROCEDURE OpeningCleanup;
+VAR
+page: INTEGER;
+i: -128..127;
+BEGIN
+WITH paradeBuf^^ DO
+FOR i := 0 TO 5 DO
+FOR page := 0 TO 1 DO
+DisposPtrAnyZone(marchers[i].saveUnder[page]);
+DisposHandle(Handle(paradeBuf));
+CloseEventOverlay(100)
+END;
+{$SC+}
+FUNCTION OpeningParade(now: LongInt): BOOLEAN;
+VAR
+unused1: INTEGER;
+n: INTEGER;
+tick, t: LongInt;
+page: INTEGER;
+i: -128..127;
+unused2: LongInt;
+newSegment: BOOLEAN;
+BEGIN
+OpeningParade := FALSE;
+WHILE flipRequest DO
+;
+IF shownPage THEN
+BEGIN
+backPort := @screenPort; frontPort := @altPort; page := 0
+END
+ELSE
+BEGIN
+backPort := @altPort; frontPort := @screenPort; page := 1
+END;
+SetPort(backPort);
+WITH paradeBuf^^ DO
+IF stage >= 2 THEN
+FOR i := 5 DOWNTO 0 DO
+WITH marchers[i] DO
+IF (i <= 2) AND (stage < 3) THEN
+ELSE
+RestoreSpriteBackgrounds(saveUnder[page]);
+RestoreSpriteBackgrounds(player.saveUnder[page]);
+WITH player, motion, paradeBuf^^ DO
+DrawSpriteSaveUnder(y.pos.int + jitterV, x.pos.int + jitterH, saveUnder[page],
+CurrentAnimFrame(anim)^, backPort^.portBits);
+WITH paradeBuf^^ DO
+IF stage >= 2 THEN
+FOR i := 0 TO 5 DO
+WITH marchers[i], motion DO
+IF (i <= 2) AND (stage < 3) THEN
+ELSE
+DrawSpriteSaveUnder(y.pos.int, x.pos.int, saveUnder[page],
+CurrentAnimFrame(anim)^, backPort^.portBits);
+flipRequest := TRUE;
+t := TickCount;
+WITH player DO
+BEGIN
+n := anim.cursor;
+StepAnimation(anim, t);
+WITH paradeBuf^^ DO
+IF anim.cursor <> n THEN
+IF stage >= 2 THEN
+BEGIN
+jitterH := BAND(Random, 3) - 2;
+jitterV := BAND(Random, 3) - 1
+END
+ELSE
+WITH motion.x.pos, paradeBuf^^ DO
+int := int - strides[n];
+n := $400;
+MoveActor(motion, n);
+IF BAND(n, $20 + $10) <> 0 THEN
+OpeningParade := TRUE;
+SelectLIMTSegment(0);
+newSegment := GroundHeightAt(motion);
+n := $800;
+MoveActor(motion, n)
+END;
+WITH paradeBuf^^ DO
+IF stage >= 2 THEN
+BEGIN
+FOR i := 0 TO 5 DO
+WITH marchers[i] DO
+IF (i <= 2) AND (stage < 3) THEN
+ELSE
+BEGIN
+StepAnimation(anim, t);
+n := 0;
+IF i >= 3 THEN n := $800;
+tick := nextFrameTick;
+WHILE tick < t DO
+BEGIN
+MoveActor(motion, n);
+tick := tick + 3
+END;
+IF i IN [0..2] THEN
+IF BAND(n, $20 + $01) <> 0 THEN
+BEGIN
+GetVEIN(motion, 130);
+motion.x.pos.int := motion.x.pos.int - i * 8;
+motion.y.pos.int := motion.y.pos.int - i * 8;
+motion.y.vel.frac := BAND(Random, -4096);
+motion.x.vel.frac := BAND(Random, -4096)
+END
+END;
+nextFrameTick := tick
+END
+END;
+PROCEDURE OpeningRunParade;
+VAR
+first: BOOLEAN;
+i: -128..127;
+deadline, now: LongInt;
+unused: INTEGER;
+BEGIN
+first := TRUE;
+REPEAT
+eventDone := OSEventAvail(10, theEvent);
+now := TickCount;
+IF (paradeBuf^^.stage = 1) AND (deadline <= now) THEN
+BEGIN
+paradeBuf^^.stage := 2;
+nextFrameTick := TickCount + 10;
+FOR i := 3 TO 5 DO
+paradeBuf^^.marchers[i].anim.nextTick := TickCount + 60 + BAND(Random, 31);
+deadline := TickCount + 360;
+SetAnimation(player.anim, 2, animSet, spriteSet);
+GetVEIN(player.motion, 102);
+player.saveUnder[1]^ := -1;
+player.saveUnder[0]^ := -1
+END;
+IF (paradeBuf^^.stage = 2) AND (deadline <= now) THEN
+paradeBuf^^.stage := 3;
+IF OpeningParade(now) AND first THEN
+BEGIN
+first := FALSE;
+paradeBuf^^.stage := 1;
+deadline := TickCount + 120;
+SetAnimation(player.anim, 1, animSet, spriteSet)
+END
+UNTIL eventDone
+END;
+PROCEDURE OpeningMain;
+BEGIN
+eventDone := FALSE;
+FlushEvents(everyEvent, 0);
+PlaySound(SND_ANTHEM);
+OpeningRunParade;
+OpeningCleanup;
+FlushEvents(everyEvent, 0);
+SetState(ST_SEQUENCER)
+END;
+END.

@@ -1,0 +1,1 @@
+UNIT ProfileInterface;INTERFACE	PROCEDURE InitProfile;	PROCEDURE ResetProfile;	PROCEDURE DumpProfile;	PROCEDURE TerminateProfile;IMPLEMENTATION	PROCEDURE InitProfile;	external;	PROCEDURE ResetProfile;	external;	PROCEDURE DumpProfile;	external;	PROCEDURE TerminateProfile;	external;END.

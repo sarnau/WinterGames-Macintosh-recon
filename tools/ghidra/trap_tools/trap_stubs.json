@@ -1,0 +1,4353 @@
+{
+ "types": {
+  "/Macintosh/Toolbox/GrafPort": {
+   "kind": "struct",
+   "size": 108,
+   "members": []
+  },
+  "/Macintosh/Toolbox/GrafPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/GrafPort",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/ProcPtr": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/Cursor": {
+   "kind": "struct",
+   "size": 68,
+   "members": [
+    [
+     "data",
+     "dt:/Macintosh/Toolbox/Bits16",
+     0
+    ],
+    [
+     "mask",
+     "dt:/Macintosh/Toolbox/Bits16",
+     32
+    ],
+    [
+     "hotSpot",
+     "dt:/Macintosh/Point",
+     64
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/Bits16": {
+   "kind": "typedef",
+   "base": "arr:16:prim:short",
+   "size": 32
+  },
+  "/Macintosh/Toolbox/Size": {
+   "kind": "typedef",
+   "base": "prim:long",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/Ptr": {
+   "kind": "typedef",
+   "base": "ptr:prim:char",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/Handle": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/Ptr",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/ParamBlockRec": {
+   "kind": "struct",
+   "size": 80,
+   "members": []
+  },
+  "/Macintosh/Toolbox/ParmBlkPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/ParamBlockRec",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/OSErr": {
+   "kind": "typedef",
+   "base": "prim:short",
+   "size": 2
+  },
+  "/Macintosh/Toolbox/StringPtr": {
+   "kind": "typedef",
+   "base": "ptr:prim:uchar",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/LaunchParamBlockRec": {
+   "kind": "struct",
+   "size": 44,
+   "members": [
+    [
+     "reserved1",
+     "prim:long",
+     0
+    ],
+    [
+     "reserved2",
+     "prim:short",
+     4
+    ],
+    [
+     "launchBlockID",
+     "prim:short",
+     6
+    ],
+    [
+     "launchEPBLength",
+     "prim:long",
+     8
+    ],
+    [
+     "launchFileFlags",
+     "prim:short",
+     12
+    ],
+    [
+     "launchControlFlags",
+     "dt:/Macintosh/Toolbox/LaunchFlags",
+     14
+    ],
+    [
+     "launchAppSpec",
+     "dt:/Macintosh/Toolbox/FSSpecPtr",
+     16
+    ],
+    [
+     "launchProcessSN",
+     "dt:/Macintosh/Toolbox/ProcessSerialNumber",
+     20
+    ],
+    [
+     "launchPreferredSize",
+     "prim:long",
+     28
+    ],
+    [
+     "launchMinimumSize",
+     "prim:long",
+     32
+    ],
+    [
+     "launchAvailableSize",
+     "prim:long",
+     36
+    ],
+    [
+     "launchAppParameters",
+     "dt:/Macintosh/Toolbox/AppParametersPtr",
+     40
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/LaunchFlags": {
+   "kind": "typedef",
+   "base": "prim:short",
+   "size": 2
+  },
+  "/Macintosh/Toolbox/FSSpec": {
+   "kind": "struct",
+   "size": 70,
+   "members": []
+  },
+  "/Macintosh/Toolbox/FSSpecPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/FSSpec",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/ProcessSerialNumber": {
+   "kind": "struct",
+   "size": 8,
+   "members": [
+    [
+     "highLongOfPSN",
+     "prim:ulong",
+     0
+    ],
+    [
+     "lowLongOfPSN",
+     "prim:ulong",
+     4
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/ROMlib_AppParameters_t": {
+   "kind": "struct",
+   "size": 0,
+   "members": []
+  },
+  "/Macintosh/Toolbox/AppParametersPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/ROMlib_AppParameters_t",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/VBLTask": {
+   "kind": "struct",
+   "size": 14,
+   "members": [
+    [
+     "qLink",
+     "dt:/Macintosh/Toolbox/QElemPtr",
+     0
+    ],
+    [
+     "qType",
+     "prim:short",
+     4
+    ],
+    [
+     "vblAddr",
+     "dt:/Macintosh/Toolbox/ProcPtr",
+     6
+    ],
+    [
+     "vblCount",
+     "prim:short",
+     10
+    ],
+    [
+     "vblPhase",
+     "prim:short",
+     12
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/QElem": {
+   "kind": "struct",
+   "size": 178,
+   "members": []
+  },
+  "/Macintosh/Toolbox/QElemPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/QElem",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/VBLTaskPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/VBLTask",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/QDProcs": {
+   "kind": "struct",
+   "size": 52,
+   "members": [
+    [
+     "textProc",
+     "dt:/Macintosh/Toolbox/QDTextUPP",
+     0
+    ],
+    [
+     "lineProc",
+     "dt:/Macintosh/Toolbox/QDLineUPP",
+     4
+    ],
+    [
+     "rectProc",
+     "dt:/Macintosh/Toolbox/QDRectUPP",
+     8
+    ],
+    [
+     "rRectProc",
+     "dt:/Macintosh/Toolbox/QDRRectUPP",
+     12
+    ],
+    [
+     "ovalProc",
+     "dt:/Macintosh/Toolbox/QDOvalUPP",
+     16
+    ],
+    [
+     "arcProc",
+     "dt:/Macintosh/Toolbox/QDArcUPP",
+     20
+    ],
+    [
+     "polyProc",
+     "dt:/Macintosh/Toolbox/QDPolyUPP",
+     24
+    ],
+    [
+     "rgnProc",
+     "dt:/Macintosh/Toolbox/QDRgnUPP",
+     28
+    ],
+    [
+     "bitsProc",
+     "dt:/Macintosh/Toolbox/QDBitsUPP",
+     32
+    ],
+    [
+     "commentProc",
+     "dt:/Macintosh/Toolbox/QDCommentUPP",
+     36
+    ],
+    [
+     "txMeasProc",
+     "dt:/Macintosh/Toolbox/QDTexMeasUPP",
+     40
+    ],
+    [
+     "getPicProc",
+     "dt:/Macintosh/Toolbox/QDGetPicUPP",
+     44
+    ],
+    [
+     "putPicProc",
+     "dt:/Macintosh/Toolbox/QDPutPicUPP",
+     48
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/QDTextUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDLineUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDRectUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDRRectUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDOvalUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDArcUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDPolyUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDRgnUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDBitsUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDCommentUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDTexMeasUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDGetPicUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/QDPutPicUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/Picture": {
+   "kind": "struct",
+   "size": 10,
+   "members": []
+  },
+  "/Macintosh/Toolbox/PicPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/Picture",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/PicHandle": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/PicPtr",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/Rect": {
+   "kind": "struct",
+   "size": 8,
+   "members": [
+    [
+     "top",
+     "prim:short",
+     0
+    ],
+    [
+     "left",
+     "prim:short",
+     2
+    ],
+    [
+     "bottom",
+     "prim:short",
+     4
+    ],
+    [
+     "right",
+     "prim:short",
+     6
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/Pattern": {
+   "kind": "struct",
+   "size": 8,
+   "members": [
+    [
+     "pat",
+     "arr:8:prim:uchar",
+     0
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/CursPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/Cursor",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/CursHandle": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/CursPtr",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/ResType": {
+   "kind": "typedef",
+   "base": "prim:long",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/Region": {
+   "kind": "struct",
+   "size": 10,
+   "members": []
+  },
+  "/Macintosh/Toolbox/RgnPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/Region",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/RgnHandle": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/RgnPtr",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/Zone": {
+   "kind": "struct",
+   "size": 54,
+   "members": [
+    [
+     "bkLim",
+     "dt:/Macintosh/Toolbox/Ptr",
+     0
+    ],
+    [
+     "purgePtr",
+     "dt:/Macintosh/Toolbox/Ptr",
+     4
+    ],
+    [
+     "hFstFree",
+     "dt:/Macintosh/Toolbox/Ptr",
+     8
+    ],
+    [
+     "zcbFree",
+     "prim:long",
+     12
+    ],
+    [
+     "gzProc",
+     "dt:/Macintosh/Toolbox/GrowZoneUPP",
+     16
+    ],
+    [
+     "moreMast",
+     "prim:short",
+     20
+    ],
+    [
+     "flags",
+     "prim:short",
+     22
+    ],
+    [
+     "cntRel",
+     "prim:short",
+     24
+    ],
+    [
+     "maxRel",
+     "prim:short",
+     26
+    ],
+    [
+     "cntNRel",
+     "prim:short",
+     28
+    ],
+    [
+     "maxNRel",
+     "prim:short",
+     30
+    ],
+    [
+     "cntEmpty",
+     "prim:short",
+     32
+    ],
+    [
+     "cntHandles",
+     "prim:short",
+     34
+    ],
+    [
+     "minCBFree",
+     "prim:long",
+     36
+    ],
+    [
+     "purgeProc",
+     "dt:/Macintosh/Toolbox/ProcPtr",
+     40
+    ],
+    [
+     "sparePtr",
+     "dt:/Macintosh/Toolbox/Ptr",
+     44
+    ],
+    [
+     "allocPtr",
+     "ptr:dt:/Macintosh/Toolbox/block_header_t",
+     48
+    ],
+    [
+     "heapData",
+     "prim:short",
+     52
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/GrowZoneUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/block_header_t": {
+   "kind": "struct",
+   "size": 0,
+   "members": []
+  },
+  "/Macintosh/Toolbox/THz": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/Zone",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/ConstStringPtr": {
+   "kind": "typedef",
+   "base": "ptr:prim:uchar",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/WindowPtr": {
+   "kind": "typedef",
+   "base": "dt:/Macintosh/Toolbox/GrafPtr",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/DialogPtr": {
+   "kind": "typedef",
+   "base": "dt:/Macintosh/Toolbox/WindowPtr",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/ModalFilterUPP": {
+   "kind": "typedef",
+   "base": "ptr:prim:void"
+  },
+  "/Macintosh/Toolbox/BitMap": {
+   "kind": "struct",
+   "size": 14,
+   "members": [
+    [
+     "baseAddr",
+     "dt:/Macintosh/Toolbox/Ptr",
+     0
+    ],
+    [
+     "rowBytes",
+     "prim:short",
+     4
+    ],
+    [
+     "bounds",
+     "dt:/Macintosh/Toolbox/Rect",
+     6
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/EventRecord": {
+   "kind": "struct",
+   "size": 16,
+   "members": [
+    [
+     "what",
+     "prim:short",
+     0
+    ],
+    [
+     "message",
+     "prim:long",
+     2
+    ],
+    [
+     "when",
+     "prim:long",
+     6
+    ],
+    [
+     "where",
+     "dt:/Macintosh/Point",
+     10
+    ],
+    [
+     "modifiers",
+     "prim:short",
+     14
+    ]
+   ]
+  },
+  "/Macintosh/Toolbox/ControlRecord": {
+   "kind": "struct",
+   "size": 0,
+   "members": []
+  },
+  "/Macintosh/Toolbox/ControlPtr": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/ControlRecord",
+   "size": 4
+  },
+  "/Macintosh/Toolbox/ControlHandle": {
+   "kind": "typedef",
+   "base": "ptr:dt:/Macintosh/Toolbox/ControlPtr",
+   "size": 4
+  }
+ },
+ "stubs": {
+  "A86E": {
+   "name": "InitGraf",
+   "addr": 15763168,
+   "params": [
+    {
+     "name": "gp",
+     "type": "ptr:dt:/Macintosh/Toolbox/GrafPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A86E: InitGraf Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A975": {
+   "name": "TickCount",
+   "addr": 15767376,
+   "params": [],
+   "ret": {
+    "type": "prim:ulong",
+    "storage": "stack:0x0:4"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A975: TickCount Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ToolboxEvent.yaml."
+  },
+  "A8FE": {
+   "name": "InitFonts",
+   "addr": 15765472,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A8FE: InitFonts Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal FontMgr.yaml."
+  },
+  "A032": {
+   "name": "FlushEvents",
+   "addr": 15729440,
+   "params": [
+    {
+     "name": "whichMask",
+     "type": "prim:short",
+     "storage": "reg:D0w"
+    },
+    {
+     "name": "stopMask",
+     "type": "prim:short",
+     "storage": "reg:D0u"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A032 _FlushEvents: register-based OS trap, D0.L = (stopMask<<16)|whichMask."
+  },
+  "A912": {
+   "name": "InitWindows",
+   "addr": 15765792,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A912: InitWindows Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal WindowMgr.yaml."
+  },
+  "A930": {
+   "name": "InitMenus",
+   "addr": 15766272,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A930: InitMenus Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal MenuMgr.yaml."
+  },
+  "A97B": {
+   "name": "InitDialogs",
+   "addr": 15767472,
+   "params": [
+    {
+     "name": "rp",
+     "type": "dt:/Macintosh/Toolbox/ProcPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A97B: InitDialogs Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal DialogMgr.yaml."
+  },
+  "A9CC": {
+   "name": "TEInit",
+   "addr": 15768768,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A9CC: TEInit Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal TextEdit.yaml."
+  },
+  "A9F1": {
+   "name": "UnloadSeg",
+   "addr": 15769360,
+   "params": [
+    {
+     "name": "addr",
+     "type": "ptr:prim:void",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A9F1: UnloadSeg Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal SegmentLdr.yaml."
+  },
+  "A850": {
+   "name": "InitCursor",
+   "addr": 15762688,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A850: InitCursor Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A851": {
+   "name": "SetCursor",
+   "addr": 15762704,
+   "params": [
+    {
+     "name": "cp",
+     "type": "ptr:dt:/Macintosh/Toolbox/Cursor",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A851: SetCursor Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A04C": {
+   "name": "CompactMem",
+   "addr": 15729856,
+   "params": [
+    {
+     "name": "sizeneeded",
+     "type": "dt:/Macintosh/Toolbox/Size",
+     "storage": "reg:D0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/Size",
+    "storage": "reg:D0"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A04C: CompactMem register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A11D": {
+   "name": "MaxMem",
+   "addr": 15733200,
+   "params": [],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/Size",
+    "storage": "reg:D0"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A11D: MaxMem register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml. register outputs not modelled: growp(Out<A0>)"
+  },
+  "A122": {
+   "name": "NewHandle",
+   "addr": 15733280,
+   "params": [
+    {
+     "name": "size",
+     "type": "dt:/Macintosh/Toolbox/Size",
+     "storage": "reg:D0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/Handle",
+    "storage": "reg:A0"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A122: NewHandle register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A023": {
+   "name": "DisposeHandle",
+   "addr": 15729200,
+   "params": [
+    {
+     "name": "h",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A023: DisposeHandle register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A029": {
+   "name": "HLock",
+   "addr": 15729296,
+   "params": [
+    {
+     "name": "h",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A029: HLock register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A02A": {
+   "name": "HUnlock",
+   "addr": 15729312,
+   "params": [
+    {
+     "name": "h",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A02A: HUnlock register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A049": {
+   "name": "HPurge",
+   "addr": 15729808,
+   "params": [
+    {
+     "name": "h",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A049: HPurge register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A04A": {
+   "name": "HNoPurge",
+   "addr": 15729824,
+   "params": [
+    {
+     "name": "h",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A04A: HNoPurge register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A036": {
+   "name": "MoreMasters",
+   "addr": 15729504,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A036: MoreMasters register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A02E": {
+   "name": "BlockMove",
+   "addr": 15729376,
+   "params": [
+    {
+     "name": "src",
+     "type": "ptr:prim:void",
+     "storage": "reg:A0"
+    },
+    {
+     "name": "dst",
+     "type": "ptr:prim:void",
+     "storage": "reg:A1"
+    },
+    {
+     "name": "cnt",
+     "type": "dt:/Macintosh/Toolbox/Size",
+     "storage": "reg:D0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A02E: BlockMove register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A03B": {
+   "name": "Delay",
+   "addr": 15729584,
+   "params": [
+    {
+     "name": "n",
+     "type": "prim:long",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "prim:long",
+    "storage": "reg:D0"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A03B: Delay register-based OS trap. Source: Retro68 Multiversal OSUtil.yaml. register output ftp(D0) is modelled as the return value"
+  },
+  "A000": {
+   "name": "PBOpenSync",
+   "addr": 15728640,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A000: PBOpenSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A001": {
+   "name": "PBCloseSync",
+   "addr": 15728656,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A001: PBCloseSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A002": {
+   "name": "PBReadSync",
+   "addr": 15728672,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A002: PBReadSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A003": {
+   "name": "PBWriteSync",
+   "addr": 15728688,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A003: PBWriteSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A00C": {
+   "name": "PBGetFInfoSync",
+   "addr": 15728832,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A00C: PBGetFInfoSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A017": {
+   "name": "PBEject",
+   "addr": 15729008,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A017: PBEject register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A013": {
+   "name": "PBFlushVolSync",
+   "addr": 15728944,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A013: PBFlushVolSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A008": {
+   "name": "PBCreateSync",
+   "addr": 15728768,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A008: PBCreateSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A00D": {
+   "name": "PBSetFInfoSync",
+   "addr": 15728848,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A00D: PBSetFInfoSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A009": {
+   "name": "PBDeleteSync",
+   "addr": 15728784,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A009: PBDeleteSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A044": {
+   "name": "PBSetFPosSync",
+   "addr": 15729728,
+   "params": [
+    {
+     "name": "pb",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A044: PBSetFPosSync register-based OS trap. Source: Retro68 Multiversal FileMgr.yaml."
+  },
+  "A030": {
+   "name": "OSEventAvail",
+   "addr": 15729408,
+   "params": [
+    {
+     "name": "mask",
+     "type": "prim:short",
+     "storage": "reg:D0w"
+    },
+    {
+     "name": "theEvent",
+     "type": "ptr:prim:void",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "prim:short",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A030 _OSEventAvail: register-based OS trap; D0.W event mask, A0 = EventRecord*; D0.W result 0 = event returned, -1 = null event."
+  },
+  "A031": {
+   "name": "GetOSEvent",
+   "addr": 15729424,
+   "params": [
+    {
+     "name": "mask",
+     "type": "prim:short",
+     "storage": "reg:D0w"
+    },
+    {
+     "name": "theEvent",
+     "type": "ptr:prim:void",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "prim:short",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A031 _GetOSEvent: register-based OS trap; D0.W event mask, A0 = EventRecord*; D0.W result 0 = event returned, -1 = null event."
+  },
+  "A204": {
+   "name": "PBControlSync",
+   "addr": 15736896,
+   "params": [
+    {
+     "name": "pbp",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A204: PBControlSync register-based OS trap. Source: Retro68 Multiversal DeviceMgr.yaml."
+  },
+  "A9EE:0": {
+   "name": "NumToString",
+   "addr": 15794176,
+   "params": [
+    {
+     "name": "l",
+     "type": "prim:long",
+     "storage": "reg:D0"
+    },
+    {
+     "name": "s",
+     "type": "dt:/Macintosh/Toolbox/StringPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": null,
+   "purge": -2,
+   "comment": "Line-A trap $A9EE selector StackW=0x0: NumToString register-based Toolbox trap. Source: Retro68 Multiversal BinaryDecimal.yaml."
+  },
+  "A024": {
+   "name": "SetHandleSize",
+   "addr": 15729216,
+   "params": [
+    {
+     "name": "h",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "reg:A0"
+    },
+    {
+     "name": "newsize",
+     "type": "dt:/Macintosh/Toolbox/Size",
+     "storage": "reg:D0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A024: SetHandleSize register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A9F2": {
+   "name": "LaunchApplication",
+   "addr": 15769376,
+   "params": [
+    {
+     "name": "params",
+     "type": "ptr:dt:/Macintosh/Toolbox/LaunchParamBlockRec",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A9F2: LaunchApplication register-based Toolbox trap. Source: Retro68 Multiversal ProcessMgr.yaml."
+  },
+  "A034": {
+   "name": "VRemove",
+   "addr": 15729472,
+   "params": [
+    {
+     "name": "vtaskp",
+     "type": "dt:/Macintosh/Toolbox/VBLTaskPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A034: VRemove register-based OS trap. Source: Retro68 Multiversal VRetraceMgr.yaml."
+  },
+  "A873": {
+   "name": "SetPort",
+   "addr": 15763248,
+   "params": [
+    {
+     "name": "p",
+     "type": "dt:/Macintosh/Toolbox/GrafPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A873: SetPort Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8EA": {
+   "name": "SetStdProcs",
+   "addr": 15765152,
+   "params": [
+    {
+     "name": "procs",
+     "type": "ptr:dt:/Macintosh/Toolbox/QDProcs",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A8EA: SetStdProcs Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A852": {
+   "name": "HideCursor",
+   "addr": 15762720,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A852: HideCursor Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8F6": {
+   "name": "DrawPicture",
+   "addr": 15765344,
+   "params": [
+    {
+     "name": "pic",
+     "type": "dt:/Macintosh/Toolbox/PicHandle",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "destrp",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A8F6: DrawPicture Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A87C": {
+   "name": "BackPat",
+   "addr": 15763392,
+   "params": [
+    {
+     "name": "pp",
+     "type": "ptr:dt:/Macintosh/Toolbox/Pattern",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A87C: BackPat Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8A3": {
+   "name": "EraseRect",
+   "addr": 15764016,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A8A3: EraseRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A86F": {
+   "name": "OpenPort",
+   "addr": 15763184,
+   "params": [
+    {
+     "name": "p",
+     "type": "dt:/Macintosh/Toolbox/GrafPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A86F: OpenPort Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A9B9": {
+   "name": "GetCursor",
+   "addr": 15768464,
+   "params": [
+    {
+     "name": "id",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/CursHandle",
+    "storage": "stack:0x2:4"
+   },
+   "purge": -2,
+   "comment": "Line-A trap $A9B9: GetCursor Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ToolboxUtil.yaml."
+  },
+  "A9A3": {
+   "name": "ReleaseResource",
+   "addr": 15768112,
+   "params": [
+    {
+     "name": "res",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A9A3: ReleaseResource Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A9A0": {
+   "name": "GetResource",
+   "addr": 15768064,
+   "params": [
+    {
+     "name": "typ",
+     "type": "dt:/Macintosh/Toolbox/ResType",
+     "storage": "stack:0x2:4"
+    },
+    {
+     "name": "id",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/Handle",
+    "storage": "stack:0x6:4"
+   },
+   "purge": 2,
+   "comment": "Line-A trap $A9A0: GetResource Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A853": {
+   "name": "ShowCursor",
+   "addr": 15762736,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A853: ShowCursor Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A86D": {
+   "name": "InitPort",
+   "addr": 15763152,
+   "params": [
+    {
+     "name": "p",
+     "type": "dt:/Macintosh/Toolbox/GrafPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A86D: InitPort Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8DF": {
+   "name": "RectRgn",
+   "addr": 15764976,
+   "params": [
+    {
+     "name": "rh",
+     "type": "dt:/Macintosh/Toolbox/RgnHandle",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "rect",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A8DF: RectRgn Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A006": {
+   "name": "PBKillIOSync",
+   "addr": 15728736,
+   "params": [
+    {
+     "name": "pbp",
+     "type": "dt:/Macintosh/Toolbox/ParmBlkPtr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/OSErr",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A006: PBKillIOSync register-based OS trap. Source: Retro68 Multiversal DeviceMgr.yaml."
+  },
+  "A019": {
+   "name": "InitZone",
+   "addr": 15729040,
+   "params": [
+    {
+     "name": "pb",
+     "type": "ptr:prim:void",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "prim:short",
+    "storage": "reg:D0w"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A019 _InitZone: register-based OS trap; A0 = parameter block (startPtr, limitPtr, cMoreMasters, pGrowZone); D0.W result code."
+  },
+  "A01B": {
+   "name": "SetZone",
+   "addr": 15729072,
+   "params": [
+    {
+     "name": "hz",
+     "type": "dt:/Macintosh/Toolbox/THz",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A01B: SetZone register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A11E": {
+   "name": "NewPtr",
+   "addr": 15733216,
+   "params": [
+    {
+     "name": "size",
+     "type": "dt:/Macintosh/Toolbox/Size",
+     "storage": "reg:D0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/Ptr",
+    "storage": "reg:A0"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A11E: NewPtr register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A126": {
+   "name": "HandleZone",
+   "addr": 15733344,
+   "params": [
+    {
+     "name": "h",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/THz",
+    "storage": "reg:A0"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A126: HandleZone register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A148": {
+   "name": "PtrZone",
+   "addr": 15733888,
+   "params": [
+    {
+     "name": "p",
+     "type": "dt:/Macintosh/Toolbox/Ptr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/THz",
+    "storage": "reg:A0"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A148: PtrZone register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A01F": {
+   "name": "DisposePtr",
+   "addr": 15729136,
+   "params": [
+    {
+     "name": "p",
+     "type": "dt:/Macintosh/Toolbox/Ptr",
+     "storage": "reg:A0"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A01F: DisposePtr register-based OS trap. Source: Retro68 Multiversal MemoryMgr.yaml."
+  },
+  "A9C9": {
+   "name": "SysError",
+   "addr": 15768720,
+   "params": [
+    {
+     "name": "errorCode",
+     "type": "prim:short",
+     "storage": "reg:D0w"
+    }
+   ],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A9C9 _SysError: error code in D0.W (does not normally return)."
+  },
+  "A992": {
+   "name": "DetachResource",
+   "addr": 15767840,
+   "params": [
+    {
+     "name": "res",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A992: DetachResource Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A8D0": {
+   "name": "UnpackBits",
+   "addr": 15764736,
+   "params": [
+    {
+     "name": "sp",
+     "type": "ptr:dt:/Macintosh/Toolbox/Ptr",
+     "storage": "stack:0x6:4"
+    },
+    {
+     "name": "dp",
+     "type": "ptr:dt:/Macintosh/Toolbox/Ptr",
+     "storage": "stack:0x2:4"
+    },
+    {
+     "name": "len",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 6,
+   "comment": "Line-A trap $A8D0: UnpackBits Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ToolboxUtil.yaml."
+  },
+  "A99B": {
+   "name": "SetResLoad",
+   "addr": 15767984,
+   "params": [
+    {
+     "name": "load",
+     "type": "dt:/Macintosh/Boolean",
+     "storage": "stack:0x0:1"
+    }
+   ],
+   "ret": null,
+   "purge": -2,
+   "comment": "Line-A trap $A99B: SetResLoad Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A99C": {
+   "name": "CountResources",
+   "addr": 15768000,
+   "params": [
+    {
+     "name": "typ",
+     "type": "dt:/Macintosh/Toolbox/ResType",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": {
+    "type": "prim:short",
+    "storage": "stack:0x4:2"
+   },
+   "purge": 0,
+   "comment": "Line-A trap $A99C: CountResources Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A99D": {
+   "name": "GetIndResource",
+   "addr": 15768016,
+   "params": [
+    {
+     "name": "typ",
+     "type": "dt:/Macintosh/Toolbox/ResType",
+     "storage": "stack:0x2:4"
+    },
+    {
+     "name": "indx",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/Handle",
+    "storage": "stack:0x6:4"
+   },
+   "purge": 2,
+   "comment": "Line-A trap $A99D: GetIndResource Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A893": {
+   "name": "MoveTo",
+   "addr": 15763760,
+   "params": [
+    {
+     "name": "h",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "v",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A893: MoveTo Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A884": {
+   "name": "DrawString",
+   "addr": 15763520,
+   "params": [
+    {
+     "name": "s",
+     "type": "dt:/Macintosh/Toolbox/ConstStringPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A884: DrawString Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A97C": {
+   "name": "GetNewDialog",
+   "addr": 15767488,
+   "params": [
+    {
+     "name": "id",
+     "type": "prim:short",
+     "storage": "stack:0x8:2"
+    },
+    {
+     "name": "dst",
+     "type": "ptr:prim:void",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "behind",
+     "type": "dt:/Macintosh/Toolbox/WindowPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/DialogPtr",
+    "storage": "stack:0xa:4"
+   },
+   "purge": 6,
+   "comment": "Line-A trap $A97C: GetNewDialog Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal DialogMgr.yaml."
+  },
+  "A991": {
+   "name": "ModalDialog",
+   "addr": 15767824,
+   "params": [
+    {
+     "name": "fp",
+     "type": "dt:/Macintosh/Toolbox/ModalFilterUPP",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "item",
+     "type": "ptr:prim:short",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A991: ModalDialog Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal DialogMgr.yaml."
+  },
+  "A983": {
+   "name": "DisposeDialog",
+   "addr": 15767600,
+   "params": [
+    {
+     "name": "dp",
+     "type": "dt:/Macintosh/Toolbox/DialogPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A983: DisposeDialog Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal DialogMgr.yaml."
+  },
+  "A99A": {
+   "name": "CloseResFile",
+   "addr": 15767968,
+   "params": [
+    {
+     "name": "rn",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": -2,
+   "comment": "Line-A trap $A99A: CloseResFile Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A87B": {
+   "name": "ClipRect",
+   "addr": 15763376,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A87B: ClipRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8A7": {
+   "name": "SetRect",
+   "addr": 15764080,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x8:4"
+    },
+    {
+     "name": "left",
+     "type": "prim:short",
+     "storage": "stack:0x6:2"
+    },
+    {
+     "name": "top",
+     "type": "prim:short",
+     "storage": "stack:0x4:2"
+    },
+    {
+     "name": "right",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "bottom",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 8,
+   "comment": "Line-A trap $A8A7: SetRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8A5": {
+   "name": "FillRect",
+   "addr": 15764048,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "pat",
+     "type": "ptr:dt:/Macintosh/Toolbox/Pattern",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A8A5: FillRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A889": {
+   "name": "TextMode",
+   "addr": 15763600,
+   "params": [
+    {
+     "name": "m",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": -2,
+   "comment": "Line-A trap $A889: TextMode Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8EC": {
+   "name": "CopyBits",
+   "addr": 15765184,
+   "params": [
+    {
+     "name": "src_bitmap",
+     "type": "ptr:dt:/Macintosh/Toolbox/BitMap",
+     "storage": "stack:0x12:4"
+    },
+    {
+     "name": "dst_bitmap",
+     "type": "ptr:dt:/Macintosh/Toolbox/BitMap",
+     "storage": "stack:0xe:4"
+    },
+    {
+     "name": "src_rect",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0xa:4"
+    },
+    {
+     "name": "dst_rect",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x6:4"
+    },
+    {
+     "name": "mode",
+     "type": "prim:short",
+     "storage": "stack:0x4:2"
+    },
+    {
+     "name": "mask",
+     "type": "dt:/Macintosh/Toolbox/RgnHandle",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 18,
+   "comment": "Line-A trap $A8EC: CopyBits Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8D8": {
+   "name": "NewRgn",
+   "addr": 15764864,
+   "params": [],
+   "ret": {
+    "type": "dt:/Macintosh/Toolbox/RgnHandle",
+    "storage": "stack:0x0:4"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A8D8: NewRgn Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8E6": {
+   "name": "DiffRgn",
+   "addr": 15765088,
+   "params": [
+    {
+     "name": "s1",
+     "type": "dt:/Macintosh/Toolbox/RgnHandle",
+     "storage": "stack:0x8:4"
+    },
+    {
+     "name": "s2",
+     "type": "dt:/Macintosh/Toolbox/RgnHandle",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "dest",
+     "type": "dt:/Macintosh/Toolbox/RgnHandle",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 8,
+   "comment": "Line-A trap $A8E6: DiffRgn Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A879": {
+   "name": "SetClip",
+   "addr": 15763344,
+   "params": [
+    {
+     "name": "r",
+     "type": "dt:/Macintosh/Toolbox/RgnHandle",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A879: SetClip Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8D9": {
+   "name": "DisposeRgn",
+   "addr": 15764880,
+   "params": [
+    {
+     "name": "rh",
+     "type": "dt:/Macintosh/Toolbox/RgnHandle",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A8D9: DisposeRgn Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8A4": {
+   "name": "InvertRect",
+   "addr": 15764032,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A8A4: InvertRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A87D": {
+   "name": "ClosePort",
+   "addr": 15763408,
+   "params": [
+    {
+     "name": "p",
+     "type": "dt:/Macintosh/Toolbox/GrafPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A87D: ClosePort Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A997": {
+   "name": "OpenResFile",
+   "addr": 15767920,
+   "params": [
+    {
+     "name": "fn",
+     "type": "dt:/Macintosh/Toolbox/ConstStringPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": {
+    "type": "prim:short",
+    "storage": "stack:0x4:2"
+   },
+   "purge": 0,
+   "comment": "Line-A trap $A997: OpenResFile Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A9A2": {
+   "name": "LoadResource",
+   "addr": 15768096,
+   "params": [
+    {
+     "name": "res",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A9A2: LoadResource Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ResourceMgr.yaml."
+  },
+  "A866": {
+   "name": "StuffHex",
+   "addr": 15763040,
+   "params": [
+    {
+     "name": "p",
+     "type": "dt:/Macintosh/Toolbox/Ptr",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "s",
+     "type": "dt:/Macintosh/Toolbox/ConstStringPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A866: StuffHex Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A874": {
+   "name": "GetPort",
+   "addr": 15763264,
+   "params": [
+    {
+     "name": "pp",
+     "type": "ptr:dt:/Macintosh/Toolbox/GrafPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A874: GetPort Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A970": {
+   "name": "GetNextEvent",
+   "addr": 15767296,
+   "params": [
+    {
+     "name": "em",
+     "type": "prim:short",
+     "storage": "stack:0x4:2"
+    },
+    {
+     "name": "evt",
+     "type": "ptr:dt:/Macintosh/Toolbox/EventRecord",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Boolean",
+    "storage": "stack:0x6:1"
+   },
+   "purge": 2,
+   "comment": "Line-A trap $A970: GetNextEvent Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ToolboxEvent.yaml."
+  },
+  "A861": {
+   "name": "Random",
+   "addr": 15762960,
+   "params": [],
+   "ret": {
+    "type": "prim:short",
+    "storage": "stack:0x0:2"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A861: Random Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A974": {
+   "name": "Button",
+   "addr": 15767360,
+   "params": [],
+   "ret": {
+    "type": "dt:/Macintosh/Boolean",
+    "storage": "stack:0x0:1"
+   },
+   "purge": -4,
+   "comment": "Line-A trap $A974: Button Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ToolboxEvent.yaml."
+  },
+  "A972": {
+   "name": "GetMouse",
+   "addr": 15767328,
+   "params": [
+    {
+     "name": "p",
+     "type": "ptr:dt:/Macintosh/Point",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A972: GetMouse Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ToolboxEvent.yaml."
+  },
+  "A89B": {
+   "name": "PenSize",
+   "addr": 15763888,
+   "params": [
+    {
+     "name": "w",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "h",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A89B: PenSize Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8A1": {
+   "name": "FrameRect",
+   "addr": 15763984,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A8A1: FrameRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8A9": {
+   "name": "InsetRect",
+   "addr": 15764112,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "dh",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "dv",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A8A9: InsetRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8A8": {
+   "name": "OffsetRect",
+   "addr": 15764096,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "dh",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "dv",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A8A8: OffsetRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A98D": {
+   "name": "GetDialogItem",
+   "addr": 15767760,
+   "params": [
+    {
+     "name": "dp",
+     "type": "dt:/Macintosh/Toolbox/DialogPtr",
+     "storage": "stack:0xe:4"
+    },
+    {
+     "name": "itemno",
+     "type": "prim:short",
+     "storage": "stack:0xc:2"
+    },
+    {
+     "name": "itype",
+     "type": "ptr:prim:short",
+     "storage": "stack:0x8:4"
+    },
+    {
+     "name": "item",
+     "type": "ptr:dt:/Macintosh/Toolbox/Handle",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 14,
+   "comment": "Line-A trap $A98D: GetDialogItem Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal DialogMgr.yaml."
+  },
+  "A959": {
+   "name": "MoveControl",
+   "addr": 15766928,
+   "params": [
+    {
+     "name": "c",
+     "type": "dt:/Macintosh/Toolbox/ControlHandle",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "h",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "v",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A959: MoveControl Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ControlMgr.yaml."
+  },
+  "A915": {
+   "name": "ShowWindow",
+   "addr": 15765840,
+   "params": [
+    {
+     "name": "w",
+     "type": "dt:/Macintosh/Toolbox/WindowPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A915: ShowWindow Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal WindowMgr.yaml."
+  },
+  "A960": {
+   "name": "GetControlValue",
+   "addr": 15767040,
+   "params": [
+    {
+     "name": "c",
+     "type": "dt:/Macintosh/Toolbox/ControlHandle",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": {
+    "type": "prim:short",
+    "storage": "stack:0x4:2"
+   },
+   "purge": 0,
+   "comment": "Line-A trap $A960: GetControlValue Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ControlMgr.yaml."
+  },
+  "A963": {
+   "name": "SetControlValue",
+   "addr": 15767088,
+   "params": [
+    {
+     "name": "c",
+     "type": "dt:/Macintosh/Toolbox/ControlHandle",
+     "storage": "stack:0x2:4"
+    },
+    {
+     "name": "v",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 2,
+   "comment": "Line-A trap $A963: SetControlValue Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal ControlMgr.yaml."
+  },
+  "A88C": {
+   "name": "StringWidth",
+   "addr": 15763648,
+   "params": [
+    {
+     "name": "s",
+     "type": "dt:/Macintosh/Toolbox/ConstStringPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": {
+    "type": "prim:short",
+    "storage": "stack:0x4:2"
+   },
+   "purge": 0,
+   "comment": "Line-A trap $A88C: StringWidth Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8AD": {
+   "name": "PtInRect",
+   "addr": 15764176,
+   "params": [
+    {
+     "name": "p",
+     "type": "dt:/Macintosh/Point",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": {
+    "type": "dt:/Macintosh/Boolean",
+    "storage": "stack:0x8:1"
+   },
+   "purge": 4,
+   "comment": "Line-A trap $A8AD: PtInRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A891": {
+   "name": "LineTo",
+   "addr": 15763728,
+   "params": [
+    {
+     "name": "h",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "v",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A891: LineTo Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A89C": {
+   "name": "PenMode",
+   "addr": 15763904,
+   "params": [
+    {
+     "name": "m",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": -2,
+   "comment": "Line-A trap $A89C: PenMode Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A89E": {
+   "name": "PenNormal",
+   "addr": 15763936,
+   "params": [],
+   "ret": null,
+   "purge": -4,
+   "comment": "Line-A trap $A89E: PenNormal Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A98E": {
+   "name": "SetDialogItem",
+   "addr": 15767776,
+   "params": [
+    {
+     "name": "dp",
+     "type": "dt:/Macintosh/Toolbox/DialogPtr",
+     "storage": "stack:0xc:4"
+    },
+    {
+     "name": "itemno",
+     "type": "prim:short",
+     "storage": "stack:0xa:2"
+    },
+    {
+     "name": "itype",
+     "type": "prim:short",
+     "storage": "stack:0x8:2"
+    },
+    {
+     "name": "item",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 12,
+   "comment": "Line-A trap $A98E: SetDialogItem Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal DialogMgr.yaml."
+  },
+  "A928": {
+   "name": "InvalRect",
+   "addr": 15766144,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A928: InvalRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal WindowMgr.yaml."
+  },
+  "A990": {
+   "name": "GetDialogItemText",
+   "addr": 15767808,
+   "params": [
+    {
+     "name": "item",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "text",
+     "type": "dt:/Macintosh/Toolbox/StringPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A990: GetDialogItemText Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal DialogMgr.yaml."
+  },
+  "A98F": {
+   "name": "SetDialogItemText",
+   "addr": 15767792,
+   "params": [
+    {
+     "name": "item",
+     "type": "dt:/Macintosh/Toolbox/Handle",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "text",
+     "type": "dt:/Macintosh/Toolbox/ConstStringPtr",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A98F: SetDialogItemText Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal DialogMgr.yaml."
+  },
+  "A894": {
+   "name": "Move",
+   "addr": 15763776,
+   "params": [
+    {
+     "name": "dh",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "dv",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A894: Move Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A89A": {
+   "name": "GetPen",
+   "addr": 15763872,
+   "params": [
+    {
+     "name": "ptp",
+     "type": "ptr:dt:/Macintosh/Point",
+     "storage": "stack:0x0:4"
+    }
+   ],
+   "ret": null,
+   "purge": 0,
+   "comment": "Line-A trap $A89A: GetPen Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  },
+  "A8B0": {
+   "name": "FrameRoundRect",
+   "addr": 15764224,
+   "params": [
+    {
+     "name": "r",
+     "type": "ptr:dt:/Macintosh/Toolbox/Rect",
+     "storage": "stack:0x4:4"
+    },
+    {
+     "name": "ow",
+     "type": "prim:short",
+     "storage": "stack:0x2:2"
+    },
+    {
+     "name": "oh",
+     "type": "prim:short",
+     "storage": "stack:0x0:2"
+    }
+   ],
+   "ret": null,
+   "purge": 4,
+   "comment": "Line-A trap $A8B0: FrameRoundRect Pascal stack-based Toolbox trap (args pushed left-to-right, result slot reserved by caller, trap pops args). Source: Retro68 Multiversal QuickDraw.yaml."
+  }
+ },
+ "bindings": [
+  {
+   "site": "00010020",
+   "stub": "A86E"
+  },
+  {
+   "site": "00010024",
+   "stub": "A975"
+  },
+  {
+   "site": "00010034",
+   "stub": "A8FE"
+  },
+  {
+   "site": "0001003e",
+   "stub": "A032"
+  },
+  {
+   "site": "00010040",
+   "stub": "A912"
+  },
+  {
+   "site": "00010042",
+   "stub": "A930"
+  },
+  {
+   "site": "00010046",
+   "stub": "A97B"
+  },
+  {
+   "site": "00010048",
+   "stub": "A9CC"
+  },
+  {
+   "site": "0001005c",
+   "stub": "A9F1"
+  },
+  {
+   "site": "000100a0",
+   "stub": "A850"
+  },
+  {
+   "site": "000100a6",
+   "stub": "A851"
+  },
+  {
+   "site": "000100ce",
+   "stub": "A04C"
+  },
+  {
+   "site": "000100e4",
+   "stub": "A11D"
+  },
+  {
+   "site": "000100f6",
+   "stub": "A122"
+  },
+  {
+   "site": "00010102",
+   "stub": "A023"
+  },
+  {
+   "site": "0001010c",
+   "stub": "A029"
+  },
+  {
+   "site": "00010116",
+   "stub": "A02A"
+  },
+  {
+   "site": "00010120",
+   "stub": "A049"
+  },
+  {
+   "site": "0001012a",
+   "stub": "A04A"
+  },
+  {
+   "site": "00010130",
+   "stub": "A036"
+  },
+  {
+   "site": "0001013e",
+   "stub": "A02E"
+  },
+  {
+   "site": "0001014e",
+   "stub": "A03B"
+  },
+  {
+   "site": "0001017e",
+   "stub": "A000"
+  },
+  {
+   "site": "000101a6",
+   "stub": "A001"
+  },
+  {
+   "site": "000101e2",
+   "stub": "A002"
+  },
+  {
+   "site": "000101e6",
+   "stub": "A003"
+  },
+  {
+   "site": "0001021c",
+   "stub": "A00C"
+  },
+  {
+   "site": "0001022e",
+   "stub": "A02E"
+  },
+  {
+   "site": "00010250",
+   "stub": "A017"
+  },
+  {
+   "site": "00010272",
+   "stub": "A013"
+  },
+  {
+   "site": "00010298",
+   "stub": "A008"
+  },
+  {
+   "site": "000102a2",
+   "stub": "A00C"
+  },
+  {
+   "site": "000102b2",
+   "stub": "A00D"
+  },
+  {
+   "site": "000102dc",
+   "stub": "A009"
+  },
+  {
+   "site": "00010304",
+   "stub": "A044"
+  },
+  {
+   "site": "0001031a",
+   "stub": "A030"
+  },
+  {
+   "site": "00010336",
+   "stub": "A031"
+  },
+  {
+   "site": "0001036e",
+   "stub": "A204"
+  },
+  {
+   "site": "000103dc",
+   "stub": "A9EE:0"
+  },
+  {
+   "site": "000106bc",
+   "stub": "A013"
+  },
+  {
+   "site": "000106d0",
+   "stub": "A024"
+  },
+  {
+   "site": "000106e8",
+   "stub": "A9F2"
+  },
+  {
+   "site": "000106f8",
+   "stub": "A034"
+  },
+  {
+   "site": "00010798",
+   "stub": "A02E"
+  },
+  {
+   "site": "000107a8",
+   "stub": "A975"
+  },
+  {
+   "site": "000107b8",
+   "stub": "A975"
+  },
+  {
+   "site": "000107f6",
+   "stub": "A032"
+  },
+  {
+   "site": "00010854",
+   "stub": "A873"
+  },
+  {
+   "site": "0001085a",
+   "stub": "A8EA"
+  },
+  {
+   "site": "000108b2",
+   "stub": "A852"
+  },
+  {
+   "site": "000108d4",
+   "stub": "A8F6"
+  },
+  {
+   "site": "00010910",
+   "stub": "A873"
+  },
+  {
+   "site": "00010916",
+   "stub": "A87C"
+  },
+  {
+   "site": "0001091c",
+   "stub": "A8A3"
+  },
+  {
+   "site": "00010924",
+   "stub": "A873"
+  },
+  {
+   "site": "0001092a",
+   "stub": "A87C"
+  },
+  {
+   "site": "00010930",
+   "stub": "A8A3"
+  },
+  {
+   "site": "0002001e",
+   "stub": "A86F"
+  },
+  {
+   "site": "00020026",
+   "stub": "A86F"
+  },
+  {
+   "site": "00020064",
+   "stub": "A9B9"
+  },
+  {
+   "site": "00020078",
+   "stub": "A9A3"
+  },
+  {
+   "site": "0002007e",
+   "stub": "A851"
+  },
+  {
+   "site": "0002008c",
+   "stub": "A9A0"
+  },
+  {
+   "site": "000200aa",
+   "stub": "A853"
+  },
+  {
+   "site": "000200f8",
+   "stub": "A86D"
+  },
+  {
+   "site": "00020106",
+   "stub": "A8DF"
+  },
+  {
+   "site": "00030004",
+   "stub": "A029"
+  },
+  {
+   "site": "00030116",
+   "stub": "A003"
+  },
+  {
+   "site": "00030130",
+   "stub": "A034"
+  },
+  {
+   "site": "00030144",
+   "stub": "A006"
+  },
+  {
+   "site": "00040058",
+   "stub": "A019"
+  },
+  {
+   "site": "00040064",
+   "stub": "A01B"
+  },
+  {
+   "site": "00040066",
+   "stub": "A11D"
+  },
+  {
+   "site": "0004007c",
+   "stub": "A01B"
+  },
+  {
+   "site": "00040086",
+   "stub": "A01B"
+  },
+  {
+   "site": "00040098",
+   "stub": "A01B"
+  },
+  {
+   "site": "000400a4",
+   "stub": "A122"
+  },
+  {
+   "site": "000400ac",
+   "stub": "A01B"
+  },
+  {
+   "site": "000400b6",
+   "stub": "A01B"
+  },
+  {
+   "site": "000400c0",
+   "stub": "A01B"
+  },
+  {
+   "site": "000400d2",
+   "stub": "A01B"
+  },
+  {
+   "site": "000400de",
+   "stub": "A11E"
+  },
+  {
+   "site": "000400e6",
+   "stub": "A126"
+  },
+  {
+   "site": "000400ea",
+   "stub": "A01B"
+  },
+  {
+   "site": "000400f2",
+   "stub": "A023"
+  },
+  {
+   "site": "000400f8",
+   "stub": "A01B"
+  },
+  {
+   "site": "00040104",
+   "stub": "A148"
+  },
+  {
+   "site": "00040108",
+   "stub": "A01B"
+  },
+  {
+   "site": "00040110",
+   "stub": "A01F"
+  },
+  {
+   "site": "00040116",
+   "stub": "A01B"
+  },
+  {
+   "site": "0004012c",
+   "stub": "A9C9"
+  },
+  {
+   "site": "00040134",
+   "stub": "A01B"
+  },
+  {
+   "site": "0004013e",
+   "stub": "A01B"
+  },
+  {
+   "site": "0004014e",
+   "stub": "A992"
+  },
+  {
+   "site": "00040154",
+   "stub": "A01B"
+  },
+  {
+   "site": "00040168",
+   "stub": "A9A0"
+  },
+  {
+   "site": "000401da",
+   "stub": "A8D0"
+  },
+  {
+   "site": "000401e6",
+   "stub": "A8D0"
+  },
+  {
+   "site": "000402b8",
+   "stub": "A9A0"
+  },
+  {
+   "site": "000402e6",
+   "stub": "A99B"
+  },
+  {
+   "site": "000402ee",
+   "stub": "A99C"
+  },
+  {
+   "site": "00040302",
+   "stub": "A99D"
+  },
+  {
+   "site": "0004030c",
+   "stub": "A9A3"
+  },
+  {
+   "site": "0004031c",
+   "stub": "A99B"
+  },
+  {
+   "site": "0004055c",
+   "stub": "A893"
+  },
+  {
+   "site": "00040562",
+   "stub": "A884"
+  },
+  {
+   "site": "00040928",
+   "stub": "A873"
+  },
+  {
+   "site": "00040934",
+   "stub": "A87C"
+  },
+  {
+   "site": "0004093a",
+   "stub": "A8A3"
+  },
+  {
+   "site": "00040948",
+   "stub": "A97C"
+  },
+  {
+   "site": "0004094e",
+   "stub": "A850"
+  },
+  {
+   "site": "00040978",
+   "stub": "A032"
+  },
+  {
+   "site": "00040a04",
+   "stub": "A991"
+  },
+  {
+   "site": "00040a0a",
+   "stub": "A983"
+  },
+  {
+   "site": "00040a0c",
+   "stub": "A852"
+  },
+  {
+   "site": "00040a56",
+   "stub": "A032"
+  },
+  {
+   "site": "00040a5c",
+   "stub": "A851"
+  },
+  {
+   "site": "00040a68",
+   "stub": "A873"
+  },
+  {
+   "site": "00040afa",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040b20",
+   "stub": "A991"
+  },
+  {
+   "site": "00040b2e",
+   "stub": "A983"
+  },
+  {
+   "site": "00040c44",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040cd6",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040cde",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040ce6",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040cee",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040cf6",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040cfe",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040d06",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040d0e",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040d16",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040d1e",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040d26",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040d2e",
+   "stub": "A9F1"
+  },
+  {
+   "site": "00040db8",
+   "stub": "A99A"
+  },
+  {
+   "site": "00040dc0",
+   "stub": "A873"
+  },
+  {
+   "site": "00040dd2",
+   "stub": "A87B"
+  },
+  {
+   "site": "00040dda",
+   "stub": "A873"
+  },
+  {
+   "site": "00040de0",
+   "stub": "A87B"
+  },
+  {
+   "site": "00040ec8",
+   "stub": "A873"
+  },
+  {
+   "site": "00040ece",
+   "stub": "A87B"
+  },
+  {
+   "site": "00040ed6",
+   "stub": "A873"
+  },
+  {
+   "site": "00040edc",
+   "stub": "A87B"
+  },
+  {
+   "site": "00040ef0",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00040efa",
+   "stub": "A8A5"
+  },
+  {
+   "site": "00040f00",
+   "stub": "A889"
+  },
+  {
+   "site": "00040f0a",
+   "stub": "A893"
+  },
+  {
+   "site": "00040f1e",
+   "stub": "A884"
+  },
+  {
+   "site": "00040f28",
+   "stub": "A893"
+  },
+  {
+   "site": "00040f3c",
+   "stub": "A884"
+  },
+  {
+   "site": "00040f6c",
+   "stub": "A889"
+  },
+  {
+   "site": "00040f86",
+   "stub": "A8EC"
+  },
+  {
+   "site": "00040f8e",
+   "stub": "A873"
+  },
+  {
+   "site": "00040f92",
+   "stub": "A8D8"
+  },
+  {
+   "site": "00040f9c",
+   "stub": "A8DF"
+  },
+  {
+   "site": "00040fa6",
+   "stub": "A8E6"
+  },
+  {
+   "site": "00040faa",
+   "stub": "A879"
+  },
+  {
+   "site": "00040fb2",
+   "stub": "A873"
+  },
+  {
+   "site": "00040fb6",
+   "stub": "A879"
+  },
+  {
+   "site": "00040fba",
+   "stub": "A8D9"
+  },
+  {
+   "site": "00040fe6",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00040fee",
+   "stub": "A86F"
+  },
+  {
+   "site": "00040ff6",
+   "stub": "A873"
+  },
+  {
+   "site": "00040ffa",
+   "stub": "A975"
+  },
+  {
+   "site": "00041002",
+   "stub": "A975"
+  },
+  {
+   "site": "0004100c",
+   "stub": "A8A4"
+  },
+  {
+   "site": "00041034",
+   "stub": "A8A4"
+  },
+  {
+   "site": "0004103c",
+   "stub": "A87D"
+  },
+  {
+   "site": "00050012",
+   "stub": "A9A0"
+  },
+  {
+   "site": "0005008c",
+   "stub": "A9A3"
+  },
+  {
+   "site": "000501e2",
+   "stub": "A997"
+  },
+  {
+   "site": "00050284",
+   "stub": "A975"
+  },
+  {
+   "site": "0006005e",
+   "stub": "A975"
+  },
+  {
+   "site": "00060262",
+   "stub": "A9A0"
+  },
+  {
+   "site": "0006026c",
+   "stub": "A9A2"
+  },
+  {
+   "site": "000705c0",
+   "stub": "A9A3"
+  },
+  {
+   "site": "000705cc",
+   "stub": "A9A0"
+  },
+  {
+   "site": "000705f4",
+   "stub": "A866"
+  },
+  {
+   "site": "0007060c",
+   "stub": "A9A0"
+  },
+  {
+   "site": "00070668",
+   "stub": "A873"
+  },
+  {
+   "site": "0007067e",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00070688",
+   "stub": "A8A5"
+  },
+  {
+   "site": "000706c2",
+   "stub": "A8EC"
+  },
+  {
+   "site": "00070748",
+   "stub": "A975"
+  },
+  {
+   "site": "0007079c",
+   "stub": "A975"
+  },
+  {
+   "site": "000707d4",
+   "stub": "A9F1"
+  },
+  {
+   "site": "000707ec",
+   "stub": "A9A0"
+  },
+  {
+   "site": "000707f2",
+   "stub": "A9A3"
+  },
+  {
+   "site": "00070910",
+   "stub": "A975"
+  },
+  {
+   "site": "00070918",
+   "stub": "A874"
+  },
+  {
+   "site": "0007094a",
+   "stub": "A873"
+  },
+  {
+   "site": "00070978",
+   "stub": "A8EC"
+  },
+  {
+   "site": "00070996",
+   "stub": "A8EC"
+  },
+  {
+   "site": "00070a44",
+   "stub": "A873"
+  },
+  {
+   "site": "00070c5e",
+   "stub": "A970"
+  },
+  {
+   "site": "00070f28",
+   "stub": "A975"
+  },
+  {
+   "site": "00070f88",
+   "stub": "A975"
+  },
+  {
+   "site": "00071080",
+   "stub": "A866"
+  },
+  {
+   "site": "0007108c",
+   "stub": "A866"
+  },
+  {
+   "site": "0007120a",
+   "stub": "A975"
+  },
+  {
+   "site": "00071270",
+   "stub": "A975"
+  },
+  {
+   "site": "000712b0",
+   "stub": "A975"
+  },
+  {
+   "site": "00080228",
+   "stub": "A873"
+  },
+  {
+   "site": "0008023e",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00080248",
+   "stub": "A8A5"
+  },
+  {
+   "site": "00080290",
+   "stub": "A8EC"
+  },
+  {
+   "site": "00080356",
+   "stub": "A861"
+  },
+  {
+   "site": "00080380",
+   "stub": "A861"
+  },
+  {
+   "site": "000803a0",
+   "stub": "A874"
+  },
+  {
+   "site": "000803d2",
+   "stub": "A873"
+  },
+  {
+   "site": "000804fe",
+   "stub": "A873"
+  },
+  {
+   "site": "00080554",
+   "stub": "A974"
+  },
+  {
+   "site": "000808e8",
+   "stub": "A975"
+  },
+  {
+   "site": "00080900",
+   "stub": "A972"
+  },
+  {
+   "site": "00080924",
+   "stub": "A975"
+  },
+  {
+   "site": "00080a50",
+   "stub": "A975"
+  },
+  {
+   "site": "0009001c",
+   "stub": "A893"
+  },
+  {
+   "site": "00090022",
+   "stub": "A884"
+  },
+  {
+   "site": "0009004e",
+   "stub": "A873"
+  },
+  {
+   "site": "00090066",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00090070",
+   "stub": "A8A5"
+  },
+  {
+   "site": "0009007a",
+   "stub": "A89B"
+  },
+  {
+   "site": "00090080",
+   "stub": "A8A1"
+  },
+  {
+   "site": "0009008e",
+   "stub": "A8A9"
+  },
+  {
+   "site": "00090098",
+   "stub": "A89B"
+  },
+  {
+   "site": "000900b2",
+   "stub": "A8A9"
+  },
+  {
+   "site": "000900bc",
+   "stub": "A8A1"
+  },
+  {
+   "site": "000900c8",
+   "stub": "A8A8"
+  },
+  {
+   "site": "000900dc",
+   "stub": "A8A1"
+  },
+  {
+   "site": "00090182",
+   "stub": "A861"
+  },
+  {
+   "site": "000a0030",
+   "stub": "A8A7"
+  },
+  {
+   "site": "000a00ae",
+   "stub": "A972"
+  },
+  {
+   "site": "000a012c",
+   "stub": "A974"
+  },
+  {
+   "site": "000c00cc",
+   "stub": "A98D"
+  },
+  {
+   "site": "000c00da",
+   "stub": "A959"
+  },
+  {
+   "site": "000c0100",
+   "stub": "A98D"
+  },
+  {
+   "site": "000c0146",
+   "stub": "A915"
+  },
+  {
+   "site": "000c014e",
+   "stub": "A991"
+  },
+  {
+   "site": "000c01ba",
+   "stub": "A98D"
+  },
+  {
+   "site": "000c01c2",
+   "stub": "A960"
+  },
+  {
+   "site": "000c0238",
+   "stub": "A963"
+  },
+  {
+   "site": "000c0244",
+   "stub": "A983"
+  },
+  {
+   "site": "000d004e",
+   "stub": "A98D"
+  },
+  {
+   "site": "000d0058",
+   "stub": "A963"
+  },
+  {
+   "site": "000d0074",
+   "stub": "A98D"
+  },
+  {
+   "site": "000d007c",
+   "stub": "A963"
+  },
+  {
+   "site": "000d00ac",
+   "stub": "A991"
+  },
+  {
+   "site": "000d00c0",
+   "stub": "A983"
+  },
+  {
+   "site": "000e0022",
+   "stub": "A9F1"
+  },
+  {
+   "site": "000e0046",
+   "stub": "A9F1"
+  },
+  {
+   "site": "000e0086",
+   "stub": "A874"
+  },
+  {
+   "site": "000e00b8",
+   "stub": "A873"
+  },
+  {
+   "site": "000e0106",
+   "stub": "A873"
+  },
+  {
+   "site": "000e0598",
+   "stub": "A032"
+  },
+  {
+   "site": "000e05ee",
+   "stub": "A975"
+  },
+  {
+   "site": "000f002a",
+   "stub": "A9A0"
+  },
+  {
+   "site": "000f0036",
+   "stub": "A9F1"
+  },
+  {
+   "site": "000f0052",
+   "stub": "A9A3"
+  },
+  {
+   "site": "000f0078",
+   "stub": "A873"
+  },
+  {
+   "site": "000f0092",
+   "stub": "A88C"
+  },
+  {
+   "site": "000f00a4",
+   "stub": "A8A7"
+  },
+  {
+   "site": "000f00ae",
+   "stub": "A893"
+  },
+  {
+   "site": "000f00b4",
+   "stub": "A884"
+  },
+  {
+   "site": "000f00da",
+   "stub": "A8EC"
+  },
+  {
+   "site": "000f012a",
+   "stub": "A88C"
+  },
+  {
+   "site": "000f013e",
+   "stub": "A873"
+  },
+  {
+   "site": "000f0158",
+   "stub": "A8A7"
+  },
+  {
+   "site": "000f0162",
+   "stub": "A8A5"
+  },
+  {
+   "site": "000f0168",
+   "stub": "A893"
+  },
+  {
+   "site": "000f016e",
+   "stub": "A884"
+  },
+  {
+   "site": "000f018c",
+   "stub": "A8EC"
+  },
+  {
+   "site": "000f0210",
+   "stub": "A873"
+  },
+  {
+   "site": "000f0246",
+   "stub": "A8A5"
+  },
+  {
+   "site": "000f0250",
+   "stub": "A8A5"
+  },
+  {
+   "site": "000f0270",
+   "stub": "A8A9"
+  },
+  {
+   "site": "000f028e",
+   "stub": "A8EC"
+  },
+  {
+   "site": "000f02ac",
+   "stub": "A873"
+  },
+  {
+   "site": "000f02c2",
+   "stub": "A8A7"
+  },
+  {
+   "site": "000f02cc",
+   "stub": "A8A5"
+  },
+  {
+   "site": "000f0314",
+   "stub": "A8EC"
+  },
+  {
+   "site": "000f03ae",
+   "stub": "A8A7"
+  },
+  {
+   "site": "000f03c8",
+   "stub": "A8A9"
+  },
+  {
+   "site": "000f03ce",
+   "stub": "A8A1"
+  },
+  {
+   "site": "000f042a",
+   "stub": "A8A7"
+  },
+  {
+   "site": "000f0464",
+   "stub": "A8AD"
+  },
+  {
+   "site": "000f04b8",
+   "stub": "A873"
+  },
+  {
+   "site": "000f04c2",
+   "stub": "A8A5"
+  },
+  {
+   "site": "000f04ca",
+   "stub": "A873"
+  },
+  {
+   "site": "000f04d4",
+   "stub": "A8A5"
+  },
+  {
+   "site": "000f04e2",
+   "stub": "A8A8"
+  },
+  {
+   "site": "000f0506",
+   "stub": "A975"
+  },
+  {
+   "site": "000f05f0",
+   "stub": "A874"
+  },
+  {
+   "site": "000f0622",
+   "stub": "A873"
+  },
+  {
+   "site": "000f0676",
+   "stub": "A972"
+  },
+  {
+   "site": "000f09a0",
+   "stub": "A032"
+  },
+  {
+   "site": "000f09fe",
+   "stub": "A975"
+  },
+  {
+   "site": "000f0b1a",
+   "stub": "A975"
+  },
+  {
+   "site": "000f0c80",
+   "stub": "A873"
+  },
+  {
+   "site": "000f0c96",
+   "stub": "A8A7"
+  },
+  {
+   "site": "000f0ca4",
+   "stub": "A8A9"
+  },
+  {
+   "site": "000f0cae",
+   "stub": "A8A5"
+  },
+  {
+   "site": "000f0cb4",
+   "stub": "A8A1"
+  },
+  {
+   "site": "000f0cc2",
+   "stub": "A8A9"
+  },
+  {
+   "site": "000f0ccc",
+   "stub": "A89B"
+  },
+  {
+   "site": "000f0cd2",
+   "stub": "A8A1"
+  },
+  {
+   "site": "000f0cdc",
+   "stub": "A89B"
+  },
+  {
+   "site": "000f0cea",
+   "stub": "A893"
+  },
+  {
+   "site": "000f0cf0",
+   "stub": "A884"
+  },
+  {
+   "site": "000f0cfe",
+   "stub": "A893"
+  },
+  {
+   "site": "000f0d04",
+   "stub": "A884"
+  },
+  {
+   "site": "000f0d0e",
+   "stub": "A893"
+  },
+  {
+   "site": "000f0d2e",
+   "stub": "A884"
+  },
+  {
+   "site": "000f0d3e",
+   "stub": "A893"
+  },
+  {
+   "site": "000f0d50",
+   "stub": "A884"
+  },
+  {
+   "site": "000f0d56",
+   "stub": "A884"
+  },
+  {
+   "site": "000f0d60",
+   "stub": "A893"
+  },
+  {
+   "site": "000f0d7c",
+   "stub": "A884"
+  },
+  {
+   "site": "000f0d86",
+   "stub": "A893"
+  },
+  {
+   "site": "000f0d90",
+   "stub": "A891"
+  },
+  {
+   "site": "000f0dec",
+   "stub": "A893"
+  },
+  {
+   "site": "000f0df2",
+   "stub": "A884"
+  },
+  {
+   "site": "000f0dfc",
+   "stub": "A893"
+  },
+  {
+   "site": "000f0e1c",
+   "stub": "A884"
+  },
+  {
+   "site": "000f0e6a",
+   "stub": "A975"
+  },
+  {
+   "site": "0010000e",
+   "stub": "A9F1"
+  },
+  {
+   "site": "0010010a",
+   "stub": "A9F1"
+  },
+  {
+   "site": "001100a0",
+   "stub": "A874"
+  },
+  {
+   "site": "001100d2",
+   "stub": "A873"
+  },
+  {
+   "site": "001101f2",
+   "stub": "A873"
+  },
+  {
+   "site": "00110202",
+   "stub": "A975"
+  },
+  {
+   "site": "00110378",
+   "stub": "A975"
+  },
+  {
+   "site": "001103fc",
+   "stub": "A974"
+  },
+  {
+   "site": "0011066c",
+   "stub": "A975"
+  },
+  {
+   "site": "0011067a",
+   "stub": "A975"
+  },
+  {
+   "site": "001106ac",
+   "stub": "A873"
+  },
+  {
+   "site": "001106c2",
+   "stub": "A8A7"
+  },
+  {
+   "site": "001106cc",
+   "stub": "A8A5"
+  },
+  {
+   "site": "001106d2",
+   "stub": "A889"
+  },
+  {
+   "site": "00110712",
+   "stub": "A8EC"
+  },
+  {
+   "site": "00110718",
+   "stub": "A889"
+  },
+  {
+   "site": "0011073a",
+   "stub": "A975"
+  },
+  {
+   "site": "00110762",
+   "stub": "A975"
+  },
+  {
+   "site": "00110842",
+   "stub": "A975"
+  },
+  {
+   "site": "0011096c",
+   "stub": "A873"
+  },
+  {
+   "site": "00110982",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00110990",
+   "stub": "A8A9"
+  },
+  {
+   "site": "0011099a",
+   "stub": "A8A5"
+  },
+  {
+   "site": "001109a0",
+   "stub": "A8A1"
+  },
+  {
+   "site": "001109ae",
+   "stub": "A8A9"
+  },
+  {
+   "site": "001109b8",
+   "stub": "A89B"
+  },
+  {
+   "site": "001109be",
+   "stub": "A8A1"
+  },
+  {
+   "site": "001109c8",
+   "stub": "A89B"
+  },
+  {
+   "site": "00110a00",
+   "stub": "A893"
+  },
+  {
+   "site": "00110a06",
+   "stub": "A884"
+  },
+  {
+   "site": "00110a14",
+   "stub": "A893"
+  },
+  {
+   "site": "00110a1a",
+   "stub": "A884"
+  },
+  {
+   "site": "00110a2c",
+   "stub": "A884"
+  },
+  {
+   "site": "00110a32",
+   "stub": "A884"
+  },
+  {
+   "site": "00110a46",
+   "stub": "A893"
+  },
+  {
+   "site": "00110a58",
+   "stub": "A884"
+  },
+  {
+   "site": "00110a5e",
+   "stub": "A884"
+  },
+  {
+   "site": "00110a68",
+   "stub": "A893"
+  },
+  {
+   "site": "00110a88",
+   "stub": "A884"
+  },
+  {
+   "site": "00110a8e",
+   "stub": "A884"
+  },
+  {
+   "site": "00110a98",
+   "stub": "A893"
+  },
+  {
+   "site": "00110ab8",
+   "stub": "A884"
+  },
+  {
+   "site": "00110abe",
+   "stub": "A884"
+  },
+  {
+   "site": "00110b44",
+   "stub": "A032"
+  },
+  {
+   "site": "0012015a",
+   "stub": "A861"
+  },
+  {
+   "site": "00120172",
+   "stub": "A861"
+  },
+  {
+   "site": "001201aa",
+   "stub": "A9A0"
+  },
+  {
+   "site": "001201c6",
+   "stub": "A9A3"
+  },
+  {
+   "site": "0012028a",
+   "stub": "A873"
+  },
+  {
+   "site": "001203aa",
+   "stub": "A975"
+  },
+  {
+   "site": "001203ea",
+   "stub": "A861"
+  },
+  {
+   "site": "00120404",
+   "stub": "A861"
+  },
+  {
+   "site": "00120562",
+   "stub": "A861"
+  },
+  {
+   "site": "0012057a",
+   "stub": "A861"
+  },
+  {
+   "site": "001205c4",
+   "stub": "A975"
+  },
+  {
+   "site": "001205f2",
+   "stub": "A975"
+  },
+  {
+   "site": "00120616",
+   "stub": "A975"
+  },
+  {
+   "site": "0012062a",
+   "stub": "A861"
+  },
+  {
+   "site": "0012064a",
+   "stub": "A975"
+  },
+  {
+   "site": "001206c8",
+   "stub": "A975"
+  },
+  {
+   "site": "00120704",
+   "stub": "A032"
+  },
+  {
+   "site": "0012071e",
+   "stub": "A032"
+  },
+  {
+   "site": "0013005e",
+   "stub": "A9A0"
+  },
+  {
+   "site": "00130072",
+   "stub": "A997"
+  },
+  {
+   "site": "001300bc",
+   "stub": "A89B"
+  },
+  {
+   "site": "001300c2",
+   "stub": "A89C"
+  },
+  {
+   "site": "001300c8",
+   "stub": "A8A1"
+  },
+  {
+   "site": "001300ce",
+   "stub": "A89E"
+  },
+  {
+   "site": "00130106",
+   "stub": "A98D"
+  },
+  {
+   "site": "00130138",
+   "stub": "A89B"
+  },
+  {
+   "site": "00130156",
+   "stub": "A8A1"
+  },
+  {
+   "site": "001301b0",
+   "stub": "A915"
+  },
+  {
+   "site": "001301b6",
+   "stub": "A873"
+  },
+  {
+   "site": "001301be",
+   "stub": "A991"
+  },
+  {
+   "site": "00130212",
+   "stub": "A98D"
+  },
+  {
+   "site": "0013022a",
+   "stub": "A9A0"
+  },
+  {
+   "site": "00130244",
+   "stub": "A98E"
+  },
+  {
+   "site": "0013024a",
+   "stub": "A928"
+  },
+  {
+   "site": "0013026c",
+   "stub": "A98D"
+  },
+  {
+   "site": "00130276",
+   "stub": "A990"
+  },
+  {
+   "site": "00130296",
+   "stub": "A98F"
+  },
+  {
+   "site": "0013034c",
+   "stub": "A98D"
+  },
+  {
+   "site": "00130356",
+   "stub": "A990"
+  },
+  {
+   "site": "00130384",
+   "stub": "A98F"
+  },
+  {
+   "site": "0013038a",
+   "stub": "A928"
+  },
+  {
+   "site": "001303a4",
+   "stub": "A89E"
+  },
+  {
+   "site": "001303b0",
+   "stub": "A99A"
+  },
+  {
+   "site": "001303b6",
+   "stub": "A983"
+  },
+  {
+   "site": "001303b8",
+   "stub": "A852"
+  },
+  {
+   "site": "00140150",
+   "stub": "A88C"
+  },
+  {
+   "site": "00140160",
+   "stub": "A884"
+  },
+  {
+   "site": "00140168",
+   "stub": "A894"
+  },
+  {
+   "site": "00140248",
+   "stub": "A89A"
+  },
+  {
+   "site": "00150012",
+   "stub": "A9A0"
+  },
+  {
+   "site": "00150052",
+   "stub": "A873"
+  },
+  {
+   "site": "0015013c",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00150146",
+   "stub": "A8A5"
+  },
+  {
+   "site": "0015014c",
+   "stub": "A8A1"
+  },
+  {
+   "site": "00150156",
+   "stub": "A893"
+  },
+  {
+   "site": "0015015c",
+   "stub": "A884"
+  },
+  {
+   "site": "00150166",
+   "stub": "A893"
+  },
+  {
+   "site": "0015019a",
+   "stub": "A9F1"
+  },
+  {
+   "site": "001501ce",
+   "stub": "A9A0"
+  },
+  {
+   "site": "0015027a",
+   "stub": "A997"
+  },
+  {
+   "site": "00150288",
+   "stub": "A032"
+  },
+  {
+   "site": "001502d2",
+   "stub": "A975"
+  },
+  {
+   "site": "001504a2",
+   "stub": "A98D"
+  },
+  {
+   "site": "001504ba",
+   "stub": "A9A0"
+  },
+  {
+   "site": "001504cc",
+   "stub": "A8A8"
+  },
+  {
+   "site": "001504e0",
+   "stub": "A98E"
+  },
+  {
+   "site": "0015050e",
+   "stub": "A98D"
+  },
+  {
+   "site": "00150522",
+   "stub": "A8A8"
+  },
+  {
+   "site": "00150536",
+   "stub": "A98E"
+  },
+  {
+   "site": "00150544",
+   "stub": "A990"
+  },
+  {
+   "site": "001506da",
+   "stub": "A98F"
+  },
+  {
+   "site": "001506f8",
+   "stub": "A915"
+  },
+  {
+   "site": "001506fc",
+   "stub": "A975"
+  },
+  {
+   "site": "00150708",
+   "stub": "A974"
+  },
+  {
+   "site": "00150732",
+   "stub": "A991"
+  },
+  {
+   "site": "00150738",
+   "stub": "A983"
+  },
+  {
+   "site": "0015073e",
+   "stub": "A99A"
+  },
+  {
+   "site": "0016000e",
+   "stub": "A9A0"
+  },
+  {
+   "site": "00160022",
+   "stub": "A873"
+  },
+  {
+   "site": "00160038",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00160042",
+   "stub": "A8A5"
+  },
+  {
+   "site": "00160048",
+   "stub": "A8A1"
+  },
+  {
+   "site": "00160052",
+   "stub": "A893"
+  },
+  {
+   "site": "00160058",
+   "stub": "A884"
+  },
+  {
+   "site": "0016005a",
+   "stub": "A850"
+  },
+  {
+   "site": "00160060",
+   "stub": "A851"
+  },
+  {
+   "site": "0016009c",
+   "stub": "A9F1"
+  },
+  {
+   "site": "001600d0",
+   "stub": "A893"
+  },
+  {
+   "site": "001600fa",
+   "stub": "A8A7"
+  },
+  {
+   "site": "00160108",
+   "stub": "A8B0"
+  },
+  {
+   "site": "00160112",
+   "stub": "A893"
+  },
+  {
+   "site": "00160118",
+   "stub": "A884"
+  },
+  {
+   "site": "0016011a",
+   "stub": "A850"
+  }
+ ],
+ "unresolved": []
+}

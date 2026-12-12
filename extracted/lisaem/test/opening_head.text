@@ -1,0 +1,38 @@
+{%TYPES}
+StrideTable = ARRAY [0..23] OF -128..127;
+StridePtr = ^StrideTable;
+StrideHandle = ^StridePtr;
+ParadeRec = RECORD marchers: ARRAY [0..5] OF GameObject; stage, pad: -128..127;
+jitterH, jitterV: INTEGER; strides: StrideTable END;
+ParadePtr = ^ParadeRec;
+ParadeHandle = ^ParadePtr;
+{%VARS}
+paradeBuf: ParadeHandle;
+nextFrameTick: LongInt;
+frontPort, backPort: GrafPtr;
+{%IMPL}
+CONST OVL_OPENING = 100; SND_ANTHEM = 20;
+PROCEDURE OpenEventOverlay(baseID: INTEGER; bigLists: BOOLEAN; s: Str255); EXTERNAL;
+PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+PROCEDURE InitActor(limtID, veinID, anim: INTEGER); EXTERNAL;
+FUNCTION NewHandle(logicalSize: Size): Handle; EXTERNAL;
+PROCEDURE HLock(h: Handle); EXTERNAL;
+PROCEDURE HUnlock(h: Handle); EXTERNAL;
+PROCEDURE DisposHandle(h: Handle); EXTERNAL;
+FUNCTION SpriteSetHelper(list: ResList; i: INTEGER): INTEGER; EXTERNAL;
+FUNCTION NewPtrGapFirst(logicalSize: Size): Ptr; EXTERNAL;
+PROCEDURE SetAnimation(VAR anim: AnimState; animIndex: INTEGER; aninList, spinList: ResList); EXTERNAL;
+PROCEDURE StepAnimation(VAR anim: AnimState; tick: LongInt); EXTERNAL;
+FUNCTION CurrentAnimFrame(VAR anim: AnimState): Handle; EXTERNAL;
+PROCEDURE SelectLIMTSegment(i: INTEGER); EXTERNAL;
+FUNCTION GroundHeightAt(VAR m: Motion): BOOLEAN; EXTERNAL;
+PROCEDURE GetVEIN(VAR m: Motion; id: INTEGER); EXTERNAL;
+PROCEDURE DisposPtrAnyZone(p: Ptr); EXTERNAL;
+PROCEDURE CloseEventOverlay(baseID: INTEGER); EXTERNAL;
+PROCEDURE RestoreSpriteBackgrounds(save: SpriteSavePtr); EXTERNAL;
+PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER); EXTERNAL;
+PROCEDURE DrawSpriteSaveUnder(v, h: INTEGER; save: SpriteSavePtr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+FUNCTION OSEventAvail(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN; EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+FUNCTION Random: INTEGER; INLINE $A861;

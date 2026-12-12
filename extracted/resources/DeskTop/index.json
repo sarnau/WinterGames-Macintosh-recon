@@ -1,0 +1,234 @@
+[
+ {
+  "type": "STR ",
+  "id": 0,
+  "name": null,
+  "attrs": 4,
+  "size": 11,
+  "file": "STR_/0.bin"
+ },
+ {
+  "type": "FOBJ",
+  "id": -1,
+  "name": "Empty Folder",
+  "attrs": 4,
+  "size": 158,
+  "file": "FOBJ/-1_Empty_Folder.bin"
+ },
+ {
+  "type": "FOBJ",
+  "id": 23506,
+  "name": "WG Pieces",
+  "attrs": 4,
+  "size": 90,
+  "file": "FOBJ/23506_WG_Pieces.bin"
+ },
+ {
+  "type": "FOBJ",
+  "id": 4598,
+  "name": "Backgrounds",
+  "attrs": 4,
+  "size": 102,
+  "file": "FOBJ/4598_Backgrounds.bin"
+ },
+ {
+  "type": "FOBJ",
+  "id": 17763,
+  "name": "Sys Fldr",
+  "attrs": 4,
+  "size": 66,
+  "file": "FOBJ/17763_Sys_Fldr.bin"
+ },
+ {
+  "type": "FOBJ",
+  "id": 0,
+  "name": "Winter Games",
+  "attrs": 4,
+  "size": 78,
+  "file": "FOBJ/0_Winter_Games.bin"
+ },
+ {
+  "type": "BNDL",
+  "id": 20081,
+  "name": null,
+  "attrs": 36,
+  "size": 28,
+  "file": "BNDL/20081.bin"
+ },
+ {
+  "type": "BNDL",
+  "id": 0,
+  "name": null,
+  "attrs": 36,
+  "size": 40,
+  "file": "BNDL/0.bin"
+ },
+ {
+  "type": "BNDL",
+  "id": 13232,
+  "name": null,
+  "attrs": 36,
+  "size": 28,
+  "file": "BNDL/13232.bin"
+ },
+ {
+  "type": "BNDL",
+  "id": 15829,
+  "name": null,
+  "attrs": 36,
+  "size": 28,
+  "file": "BNDL/15829.bin"
+ },
+ {
+  "type": "ICN#",
+  "id": 31179,
+  "name": null,
+  "attrs": 36,
+  "size": 256,
+  "file": "ICN#/31179.bin"
+ },
+ {
+  "type": "ICN#",
+  "id": 3,
+  "name": null,
+  "attrs": 36,
+  "size": 256,
+  "file": "ICN#/3.bin"
+ },
+ {
+  "type": "ICN#",
+  "id": 18430,
+  "name": null,
+  "attrs": 36,
+  "size": 256,
+  "file": "ICN#/18430.bin"
+ },
+ {
+  "type": "ICN#",
+  "id": 14604,
+  "name": null,
+  "attrs": 36,
+  "size": 256,
+  "file": "ICN#/14604.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 7443,
+  "name": null,
+  "attrs": 36,
+  "size": 7,
+  "file": "FREF/7443.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 3,
+  "name": null,
+  "attrs": 36,
+  "size": 21,
+  "file": "FREF/3.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 2,
+  "name": null,
+  "attrs": 36,
+  "size": 18,
+  "file": "FREF/2.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 1,
+  "name": null,
+  "attrs": 36,
+  "size": 13,
+  "file": "FREF/1.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 0,
+  "name": null,
+  "attrs": 36,
+  "size": 13,
+  "file": "FREF/0.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 27590,
+  "name": null,
+  "attrs": 36,
+  "size": 7,
+  "file": "FREF/27590.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 24148,
+  "name": null,
+  "attrs": 36,
+  "size": 8,
+  "file": "FREF/24148.bin"
+ },
+ {
+  "type": "MINI",
+  "id": 0,
+  "name": null,
+  "attrs": 36,
+  "size": 0,
+  "file": "MINI/0.bin"
+ },
+ {
+  "type": "EXEC",
+  "id": 0,
+  "name": null,
+  "attrs": 36,
+  "size": 0,
+  "file": "EXEC/0.bin"
+ },
+ {
+  "type": "MACS",
+  "id": 0,
+  "name": null,
+  "attrs": 36,
+  "size": 0,
+  "file": "MACS/0.bin"
+ },
+ {
+  "type": "FCMT",
+  "id": -9898,
+  "name": null,
+  "attrs": 32,
+  "size": 62,
+  "file": "FCMT/-9898.bin"
+ },
+ {
+  "type": "FCMT",
+  "id": -1061,
+  "name": null,
+  "attrs": 32,
+  "size": 87,
+  "file": "FCMT/-1061.bin"
+ },
+ {
+  "type": "FCMT",
+  "id": -9685,
+  "name": null,
+  "attrs": 32,
+  "size": 27,
+  "file": "FCMT/-9685.bin"
+ },
+ {
+  "type": "FCMT",
+  "id": -6105,
+  "name": null,
+  "attrs": 32,
+  "size": 27,
+  "file": "FCMT/-6105.bin"
+ },
+ {
+  "type": "epyx",
+  "id": 0,
+  "name": null,
+  "attrs": 36,
+  "size": 0,
+  "file": "epyx/0.bin"
+ }
+]

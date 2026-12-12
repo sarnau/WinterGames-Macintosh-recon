@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist SYSTEM "file://localhost/System/Library/DTDs/PropertyList.dtd">
+<plist version="0.9">
+<dict>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleIdentifier</key>
+	<string>net.sunder.lisaem</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleSignature</key>
+	<string>LISA</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>lisaem.sh</string>
+	<key>CFBundleIconFile</key>
+	<string>LisaEm.icns</string>
+	<key>CFBundleName</key>
+	<string>LisaEm</string>
+	<key>CFBundleVersion</key>
+	<string>1.2.7-BETA_2020.03.31</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.2.7-BETA_2020.03.31</string>
+	<key>CFBundleGetInfoString</key>
+	<string>LisaEm version 1.2.7-BETA_2020.03.31</string>
+	<key>CFBundleLongVersionString</key>
+	<string>Version 1.2.7-BETA_2020.03.31</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>LisaEm version 1.2.7-BETA_2020.03.31</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>10.7</string>
+</dict>
+</plist>

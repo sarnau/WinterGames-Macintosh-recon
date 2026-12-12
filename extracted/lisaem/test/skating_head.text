@@ -1,0 +1,48 @@
+{%TYPES}
+SpriteRectRec = RECORD colsMinus1, rowsMinus1, patternRow: INTEGER; screenAddr: Ptr END;
+SkateFrameStep = RECORD sprite, ticks: -128..127 END;
+SkateFrames = ARRAY [0..99] OF SkateFrameStep;
+SkateTransition = RECORD dir, minFrame, maxFrame, queueFrame: -128..127; target: INTEGER;
+startFrame, pad: -128..127 END;
+SkateMove = RECORD frameListOff, transListOff: INTEGER;
+vein, targetSpeed, category, penalty, action, reqRevs: -128..127;
+nextMoveOff: INTEGER; nextStartFrame, pad: -128..127 END;
+SkatingVars = RECORD lastMotionTick, nextClockTick: LongInt;
+transPtr: ^SkateTransition; frameList: ^SkateFrames; curMove, nextMove: ^SkateMove;
+clock: LongWords; unused1: INTEGER;
+reqRevs, nextStartFrame, revCount, targetSpeed, queueFrame, falls, stumbles, curCategory,
+elemCount, landPressTime, airTicks, unused2: -128..127;
+elements: ARRAY [0..39] OF -128..127; landThreshold: ARRAY [0..7] OF -128..127;
+keyCur, keyPrev: -128..127; lastSprite: ARRAY [0..1] OF -128..127;
+scrollSpeed: -128..127; timeUp: BOOLEAN; spriteScratch: SpriteRectRec;
+unused3: ARRAY [0..11] OF INTEGER; endTick: LongInt; unused4, frame: -128..127 END;
+EventVars = RECORD CASE INTEGER OF 10: (skating: SkatingVars) END;
+{%VARS}
+ev: EventVars;
+nextFrameTick: LongInt;
+frontPort, backPort: GrafPtr;
+white: Pattern;
+screenBits: BitMap;
+{%IMPL}
+CONST ST_FIGURESKATE = 10; ST_FREESKATE = 12; FMT_CLOCK = 9; OVL_SKATE = 600; SND_START = 2;
+keyDown = 3; keyUp = 4; cmdKey = $100; charCodeMask = $FF;
+PROCEDURE OpenEventOverlay(baseID: INTEGER; bigLists: BOOLEAN; s: Str255); EXTERNAL;
+PROCEDURE CloseEventOverlay(baseID: INTEGER); EXTERNAL;
+PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+PROCEDURE SetSoundTable(table: Handle); EXTERNAL;
+PROCEDURE SetDeskPattern(VAR pat: Pattern); EXTERNAL;
+PROCEDURE StuffHex(thingPtr: Ptr; s: Str255); INLINE $A866;
+FUNCTION GetNextEvent(eventMask: INTEGER; VAR theEvent: EventRecord): BOOLEAN; INLINE $A970;
+PROCEDURE GetPort(VAR port: GrafPtr); INLINE $A874;
+PROCEDURE FillPatternBlock(area: Ptr); EXTERNAL;
+PROCEDURE GetVEIN(VAR m: Motion; id: INTEGER); EXTERNAL;
+PROCEDURE DrawSprite(v, h: INTEGER; area: Ptr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle; EXTERNAL;
+PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER); EXTERNAL;
+PROCEDURE DrawScore(value: LongInt; kind: SignedByte; h, v: INTEGER); EXTERNAL;
+FUNCTION ShowJudgesScores(base, y, maxScore: INTEGER): INTEGER; EXTERNAL;
+PROCEDURE CopyAltPageToScreen; EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE BeginTurn; EXTERNAL;
+PROCEDURE EndOfTurn; EXTERNAL;
+PROCEDURE WaitForStart; EXTERNAL;

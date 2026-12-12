@@ -1,0 +1,2546 @@
+{
+ "_doc": "Decompiler local-variable renames for core routines: key seg:0xoff -> {name, locals: {currentName: [newName, type|null]}}",
+ "4:0x0a46": {
+  "name": "SetState",
+  "locals": {
+   "iVar1": [
+    "stateIdx",
+    null
+   ]
+  }
+ },
+ "4:0x0b16": {
+  "name": "RunMainMenu",
+  "locals": {
+   "local_6": [
+    "itemHit",
+    null
+   ]
+  },
+  "retype": {
+   "itemHit": "DlgMainMenuItem"
+  }
+ },
+ "4:0x0bb4": {
+  "name": "RunSequencer",
+  "locals": {
+   "bVar2": [
+    "isPending",
+    "bool"
+   ]
+  },
+  "retype": {
+   "newState": "GameState"
+  }
+ },
+ "4:0x0c3a": {
+  "name": "RunState",
+  "locals": {
+   "iVar1": [
+    "stateIdx",
+    null
+   ]
+  }
+ },
+ "4:0x0fc6": {
+  "name": "WaitForStart",
+  "locals": {
+   "bVar1": [
+    "inverted",
+    "bool"
+   ],
+   "bVar4": [
+    "gotEvent",
+    "bool"
+   ],
+   "uVar2": [
+    "nextTick",
+    "ulong"
+   ],
+   "uVar3": [
+    "now",
+    "ulong"
+   ],
+   "GStack_7e": [
+    "port",
+    "GrafPort"
+   ],
+   "RStack_12": [
+    "flashRect",
+    "Rect"
+   ]
+  }
+ },
+ "12:0x008c": {
+  "name": "RunEventSelect",
+  "locals": {
+   "bVar2": [
+    "done",
+    "bool"
+   ],
+   "RStack_16": [
+    "itemRect",
+    "Rect"
+   ],
+   "local_e": [
+    "itemType",
+    null
+   ],
+   "local_c": [
+    "itemCtl",
+    "ControlHandle"
+   ],
+   "local_6": [
+    "itemNo",
+    null
+   ],
+   "sVar7": [
+    "ctlValue",
+    "short"
+   ],
+   "wVar3": [
+    "eventState",
+    null
+   ]
+  },
+  "retype": {
+   "itemNo": "DlgEventSelectItem"
+  }
+ },
+ "4:0x0886": {
+  "name": "MoveActor",
+  "locals": {
+   "uVar1": [
+    "flagWord",
+    null
+   ],
+   "pVVar4": [
+    "axis",
+    "VeinAxis*"
+   ]
+  }
+ },
+ "6:0x0084": {
+  "name": "StepAnimation",
+  "locals": {
+   "pAVar1": [
+    "series",
+    "ASerSeries*"
+   ],
+   "uVar2": [
+    "lastIdx",
+    null
+   ],
+   "uVar3": [
+    "cursor",
+    null
+   ],
+   "uVar4": [
+    "step",
+    null
+   ]
+  }
+ },
+ "6:0x029e": {
+  "name": "GroundHeightAt",
+  "locals": {
+   "iVar1": [
+    "objX",
+    null
+   ],
+   "iVar2": [
+    "segOfs",
+    null
+   ],
+   "bVar3": [
+    "segAdvanced",
+    "bool"
+   ]
+  }
+ },
+ "4:0x03ee": {
+  "name": "FormatScore",
+  "locals": {
+   "local_104": [
+    "buf",
+    null
+   ],
+   "puVar4": [
+    "dst",
+    null
+   ],
+   "puVar5": [
+    "src",
+    null
+   ]
+  }
+ },
+ "14:0x05a8": {
+  "name": "HotDogPlayRun",
+  "locals": {
+   "iVar1": [
+    "framesAtRightEdge",
+    null
+   ],
+   "bVar2": [
+    "atRightEdge",
+    "bool"
+   ]
+  }
+ },
+ "14:0x0054": {
+  "name": "HotDogDrawFrame",
+  "locals": {
+   "bVar4": [
+    "atRightLimit",
+    "bool"
+   ],
+   "local_c": [
+    "savedPort",
+    "GrafPtr"
+   ],
+   "local_8": [
+    "moveFlags",
+    null
+   ],
+   "cVar2": [
+    "animIdx",
+    "char"
+   ],
+   "ppSVar5": [
+    "frame",
+    "SpatFrame**"
+   ]
+  }
+ },
+ "14:0x033a": {
+  "name": "HotDogStepStunt",
+  "locals": {
+   "pAVar1": [
+    "series",
+    "ASerSeries*"
+   ],
+   "iVar4": [
+    "step",
+    null
+   ],
+   "uVar3": [
+    "oldCursor",
+    null
+   ]
+  }
+ },
+ "15:0x05d2": {
+  "name": "BiathlonStepFrame",
+  "locals": {
+   "pGStack_c": [
+    "savedPort",
+    "GrafPtr"
+   ],
+   "local_12": [
+    "mouse",
+    "Point"
+   ],
+   "iVar2": [
+    "step",
+    null
+   ],
+   "bVar9": [
+    "segAdvanced",
+    "bool"
+   ],
+   "sVar7": [
+    "beatInterval",
+    null
+   ],
+   "ppSVar5": [
+    "frame",
+    "SpatFrame**"
+   ]
+  }
+ },
+ "15:0x0e54": {
+  "name": "BiathlonMain",
+  "locals": {
+   "local_8": [
+    "now",
+    "ulong"
+   ]
+  }
+ },
+ "17:0x0088": {
+  "name": "SkiJumpDrawFrame",
+  "locals": {
+   "bVar6": [
+    "reachedScreenEnd",
+    "bool"
+   ],
+   "bVar5": [
+    "inFlight",
+    "bool"
+   ],
+   "local_10": [
+    "savedPort",
+    "GrafPtr"
+   ],
+   "local_a": [
+    "moveFlags",
+    null
+   ],
+   "ppSVar7": [
+    "frame",
+    "SpatFrame**"
+   ],
+   "uVar9": [
+    "now",
+    "ulong"
+   ]
+  }
+ },
+ "17:0x08a6": {
+  "name": "SkiJumpStepPhase",
+  "locals": {
+   "iVar1": [
+    "phase",
+    null
+   ]
+  }
+ },
+ "17:0x0b2c": {
+  "name": "SkiJumpMain",
+  "locals": {
+   "local_6": [
+    "done",
+    "bool"
+   ]
+  }
+ },
+ "7:0x0812": {
+  "name": "SkateDrawFrame",
+  "locals": {
+   "bVar1": [
+    "slowing",
+    null
+   ],
+   "sVar2": [
+    "screenLeft",
+    "short"
+   ],
+   "sVar3": [
+    "sprite",
+    null
+   ],
+   "bVar4": [
+    "pageIdx",
+    "bool"
+   ],
+   "ppSVar5": [
+    "frame",
+    "SpatFrame**"
+   ],
+   "uVar8": [
+    "now",
+    "ulong"
+   ],
+   "local_2e": [
+    "srcRectA",
+    "Rect"
+   ],
+   "RStack_26": [
+    "dstRectA",
+    "Rect"
+   ],
+   "RStack_1e": [
+    "srcRectB",
+    "Rect"
+   ],
+   "RStack_16": [
+    "dstRectB",
+    "Rect"
+   ],
+   "local_e": [
+    "airborne",
+    "char"
+   ],
+   "local_a": [
+    "moveFlags",
+    null
+   ],
+   "local_8": [
+    "savedPort",
+    "GrafPtr"
+   ]
+  }
+ },
+ "7:0x1292": {
+  "name": "SkatePlayRun",
+  "locals": {
+   "local_e": [
+    "now",
+    "ulong"
+   ],
+   "bVar2": [
+    "finished",
+    null
+   ]
+  }
+ },
+ "8:0x0296": {
+  "name": "BobsledDrawFrame",
+  "locals": {
+   "pSVar2": [
+    "sled",
+    "SledTable*"
+   ],
+   "psVar1": [
+    "posEntry",
+    "sbyte*"
+   ],
+   "local_28": [
+    "sledFrame",
+    null
+   ],
+   "local_24": [
+    "sledV",
+    null
+   ],
+   "acStack_20": [
+    "scratchSave",
+    "char[18]"
+   ],
+   "local_e": [
+    "savedPort",
+    null
+   ],
+   "pGVar5": [
+    "port",
+    "GrafPtr"
+   ],
+   "ppSVar9": [
+    "frame",
+    "SpatFrame**"
+   ]
+  }
+ },
+ "8:0x050c": {
+  "name": "BobsledReadInput",
+  "locals": {
+   "cVar1": [
+    "buttonDown",
+    "char"
+   ],
+   "lVar4": [
+    "centrePull",
+    "long"
+   ],
+   "lVar5": [
+    "velShift",
+    "long"
+   ],
+   "sVar7": [
+    "steerTerm",
+    null
+   ]
+  }
+ },
+ "8:0x08da": {
+  "name": "BobsledPlayRun",
+  "locals": {
+   "uVar5": [
+    "now",
+    "ulong"
+   ],
+   "PStack_e": [
+    "mouse",
+    "Point"
+   ],
+   "local_a": [
+    "moveFlags",
+    null
+   ],
+   "bVar3": [
+    "clockChanged",
+    "bool"
+   ],
+   "iVar4": [
+    "oldX",
+    null
+   ],
+   "lVar1": [
+    "playerOfs",
+    "long"
+   ],
+   "puVar1": [
+    "timeDigits",
+    null
+   ]
+  }
+ },
+ "18:0x05a6": {
+  "name": "OpeningRunParade",
+  "locals": {
+   "bVar3": [
+    "firstFinish",
+    "bool"
+   ],
+   "cVar4": [
+    "i",
+    "char"
+   ],
+   "uVar7": [
+    "now",
+    "ulong"
+   ],
+   "bVar10": [
+    "paradeDone",
+    "bool"
+   ]
+  }
+ },
+ "4:0x056e": {
+  "name": "DrawSpriteSaveUnder",
+  "freeze": true,
+  "locals": {
+   "wVar5": [
+    "frameWords",
+    null
+   ],
+   "uVar8": [
+    "rows",
+    null
+   ],
+   "uVar2": [
+    "left",
+    null
+   ],
+   "uVar7": [
+    "top",
+    null
+   ],
+   "uVar3": [
+    "rowsAvail",
+    null
+   ],
+   "local_D6w_120": [
+    "cols",
+    null
+   ],
+   "iVar1": [
+    "dstRowBytes",
+    null
+   ],
+   "wVar4": [
+    "colsAvail",
+    null
+   ]
+  }
+ },
+ "4:0x06de": {
+  "name": "DrawSprite",
+  "freeze": true,
+  "locals": {
+   "uVar4": [
+    "frameWords",
+    null
+   ],
+   "uVar6": [
+    "rows",
+    null
+   ],
+   "uVar2": [
+    "left",
+    null
+   ],
+   "local_D3w_52": [
+    "top",
+    null
+   ],
+   "uVar5": [
+    "span",
+    null
+   ],
+   "uVar3": [
+    "colsAvail",
+    null
+   ],
+   "pcVar8": [
+    "dst",
+    null
+   ],
+   "iVar1": [
+    "dstRowBytes",
+    null
+   ]
+  }
+ },
+ "4:0x06aa": {
+  "name": "RestoreSpriteBackgrounds",
+  "freeze": true,
+  "locals": {
+   "iVar2": [
+    "colsMinus1",
+    null
+   ],
+   "local_D3w_42": [
+    "rowsLeft",
+    null
+   ],
+   "iVar1": [
+    "rowSkip",
+    null
+   ],
+   "puVar3": [
+    "src",
+    null
+   ],
+   "local_A1_38": [
+    "dst",
+    null
+   ],
+   "local_D0w_34": [
+    "colsLeft",
+    null
+   ]
+  }
+ },
+ "_freeze": "entries with freeze=true: all locals are committed at once (fixing the register split), then renamed in the database; used for the sprite blitters, whose temporaries re-split after single renames",
+ "1:0x034a": {
+  "name": "SetSoundVol",
+  "stackVars": [
+   [
+    "-0x22",
+    "CntrlParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x040c": {
+  "name": "__CAT",
+  "locals": {
+   "sVar1": [
+    "strsLeft",
+    null
+   ],
+   "uVar2": [
+    "totalLen",
+    null
+   ],
+   "uVar3": [
+    "charsLeft",
+    null
+   ],
+   "puVar4": [
+    "destPtr",
+    null
+   ],
+   "puVar5": [
+    "argPtr",
+    null
+   ],
+   "pbVar6": [
+    "srcPtr",
+    null
+   ]
+  }
+ },
+ "1:0x04dc": {
+  "name": "IDIVMOD",
+  "locals": {
+   "uVar1": [
+    "dividendHi",
+    null
+   ],
+   "uVar2": [
+    "remHi",
+    null
+   ],
+   "uVar3": [
+    "absDividend",
+    null
+   ],
+   "lVar4": [
+    "remainder",
+    null
+   ],
+   "uVar5": [
+    "absDivisor",
+    null
+   ],
+   "lVar6": [
+    "quotient",
+    null
+   ],
+   "uVar7": [
+    "quotHi",
+    null
+   ],
+   "iVar8": [
+    "bitCount",
+    null
+   ],
+   "bVar9": [
+    "carry",
+    null
+   ]
+  }
+ },
+ "1:0x0550": {
+  "name": "__SING",
+  "locals": {
+   "iVar1": [
+    "numWords",
+    null
+   ],
+   "iVar2": [
+    "setBytes",
+    null
+   ],
+   "iVar3": [
+    "copyCount",
+    null
+   ]
+  }
+ },
+ "1:0x0592": {
+  "name": "__UNION",
+  "locals": {
+   "puVar5": [
+    "srcB",
+    null
+   ],
+   "puVar6": [
+    "dstA",
+    null
+   ]
+  }
+ },
+ "1:0x05e2": {
+  "name": "__DIFF",
+  "locals": {
+   "uVar1": [
+    "lenA",
+    null
+   ],
+   "uVar2": [
+    "wordCount",
+    null
+   ],
+   "puVar3": [
+    "srcB",
+    null
+   ],
+   "puVar4": [
+    "dstA",
+    null
+   ]
+  }
+ },
+ "1:0x0626": {
+  "name": "__ADJ",
+  "locals": {
+   "iVar1": [
+    "sizeDiff",
+    null
+   ],
+   "pwVar2": [
+    "setPtr",
+    null
+   ]
+  }
+ },
+ "1:0x0692": {
+  "name": "EnsureAltScreen",
+  "locals": {
+   "plVar1": [
+    "vcb",
+    null
+   ],
+   "auStack_32": [
+    "paramBlock",
+    null
+   ],
+   "local_20": [
+    "ioNamePtr",
+    null
+   ]
+  }
+ },
+ "1:0x072a": {
+  "name": "FlipVBLTask",
+  "locals": {
+   "bVar1": [
+    "oldPageState",
+    null
+   ],
+   "pbVar2": [
+    "viaBufA",
+    null
+   ],
+   "lVar3": [
+    "viaBase",
+    null
+   ]
+  }
+ },
+ "1:0x07a2": {
+  "name": "WaitTicksOrInput",
+  "locals": {
+   "lVar1": [
+    "deadline",
+    null
+   ],
+   "bStack_c": [
+    "gotEvent",
+    null
+   ],
+   "local_e": [
+    "now",
+    null
+   ]
+  }
+ },
+ "1:0x081c": {
+  "name": "LoadPicFile",
+  "locals": {
+   "pPVar1": [
+    "picPtr",
+    null
+   ],
+   "iVar4": [
+    "copyCount",
+    null
+   ],
+   "puVar5": [
+    "nameDst",
+    null
+   ],
+   "sVar6": [
+    "err",
+    null
+   ],
+   "QStack_140": [
+    "procs",
+    null
+   ],
+   "local_10c": [
+    "byteCount",
+    null
+   ],
+   "local_108": [
+    "refNum",
+    null
+   ],
+   "auStack_104": [
+    "nameCopy",
+    null
+   ]
+  }
+ },
+ "1:0x08fa": {
+  "name": "ClearBothPages",
+  "locals": {
+   "PStack_c": [
+    "patCopy",
+    null
+   ]
+  }
+ },
+ "2:0x003e": {
+  "name": "Setup",
+  "locals": {
+   "iVar3": [
+    "copyCount",
+    null
+   ],
+   "pCVar4": [
+    "srcCurs",
+    null
+   ],
+   "pCVar5": [
+    "dstCurs",
+    null
+   ]
+  }
+ },
+ "3:0x004e": {
+  "name": "PlaySound",
+  "locals": {
+   "uVar1": [
+    "streamOffset",
+    null
+   ],
+   "bVar2": [
+    "isEffect",
+    null
+   ]
+  }
+ },
+ "3:0x012c": {
+  "name": "StopSoundDriver",
+  "locals": {
+   "auStack_32": [
+    "paramBlock",
+    null
+   ],
+   "local_26": [
+    "ioCompletion",
+    null
+   ],
+   "local_1a": [
+    "ioRefNum",
+    null
+   ]
+  }
+ },
+ "3:0x0258": {
+  "name": "SoundVBLTask",
+  "locals": {
+   "dVar1": [
+    "noteRate",
+    null
+   ],
+   "puVar2": [
+    "streamPtr",
+    null
+   ],
+   "puVar3": [
+    "cmdPtr",
+    null
+   ],
+   "puVar4": [
+    "argPtr",
+    null
+   ]
+  }
+ },
+ "3:0x02ba": {
+  "name": "NoteToRate",
+  "locals": {
+   "uVar2": [
+    "freqRate",
+    null
+   ]
+  }
+ },
+ "3:0x03d0": {
+  "name": "SynthWaveTone",
+  "locals": {
+   "puVar1": [
+    "wavePtr",
+    null
+   ],
+   "uVar2": [
+    "curPhaseFrac",
+    null
+   ],
+   "uVar3": [
+    "curPhaseInt",
+    null
+   ],
+   "iVar4": [
+    "samplesLeft",
+    null
+   ],
+   "iVar5": [
+    "passesLeft",
+    null
+   ],
+   "pbVar6": [
+    "outPtr",
+    null
+   ],
+   "bVar7": [
+    "carry",
+    null
+   ]
+  }
+ },
+ "3:0x041a": {
+  "name": "SynthNoise",
+  "locals": {
+   "uVar1": [
+    "lfsr",
+    null
+   ],
+   "uVar4": [
+    "curSample",
+    null
+   ],
+   "iVar2": [
+    "samplesLeft",
+    null
+   ],
+   "iVar3": [
+    "passesLeft",
+    null
+   ],
+   "puVar5": [
+    "outPtr",
+    null
+   ],
+   "bVar6": [
+    "carry",
+    null
+   ]
+  }
+ },
+ "4:0x015e": {
+  "name": "GetDetachedResourceLoad",
+  "locals": {
+   "local_4": [
+    "res",
+    null
+   ]
+  }
+ },
+ "4:0x0172": {
+  "name": "UnpackSpriteFrame",
+  "locals": {
+   "sVar1": [
+    "planeWords",
+    null
+   ],
+   "local_10": [
+    "srcPtr",
+    null
+   ],
+   "local_c": [
+    "dstPtr",
+    null
+   ]
+  }
+ },
+ "4:0x0264": {
+  "name": "DisposeSpriteSet",
+  "locals": {
+   "iVar1": [
+    "lastIndex",
+    null
+   ],
+   "iVar2": [
+    "i",
+    null
+   ],
+   "bVar3": [
+    "overflow",
+    null
+   ]
+  }
+ },
+ "4:0x02aa": {
+  "name": "GetVEIN",
+  "locals": {
+   "local_c": [
+    "veinRes",
+    null
+   ],
+   "pFVar4": [
+    "src",
+    null
+   ],
+   "iVar3": [
+    "count",
+    null
+   ]
+  }
+ },
+ "4:0x02dc": {
+  "name": "ReleaseAllVEIN",
+  "locals": {
+   "sVar2": [
+    "count",
+    null
+   ],
+   "bVar1": [
+    "overflow",
+    null
+   ]
+  }
+ },
+ "4:0x032e": {
+  "name": "AppendChar",
+  "locals": {
+   "cVar1": [
+    "len",
+    null
+   ]
+  }
+ },
+ "4:0x0532": {
+  "name": "DrawScore",
+  "locals": {
+   "auStack_104": [
+    "scoreStr",
+    "Str255"
+   ],
+   "puVar4": [
+    "dst",
+    null
+   ],
+   "puVar5": [
+    "src",
+    null
+   ],
+   "iVar3": [
+    "count",
+    null
+   ]
+  }
+ },
+ "4:0x064c": {
+  "name": "BlitRowMaskedSave",
+  "locals": {
+   "uVar1": [
+    "oldDst",
+    null
+   ],
+   "uVar2": [
+    "prevSrc",
+    null
+   ],
+   "uVar3": [
+    "srcWord",
+    null
+   ],
+   "uVar5": [
+    "maskWord",
+    null
+   ],
+   "puVar6": [
+    "dstPtr",
+    null
+   ],
+   "pwVar7": [
+    "savePtr",
+    null
+   ]
+  }
+ },
+ "4:0x07b4": {
+  "name": "BlitRowOpaque",
+  "locals": {
+   "uVar2": [
+    "prevSrc",
+    null
+   ],
+   "uVar3": [
+    "srcWord",
+    null
+   ],
+   "puVar5": [
+    "dstPtr",
+    null
+   ]
+  }
+ },
+ "4:0x0810": {
+  "name": "FillPatternBlock",
+  "locals": {
+   "uVar1": [
+    "patByte",
+    null
+   ],
+   "iVar2": [
+    "rowSkip",
+    null
+   ],
+   "iVar3": [
+    "colCount",
+    null
+   ],
+   "iVar4": [
+    "col",
+    null
+   ],
+   "iVar5": [
+    "rowsLeft",
+    null
+   ],
+   "uVar6": [
+    "patRow",
+    null
+   ],
+   "pcVar8": [
+    "dstPtr",
+    null
+   ]
+  }
+ },
+ "4:0x08ec": {
+  "name": "AddClamp",
+  "locals": {
+   "lVar1": [
+    "clamped",
+    null
+   ]
+  }
+ },
+ "4:0x0956": {
+  "name": "EndOfTurn",
+  "locals": {
+   "local_6": [
+    "itemHit",
+    null
+   ]
+  },
+  "retype": {
+   "itemHit": "DlgPracticeItem"
+  }
+ },
+ "4:0x0d34": {
+  "name": "CloseEventOverlay",
+  "locals": {
+   "iVar1": [
+    "i",
+    null
+   ],
+   "local_1e": [
+    "altBase",
+    null
+   ],
+   "RStack_e": [
+    "portRect",
+    null
+   ]
+  }
+ },
+ "4:0x0dec": {
+  "name": "InitActor",
+  "locals": {
+   "iVar1": [
+    "i",
+    null
+   ]
+  }
+ },
+ "4:0x0e48": {
+  "name": "BeginTurn",
+  "locals": {
+   "lVar1": [
+    "playerOffset",
+    null
+   ],
+   "uVar3": [
+    "state",
+    null
+   ],
+   "bVar4": [
+    "higherIsBetter",
+    null
+   ],
+   "RStack_c": [
+    "barRect",
+    null
+   ]
+  }
+ },
+ "5:0x0000": {
+  "name": "LoadIndexedResSet",
+  "locals": {
+   "iVar2": [
+    "i",
+    null
+   ],
+   "bVar3": [
+    "overflow",
+    null
+   ],
+   "ppcVar4": [
+    "resSet",
+    null
+   ],
+   "ppcVar5": [
+    "item",
+    null
+   ]
+  }
+ },
+ "5:0x009c": {
+  "name": "LoadSpriteSet",
+  "locals": {
+   "local_c": [
+    "spinList",
+    null
+   ]
+  }
+ },
+ "5:0x00cc": {
+  "name": "SpriteSetHelper",
+  "locals": {
+   "lVar1": [
+    "framePtr",
+    null
+   ],
+   "sVar2": [
+    "words",
+    null
+   ]
+  }
+ },
+ "5:0x0118": {
+  "name": "MaxFrameBufSize",
+  "locals": {
+   "pSVar1": [
+    "list",
+    null
+   ],
+   "lVar2": [
+    "framePtr",
+    null
+   ],
+   "iVar3": [
+    "lastIndex",
+    null
+   ],
+   "iVar4": [
+    "bufSize",
+    null
+   ],
+   "iVar5": [
+    "i",
+    null
+   ],
+   "bVar6": [
+    "overflow",
+    null
+   ],
+   "sVar7": [
+    "words",
+    null
+   ]
+  }
+ },
+ "5:0x017c": {
+  "name": "LoadAnimSet",
+  "locals": {
+   "local_8": [
+    "aninList",
+    null
+   ]
+  }
+ },
+ "5:0x01a6": {
+  "name": "OpenEventOverlay",
+  "locals": {
+   "uVar1": [
+    "state",
+    null
+   ],
+   "puVar3": [
+    "dst",
+    null
+   ],
+   "pcVar5": [
+    "saveBuf",
+    null
+   ],
+   "iVar6": [
+    "slotOffset",
+    null
+   ],
+   "local_10e": [
+    "grow",
+    null
+   ],
+   "auStack_104": [
+    "fileNameCopy",
+    "Str255"
+   ]
+  }
+ },
+ "6:0x01dc": {
+  "name": "CurrentAnimFrame",
+  "locals": {
+   "local_1a": [
+    "frame",
+    null
+   ]
+  }
+ },
+ "7:0x059e": {
+  "name": "SkateInit",
+  "locals": {
+   "iVar1": [
+    "veinIdx",
+    null
+   ]
+  }
+ },
+ "7:0x0660": {
+  "name": "SkateDrawClock",
+  "locals": {
+   "RStack_c": [
+    "clockRect",
+    null
+   ]
+  }
+ },
+ "7:0x06d2": {
+  "name": "SkateSetupRun",
+  "locals": {
+   "iVar1": [
+    "elemIdx",
+    null
+   ],
+   "uVar2": [
+    "now",
+    null
+   ]
+  }
+ },
+ "7:0x07be": {
+  "name": "SkateCleanup",
+  "locals": {
+   "iVar1": [
+    "veinIdx",
+    null
+   ]
+  }
+ },
+ "7:0x0b4c": {
+  "name": "SkateLatchLandPress",
+  "locals": {
+   "bVar1": [
+    "prevReleased",
+    null
+   ]
+  }
+ },
+ "7:0x0ba0": {
+  "name": "SkateApplyTransition",
+  "locals": {
+   "uVar1": [
+    "trans",
+    null
+   ],
+   "bVar2": [
+    "pastMinFrame",
+    null
+   ]
+  }
+ },
+ "7:0x0c4c": {
+  "name": "SkateReadKeys",
+  "locals": {
+   "cVar1": [
+    "gotEvent",
+    null
+   ],
+   "uVar2": [
+    "keyChar",
+    null
+   ]
+  }
+ },
+ "7:0x0dd0": {
+  "name": "SkateEnterMove",
+  "locals": {
+   "iVar1": [
+    "moveAction",
+    null
+   ],
+   "uVar2": [
+    "now",
+    null
+   ]
+  }
+ },
+ "7:0x0f7e": {
+  "name": "SkateAdvanceFrame",
+  "locals": {
+   "uVar3": [
+    "now",
+    null
+   ],
+   "sVar1": [
+    "newFrame",
+    null
+   ]
+  }
+ },
+ "7:0x1064": {
+  "name": "SkateScore",
+  "locals": {
+   "iVar5": [
+    "points",
+    null
+   ],
+   "iVar4": [
+    "minScore",
+    null
+   ],
+   "iVar3": [
+    "category",
+    null
+   ],
+   "local_2c": [
+    "maxScore",
+    null
+   ],
+   "acStack_20": [
+    "figurePoints",
+    null
+   ],
+   "acStack_28": [
+    "freePoints",
+    null
+   ],
+   "aiStack_18": [
+    "categoryCount",
+    null
+   ],
+   "sVar6": [
+    "finalScore",
+    null
+   ]
+  }
+ },
+ "7:0x11fa": {
+  "name": "SkateUpdateClock",
+  "locals": {
+   "local_c": [
+    "now",
+    null
+   ],
+   "uVar2": [
+    "tenths",
+    null
+   ]
+  }
+ },
+ "8:0x0020": {
+  "name": "MiniMapStartSegment",
+  "locals": {
+   "puVar1": [
+    "nextPathPtr",
+    null
+   ]
+  }
+ },
+ "8:0x0078": {
+  "name": "MiniMapPlotAndStep",
+  "locals": {
+   "bVar1": [
+    "dotMask",
+    null
+   ],
+   "pbVar3": [
+    "screenByte",
+    null
+   ]
+  }
+ },
+ "8:0x0196": {
+  "name": "BobsledCleanup",
+  "locals": {
+   "cVar1": [
+    "partIdx",
+    null
+   ],
+   "iVar2": [
+    "pageIdx",
+    null
+   ]
+  }
+ },
+ "8:0x0220": {
+  "name": "BobsledDrawHUD",
+  "locals": {
+   "RStack_c": [
+    "scoreRect",
+    null
+   ]
+  }
+ },
+ "8:0x066e": {
+  "name": "BobsledLoadSegment",
+  "locals": {
+   "pTVar1": [
+    "trakSegs",
+    null
+   ],
+   "cVar2": [
+    "segPartType",
+    null
+   ]
+  }
+ },
+ "8:0x0760": {
+  "name": "BobsledTrackSection",
+  "locals": {
+   "iVar1": [
+    "pageIdx",
+    null
+   ]
+  }
+ },
+ "8:0x0816": {
+  "name": "BobsledAdvanceFrame",
+  "locals": {
+   "pcVar1": [
+    "partEntry",
+    null
+   ]
+  }
+ },
+ "8:0x0a2c": {
+  "name": "BobsledRun",
+  "locals": {
+   "bVar1": [
+    "gotEvent",
+    null
+   ],
+   "acStack_24": [
+    "runLocals",
+    null
+   ]
+  }
+ },
+ "9:0x0000": {
+  "name": "DrawStringAt",
+  "locals": {
+   "puVar4": [
+    "dst",
+    null
+   ],
+   "auStack_104": [
+    "buf",
+    null
+   ]
+  }
+ },
+ "9:0x002c": {
+  "name": "ShowJudgesScores",
+  "locals": {
+   "RStack_18": [
+    "boxRect",
+    null
+   ],
+   "iVar2": [
+    "judgeScore",
+    null
+   ],
+   "local_c": [
+    "total",
+    null
+   ],
+   "cVar1": [
+    "charIdx",
+    null
+   ],
+   "local_118": [
+    "label",
+    null
+   ],
+   "sStack_a": [
+    "finalTicks",
+    null
+   ]
+  }
+ },
+ "10:0x0000": {
+  "name": "PinMouseAroundCenter",
+  "locals": {
+   "RStack_c": [
+    "pinRect",
+    null
+   ]
+  }
+ },
+ "10:0x0064": {
+  "name": "ReadMouseStick",
+  "locals": {
+   "local_8": [
+    "mouse",
+    null
+   ],
+   "iVar1": [
+    "dx",
+    null
+   ],
+   "iVar2": [
+    "dy",
+    null
+   ],
+   "iVar5": [
+    "absDx",
+    null
+   ],
+   "iVar4": [
+    "absDy",
+    null
+   ],
+   "sVar6": [
+    "dir",
+    null
+   ],
+   "cVar3": [
+    "buttonDown",
+    null
+   ]
+  }
+ },
+ "12:0x001a": {
+  "name": "StartCompetition",
+  "locals": {
+   "iVar4": [
+    "playerIdx",
+    null
+   ],
+   "cVar3": [
+    "nibbleIdx",
+    null
+   ],
+   "uVar2": [
+    "shift",
+    null
+   ],
+   "puVar1": [
+    "medalByte",
+    null
+   ]
+  }
+ },
+ "13:0x008c": {
+  "name": "RunVolumeDialog",
+  "locals": {
+   "local_6": [
+    "itemHit",
+    null
+   ]
+  },
+  "retype": {
+   "itemHit": "DlgVolumeItem"
+  }
+ },
+ "14:0x0214": {
+  "name": "HotDogReadKeys",
+  "locals": {
+   "uVar1": [
+    "keyCode",
+    null
+   ],
+   "bVar2": [
+    "isReleaseKey",
+    null
+   ],
+   "local_10": [
+    "gotEvent",
+    null
+   ]
+  }
+ },
+ "14:0x053c": {
+  "name": "HotDogSetupRun",
+  "locals": {
+   "cVar1": [
+    "stunt",
+    null
+   ]
+  }
+ },
+ "14:0x0614": {
+  "name": "HotDogScore",
+  "locals": {
+   "cVar3": [
+    "stunt",
+    null
+   ],
+   "local_6": [
+    "count",
+    null
+   ],
+   "local_e": [
+    "poseCount",
+    null
+   ],
+   "iVar4": [
+    "flipCount",
+    null
+   ],
+   "local_a": [
+    "extraKinds",
+    null
+   ],
+   "sStack_30": [
+    "judgeScore",
+    null
+   ],
+   "lVar1": [
+    "playerOff",
+    null
+   ]
+  }
+ },
+ "15:0x0000": {
+  "name": "BiathlonInit",
+  "locals": {
+   "auStack_104": [
+    "numStr",
+    null
+   ]
+  }
+ },
+ "15:0x0060": {
+  "name": "BiathlonDrawHUDLabel",
+  "locals": {
+   "puVar4": [
+    "dst",
+    null
+   ],
+   "sVar5": [
+    "textWidth",
+    null
+   ],
+   "RStack_110": [
+    "labelRect",
+    null
+   ],
+   "auStack_104": [
+    "labelCopy",
+    "Str255"
+   ]
+  }
+ },
+ "15:0x00e4": {
+  "name": "BiathlonDrawHUDNumber",
+  "locals": {
+   "puVar4": [
+    "dst",
+    null
+   ],
+   "puVar5": [
+    "src",
+    null
+   ],
+   "sVar6": [
+    "textWidth",
+    null
+   ],
+   "RStack_20e": [
+    "fieldRect",
+    null
+   ],
+   "auStack_104": [
+    "numStr",
+    "Str255"
+   ],
+   "auStack_204": [
+    "paddedStr",
+    "Str255"
+   ],
+   "auStack_310": [
+    "catStr",
+    null
+   ]
+  }
+ },
+ "15:0x0204": {
+  "name": "BiathlonDrawSpeedBar",
+  "locals": {
+   "uVar2": [
+    "clampedVel",
+    null
+   ],
+   "iVar1": [
+    "barRight",
+    null
+   ]
+  }
+ },
+ "15:0x02a4": {
+  "name": "BiathlonDrawElapsedTime",
+  "locals": {
+   "RStack_c": [
+    "timeRect",
+    null
+   ]
+  }
+ },
+ "15:0x031a": {
+  "name": "BiathlonDrawHUD",
+  "locals": {
+   "auStack_104": [
+    "speedLabel",
+    null
+   ]
+  }
+ },
+ "15:0x040a": {
+  "name": "BiathlonCheckTargetHit",
+  "locals": {
+   "RStack_c": [
+    "targetRect",
+    null
+   ],
+   "uVar4": [
+    "targetIdx",
+    null
+   ],
+   "cVar2": [
+    "inRect",
+    null
+   ],
+   "puVar1": [
+    "standingByte",
+    null
+   ]
+  }
+ },
+ "15:0x04f8": {
+  "name": "BiathlonFireShot",
+  "locals": {
+   "uVar1": [
+    "now",
+    null
+   ]
+  }
+ },
+ "15:0x0840": {
+  "name": "BiathlonLoadSection",
+  "locals": {
+   "FVar2": [
+    "savedVel",
+    null
+   ],
+   "iVar3": [
+    "page",
+    null
+   ],
+   "uVar4": [
+    "target",
+    null
+   ],
+   "puVar1": [
+    "standingByte",
+    null
+   ],
+   "ppSVar5": [
+    "endFrame",
+    null
+   ],
+   "auStack_104": [
+    "picName",
+    null
+   ]
+  }
+ },
+ "15:0x0a3a": {
+  "name": "BiathlonSkiStroke",
+  "locals": {
+   "pAVar1": [
+    "series",
+    null
+   ],
+   "cVar2": [
+    "step",
+    null
+   ]
+  }
+ },
+ "15:0x0b0e": {
+  "name": "BiathlonSkiSection",
+  "locals": {
+   "iVar2": [
+    "pulseRedrawCount",
+    null
+   ],
+   "sVar6": [
+    "stick",
+    null
+   ],
+   "lVar1": [
+    "playerOff",
+    null
+   ]
+  }
+ },
+ "15:0x0c60": {
+  "name": "BiathlonScore",
+  "locals": {
+   "lVar1": [
+    "playerOff",
+    null
+   ],
+   "pauVar2": [
+    "text",
+    null
+   ],
+   "RStack_14": [
+    "box",
+    null
+   ]
+  }
+ },
+ "16:0x0000": {
+  "name": "BobsledInit",
+  "locals": {
+   "cVar1": [
+    "resIdx",
+    null
+   ],
+   "ppcVar2": [
+    "res",
+    null
+   ],
+   "pcVar3": [
+    "buf",
+    null
+   ]
+  }
+ },
+ "17:0x0000": {
+  "name": "SkiJumpInit",
+  "locals": {
+   "iVar1": [
+    "page",
+    null
+   ],
+   "iVar2": [
+    "offset",
+    null
+   ],
+   "pcStack_16": [
+    "buf",
+    null
+   ]
+  }
+ },
+ "17:0x0058": {
+  "name": "SkiJumpCleanup",
+  "locals": {
+   "iVar1": [
+    "page",
+    null
+   ]
+  }
+ },
+ "17:0x0296": {
+  "name": "SkiJumpShowHill",
+  "locals": {
+   "iVar1": [
+    "page",
+    null
+   ]
+  }
+ },
+ "17:0x030e": {
+  "name": "SkiJumpFlightView",
+  "locals": {
+   "iVar1": [
+    "page",
+    null
+   ],
+   "uVar2": [
+    "now",
+    null
+   ]
+  }
+ },
+ "17:0x03ba": {
+  "name": "SkiJumpInRun",
+  "locals": {
+   "cVar1": [
+    "pressed",
+    null
+   ]
+  }
+ },
+ "17:0x04c0": {
+  "name": "SkiJumpCorrectWobble",
+  "locals": {
+   "uVar1": [
+    "relDir",
+    null
+   ],
+   "cVar2": [
+    "delta",
+    null
+   ]
+  }
+ },
+ "17:0x055a": {
+  "name": "SkiJumpUpdatePosture",
+  "locals": {
+   "uVar1": [
+    "oldCursor",
+    null
+   ],
+   "iVar2": [
+    "dirOffset",
+    null
+   ],
+   "uVar3": [
+    "newCursor",
+    null
+   ]
+  }
+ },
+ "17:0x05e0": {
+  "name": "SkiJumpUpdateDistance",
+  "locals": {
+   "iVar2": [
+    "penaltyLevel",
+    null
+   ],
+   "iVar1": [
+    "dragAmount",
+    null
+   ],
+   "uVar3": [
+    "now",
+    null
+   ],
+   "RStack_10": [
+    "distRect",
+    null
+   ]
+  }
+ },
+ "17:0x0722": {
+  "name": "SkiJumpApplyWobble",
+  "locals": {
+   "local_8": [
+    "now",
+    null
+   ]
+  }
+ },
+ "17:0x075c": {
+  "name": "SkiJumpFlight",
+  "locals": {
+   "uVar1": [
+    "now",
+    null
+   ]
+  }
+ },
+ "17:0x0838": {
+  "name": "SkiJumpRunOut",
+  "locals": {
+   "uVar1": [
+    "oldIconCursor",
+    null
+   ]
+  }
+ },
+ "17:0x08fa": {
+  "name": "SkiJumpPlay",
+  "locals": {
+   "bVar1": [
+    "reachedEdge",
+    null
+   ]
+  }
+ },
+ "17:0x0936": {
+  "name": "SkiJumpScore",
+  "locals": {
+   "iVar1": [
+    "distMeters",
+    null
+   ],
+   "pauVar2": [
+    "text",
+    null
+   ],
+   "RStack_14": [
+    "box",
+    null
+   ]
+  }
+ },
+ "18:0x0000": {
+  "name": "OpeningInit",
+  "locals": {
+   "pPVar1": [
+    "parade",
+    null
+   ],
+   "uVar4": [
+    "marcherIdx",
+    null
+   ],
+   "local_a": [
+    "saveSize",
+    null
+   ],
+   "psVar5": [
+    "stridePtr",
+    null
+   ]
+  }
+ },
+ "18:0x01f2": {
+  "name": "OpeningCleanup",
+  "locals": {
+   "pPVar1": [
+    "parade",
+    null
+   ],
+   "uVar3": [
+    "marcherIdx",
+    null
+   ],
+   "iVar2": [
+    "bufIdx",
+    null
+   ]
+  }
+ },
+ "18:0x0246": {
+  "name": "OpeningParade",
+  "locals": {
+   "pPVar1": [
+    "parade",
+    null
+   ],
+   "cVar4": [
+    "marcherIdx",
+    null
+   ],
+   "ppSVar6": [
+    "curFrame",
+    null
+   ]
+  }
+ },
+ "19:0x0186": {
+  "name": "RunRegistration",
+  "locals": {
+   "bVar2": [
+    "done",
+    null
+   ],
+   "bVar4": [
+    "nameLen",
+    null
+   ],
+   "local_22a": [
+    "itemText",
+    null
+   ],
+   "auStack_12a": [
+    "countryCodes",
+    null
+   ],
+   "local_29": [
+    "selCountry",
+    null
+   ],
+   "local_28": [
+    "pictBase",
+    null
+   ],
+   "RStack_1e": [
+    "itemRect",
+    null
+   ],
+   "local_16": [
+    "itemType",
+    null
+   ],
+   "local_12": [
+    "flagPict",
+    null
+   ],
+   "local_e": [
+    "textItem",
+    null
+   ],
+   "local_a": [
+    "itemHit",
+    null
+   ],
+   "lVar1": [
+    "slotOff",
+    null
+   ]
+  }
+ },
+ "20:0x0000": {
+  "name": "CloseRecordsFile",
+  "locals": {
+   "local_a": [
+    "byteCount",
+    null
+   ]
+  }
+ },
+ "20:0x0062": {
+  "name": "OpenRecordsFile",
+  "locals": {
+   "sVar4": [
+    "err",
+    null
+   ],
+   "auStack_1a": [
+    "fndrInfo",
+    null
+   ],
+   "local_a": [
+    "byteCount",
+    null
+   ],
+   "iVar1": [
+    "byteIdx",
+    null
+   ]
+  }
+ },
+ "20:0x0136": {
+  "name": "DrawStringInField",
+  "locals": {
+   "auStack_104": [
+    "localStr",
+    null
+   ],
+   "sVar5": [
+    "strWidth",
+    null
+   ]
+  }
+ },
+ "20:0x0172": {
+  "name": "DrawRecordLine",
+  "locals": {
+   "auStack_ac": [
+    "localRecords",
+    null
+   ],
+   "auStack_1b0": [
+    "eventName",
+    null
+   ],
+   "local_b0": [
+    "penPos",
+    null
+   ],
+   "lVar1": [
+    "recOff",
+    null
+   ]
+  }
+ },
+ "21:0x0000": {
+  "name": "CheckWorldRecords",
+  "locals": {
+   "RStack_ba": [
+    "recFile",
+    null
+   ],
+   "RStack_c": [
+    "boxRect",
+    null
+   ],
+   "iVar6": [
+    "playerIdx",
+    null
+   ],
+   "iVar4": [
+    "lastPlayer",
+    null
+   ],
+   "bVar9": [
+    "higherIsBetter",
+    null
+   ],
+   "lVar1": [
+    "slotOff",
+    null
+   ]
+  }
+ },
+ "21:0x01bc": {
+  "name": "ComputeMedalStandings",
+  "locals": {
+   "iVar4": [
+    "playerIdx",
+    null
+   ],
+   "iVar3": [
+    "lastPlayer",
+    null
+   ],
+   "lVar1": [
+    "slotOff",
+    null
+   ]
+  }
+ },
+ "21:0x026c": {
+  "name": "RunResultsDialog",
+  "locals": {
+   "local_360": [
+    "fanfareEnd",
+    null
+   ],
+   "local_34": [
+    "standings",
+    null
+   ],
+   "local_42": [
+    "scoreA",
+    null
+   ],
+   "local_3e": [
+    "scoreB",
+    null
+   ],
+   "bVar8": [
+    "medalIdx",
+    null
+   ],
+   "local_54": [
+    "itemType",
+    null
+   ],
+   "local_52": [
+    "itemHandle",
+    null
+   ],
+   "RStack_5c": [
+    "itemRect",
+    null
+   ],
+   "local_35c": [
+    "itemText",
+    null
+   ],
+   "lVar1": [
+    "slotOff",
+    null
+   ]
+  }
+ },
+ "22:0x0000": {
+  "name": "EnterWorldRecords",
+  "locals": {
+   "RStack_c": [
+    "boxRect",
+    null
+   ]
+  }
+ },
+ "22:0x0078": {
+  "name": "RunWorldRecords",
+  "locals": {
+   "iVar1": [
+    "row",
+    null
+   ],
+   "RStack_b8": [
+    "okRect",
+    null
+   ],
+   "RStack_b0": [
+    "recFile",
+    null
+   ]
+  },
+  "retype": {
+   "eventState": "GameState"
+  }
+ },
+ "_trapGlue": "OS-trap glue routines: their parameter blocks are typed stack variables (stackVars, IOParamPB/FileParamPB/VolumeParamPB/CntrlParamPB). No register locals: committing a register variable that a trap defines displaces the trap's CALLOTHER_OVERRIDE_CALL binding, and WGApplyLocals skips such variables.",
+ "1:0x015e": {
+  "name": "FSOpen",
+  "stackVars": [
+   [
+    "-0x36",
+    "IOParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x0198": {
+  "name": "FSClose",
+  "stackVars": [
+   [
+    "-0x36",
+    "IOParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x01b8": {
+  "name": "FSWrite",
+  "stackVars": [
+   [
+    "-0x36",
+    "IOParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x02c4": {
+  "name": "FSDelete",
+  "stackVars": [
+   [
+    "-0x36",
+    "IOParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x02ea": {
+  "name": "SetFPos",
+  "stackVars": [
+   [
+    "-0x36",
+    "IOParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x0200": {
+  "name": "GetFInfo",
+  "stackVars": [
+   [
+    "-0x54",
+    "FileParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x0280": {
+  "name": "Create",
+  "stackVars": [
+   [
+    "-0x54",
+    "FileParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x023c": {
+  "name": "Eject",
+  "stackVars": [
+   [
+    "-0x44",
+    "VolumeParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x025e": {
+  "name": "FlushVol",
+  "stackVars": [
+   [
+    "-0x44",
+    "VolumeParamPB",
+    "pb"
+   ]
+  ]
+ },
+ "1:0x01b4": {
+  "name": "FSRead",
+  "stackVars": [
+   [
+    "-0x36",
+    "IOParamPB",
+    "pb"
+   ]
+  ]
+ }
+}

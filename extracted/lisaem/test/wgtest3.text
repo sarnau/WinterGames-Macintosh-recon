@@ -1,0 +1,26 @@
+{$D-}
+{$R-}
+{$X-}
+UNIT WGTest3;
+INTERFACE
+TYPE
+Ptr = ^INTEGER;
+GrafPtr = Ptr;
+VAR
+flipRequest: BOOLEAN;
+gameState, lastEvent: -128..127;
+PROCEDURE SetPort(gp: GrafPtr); INLINE $A873;
+PROCEDURE FlushEvents(mask, stop: INTEGER); INLINE $201F, $A032;
+PROCEDURE ShowMainPage;
+PROCEDURE EndT;
+IMPLEMENTATION
+PROCEDURE ShowMainPage; EXTERNAL;
+PROCEDURE EndT;
+BEGIN
+WHILE flipRequest DO ;
+lastEvent := gameState;
+FlushEvents(-1, 0);
+SetPort(NIL);
+ShowMainPage
+END;
+END.

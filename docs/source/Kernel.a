@@ -1,0 +1,1581 @@
+; =============================================================================================
+;  Winter Games (Epyx, Macintosh, 1985) - the kernel: CODE 4 (4174 bytes)
+;
+;  A RECONSTRUCTION, not the original source. CODE 4 holds compiled Lisa Pascal and
+;  hand-written assembly. This file is the whole segment as one assembler source,
+;  generated from the code bytes by tools/reasm.py (spec tools/reasm_specs/code4.json) and
+;  then named and commented. Assembled with `m68k-elf-as --mri` it gives the 4170 code
+;  bytes of extracted/ghidra/CODE_4.bin back byte for byte (`reasm.py ... --verify`).
+;
+;  The compiled Pascal routines are listed as the compiler's output; their source is
+;  reconstructed in Kernel.pas:
+;    0x000        StopPageFlipper (MacsBug name STOPINT)
+;    0x172-0x56E  sprite-frame and VEIN resources, FormatScore with its nested helpers,
+;                 DrawScore
+;    0x90E-0x104A dialogs, the state machine (SetState, RunState, the main menu, the
+;                 sequencer), the overlay cleanup, the turn bookkeeping, WaitForStart
+;  The rest was written in assembly:
+;    0x01E        ShowAltPage / ShowMainPage: VIA vBufA bit 6 (vPage2)
+;    0x036-0x172  memory: a heap zone in the gap of the alternate screen buffer, and
+;                 allocators that try that zone first (MemFullDeath when all fail)
+;    0x56E-0x85A  the sprite blitter: DrawSpriteSaveUnder, DrawSprite, their row loops,
+;                 RestoreSpriteBackgrounds, FillPatternBlock
+;    0x85A-0x90E  SetCrsrPin, SetMousePos, MoveActor and its AddClamp helper
+;  The assembly routines take Pascal parameters and pop them (callee pops), some with a
+;  LINK A6 frame.
+;
+;  Where GNU as would choose a different encoding than the original, the bytes are kept
+;  as DC.W with the instruction in the comment: the CASE dispatch `JMP *+2(PC,D0.W)`, and
+;  AND.L #imm,Dn in the register form (the original compiler did not use ANDI there), and
+;  A-trap words that differ from reasm's trap table ($A11D _MaxMem, $A122 _NewHandle,
+;  $A11E _NewPtr, $A126 _HandleZone, $A148 _PtrZone).
+;  The CASE tables are written as offsets from their dispatch base (table - 2).
+;
+;  What is original, because the bytes fix it: every instruction and its encoding, the
+;  data, the order of everything, and the one MacsBug name, STOPINT. What is ours: the
+;  other labels, the comments and the layout.
+;
+;  Low memory used: ScreenRow $106, VIA $1D4, SysZone $2A6,
+;  ApplZone $2AA, ResErr $A60, ScrnBase $824, MTemp $828, RawMouse $82C, Mouse $830,
+;  CrsrPin $834, CrsrNew $8CE, DeskPattern $A3C, ApplScratch+4 $A7C (the gap zone),
+;  SysEvtMask $144.
+; =============================================================================================
+
+
+; StopPageFlipper - compiled Pascal (Kernel.pas)
+StopPageFlipper  LINK.W    A6,#0
+                 CLR.L     -(SP)                ; InstallFlipVBL(NIL, NIL): remove the task
+                 CLR.L     -(SP)
+                 JSR       282(A5)              ; InstallFlipVBL
+                 JSR       ShowMainPage(PC)     ; ShowMainPage
+                 UNLK      A6
+                 RTS
+Name_STOPINT     DC.B    $D3,$54,$4F,$50,$49,$4E,$54,$20 ; MacsBug name STOPINT, then the literal-pool size
+                 DC.B    $00,$00
+
+; Page switching (assembly)
+ShowAltPage      MOVEA.L   $1D4.W,A0
+                 BCLR      #6,7680(A0)          ; vBufA bit 6 := 0: show the alternate page
+                 RTS
+ShowMainPage     MOVEA.L   $1D4.W,A0
+                 BSET      #6,7680(A0)          ; vBufA bit 6 := 1: show the main page
+                 RTS
+
+; InitGapZone: a heap zone in the alternate screen buffer's unused gap: from the end of
+; the page (ScrnBase+$5580, bit 15 flipped) for $2A80 bytes. Its address goes to $A7C.
+InitGapZone      LEA       GapZoneBlock(PC),A0
+                 MOVE.L    $824.W,D0            ; ScrnBase
+                 ADDI.L    #21888,D0            ; +21888: past the visible page
+                 BCHG      #15,D0               ; ... of the alternate buffer
+                 MOVE.L    D0,$A7C.W            ; gap zone address -> $A7C
+                 MOVE.L    D0,(A0)
+                 ADDI.L    #10880,D0            ; limit: +10880 bytes
+                 MOVE.L    D0,4(A0)
+                 _InitZone                      ; InitZone
+                 BEQ.S     L060
+                 JMP       MemFullDeath(PC)     ; failed: MemFullDeath
+L060             MOVEA.L   $2AA.W,A0            ; ApplZone current again
+                 _SetZone
+                 DC.W    $A11D                  ; _MaxMem: compact ApplZone (result unused)
+                 RTS
+GapZoneBlock     DC.L    $00000000,$00000000    ; InitZone block: startPtr, limitPtr (set above),
+                 DC.W    $0010                  ; cMoreMasters 16,
+                 DC.L    $00000000              ; pGrowZone NIL
+
+; FUNCTION NewHandleGapFirst(size: Size): Handle - the gap zone, then ApplZone
+NewHandleGapFirst
+                 MOVEA.L   $A7C.W,A0            ; the gap zone first
+                 _SetZone
+                 BSR.S     NewHandleTry
+                 BEQ.S     L090
+                 MOVEA.L   $2AA.W,A0            ; then ApplZone
+                 _SetZone
+                 BSR.S     NewHandleTry
+                 BEQ.S     L090
+                 JMP       MemFullDeath(PC)     ; both full: MemFullDeath
+L090             MOVE.L    A0,8(SP)             ; function result
+                 MOVEA.L   $2AA.W,A0            ; ApplZone current again
+                 _SetZone
+                 MOVEA.L   (SP),A0
+                 ADDQ.W    #8,SP
+                 JMP       (A0)
+NewHandleTry     MOVE.L    8(SP),D0
+                 DC.W    $A122                  ; _NewHandle
+                 RTS
+
+; FUNCTION NewPtrGapFirst(size: Size): Ptr - the gap zone, then ApplZone, then SysZone
+NewPtrGapFirst   MOVEA.L   $A7C.W,A0            ; the gap zone first
+                 _SetZone
+                 BSR.S     NewPtrTry
+                 BEQ.S     L0CA
+                 MOVEA.L   $2AA.W,A0            ; then ApplZone
+                 _SetZone
+                 BSR.S     NewPtrTry
+                 BEQ.S     L0CA
+                 MOVEA.L   $2A6.W,A0            ; then SysZone
+                 _SetZone
+                 BSR.S     NewPtrTry
+                 BEQ.S     L0CA
+                 JMP       MemFullDeath(PC)     ; all full: MemFullDeath
+L0CA             MOVE.L    A0,8(SP)
+                 MOVEA.L   $2AA.W,A0
+                 _SetZone
+                 MOVEA.L   (SP),A0
+                 ADDQ.W    #8,SP
+                 JMP       (A0)
+NewPtrTry        MOVE.L    8(SP),D0
+                 DC.W    $A11E                  ; _NewPtr
+                 RTS
+
+; PROCEDURE DisposHandleAnyZone(h: Handle) / DisposPtrAnyZone(p: Ptr): dispose in the
+; block's own zone, then make ApplZone current again
+DisposHandleAnyZone
+                 MOVEA.L   4(SP),A0
+                 DC.W    $A126                  ; _HandleZone: the block's own zone
+                 BNE.S     L0FA
+                 _SetZone                       ; make it current
+                 BNE.S     L0FA
+                 MOVEA.L   4(SP),A0
+                 _DisposHandle
+                 MOVEA.L   $2AA.W,A0            ; ApplZone again
+                 _SetZone
+L0FA             MOVEA.L   (SP),A0
+                 ADDQ.W    #8,SP
+                 JMP       (A0)
+DisposPtrAnyZone MOVEA.L   4(SP),A0
+                 DC.W    $A148                  ; _PtrZone
+                 BNE.S     L118
+                 _SetZone
+                 BNE.S     L118
+                 MOVEA.L   4(SP),A0
+                 _DisposPtr
+                 MOVEA.L   $2AA.W,A0
+                 _SetZone
+L118             MOVEA.L   (SP),A0
+                 ADDQ.W    #8,SP
+                 JMP       (A0)
+
+; MemFullDeath: show the main page, system error -108 (memFullErr), never returns
+MemFullDeath     MOVEA.L   $1D4.W,A0
+                 BSET      #6,7680(A0)          ; show the main page
+                 MOVE.W    #-108,D0             ; memFullErr
+                 _SysError                      ; _SysError
+L12E             BRA.S     L12E                 ; never returns
+
+; FUNCTION GetDetachedResource(theType: ResType; theID: INTEGER): Handle - loaded into
+; the gap zone if it fits, else ApplZone; detached from its resource file;
+; any ResErr (resNotFound too) ends in MemFullDeath
+GetDetachedResource
+                 MOVEA.L   $A7C.W,A0            ; the gap zone first
+                 _SetZone
+                 BSR.S     GetResourceTry
+                 BEQ.S     L148
+                 MOVEA.L   $2AA.W,A0            ; then ApplZone
+                 _SetZone
+                 BSR.S     GetResourceTry
+                 BEQ.S     L148
+                 JMP       MemFullDeath(PC)
+L148             MOVE.L    A0,10(SP)            ; function result
+                 MOVE.L    A0,-(SP)
+                 _DetachResource                ; detach from the resource file
+                 MOVEA.L   $2AA.W,A0
+                 _SetZone
+                 MOVEA.L   (SP),A0
+                 ADDA.W    #10,SP
+                 JMP       (A0)
+GetResourceTry   CLR.L     -(SP)
+                 MOVE.L    14(SP),-(SP)
+                 MOVE.W    16(SP),-(SP)
+                 _GetResource
+                 MOVEA.L   (SP)+,A0
+                 MOVE.W    $A60.W,D0            ; ResErr
+                 RTS
+
+; Compiled Pascal (Kernel.pas): sprite frames, VEIN resources, score formatting
+UnpackSpriteFrame
+                 LINK.W    A6,#-12
+                 MOVEM.L   D7/A3-A4,-(SP)
+                 MOVEA.L   8(A6),A3
+                 MOVEA.L   (A3),A4
+                 CLR.L     D0
+                 MOVE.W    4(A4),D0
+                 DC.W    $C0BC,$0000,$7FFF      ; AND.L #32767,D0
+                 MOVE.W    6(A4),D1
+                 EXT.L     D1
+                 MOVE.L    D0,-(SP)
+                 MOVE.L    D1,-(SP)
+                 JSR       298(A5)              ; %I_MUL4
+                 MOVE.L    (SP)+,D0
+                 ASL.L     #1,D0
+                 MOVE.W    D0,D7
+                 MOVEA.L   (A3),A0
+                 MOVE.L    A0,-12(A6)
+                 MOVEA.L   -498(A5),A0
+                 MOVE.L    A0,-8(A6)
+                 MOVE.L    -12(A6),-(SP)
+                 MOVE.L    -8(A6),-(SP)
+                 MOVEQ     #8,D0
+                 MOVE.L    D0,-(SP)
+                 JSR       58(A5)               ; BlockMove
+                 MOVEA.L   (A3),A0
+                 ADDQ.L    #8,A0
+                 MOVE.L    A0,-12(A6)
+                 MOVEA.L   -498(A5),A0
+                 ADDQ.L    #8,A0
+                 MOVE.L    A0,-8(A6)
+                 PEA       -12(A6)
+                 PEA       -8(A6)
+                 MOVE.W    D7,-(SP)
+                 _UnpackBits
+                 PEA       -12(A6)
+                 PEA       -8(A6)
+                 MOVE.W    D7,-(SP)
+                 _UnpackBits
+                 MOVEA.L   -498(A5),A4
+                 CLR.L     D0
+                 MOVE.W    4(A4),D0
+                 DC.W    $C0BC,$0000,$7FFF      ; AND.L #32767,D0
+                 MOVE.W    D0,4(A4)
+                 MOVEM.L   (SP)+,D7/A3-A4
+                 UNLK      A6
+                 MOVE.L    (SP)+,(SP)
+                 RTS
+GetSpriteFrame   LINK.W    A6,#-8
+                 MOVEM.L   D7/A3-A4,-(SP)
+                 MOVE.W    8(A6),D7
+                 MOVEA.L   10(A6),A0
+                 MOVEA.L   (A0),A4
+                 CMP.W     (A4),D7
+                 SGT       D0
+                 TST.W     D7
+                 SLT       D1
+                 OR.B      D1,D0
+                 BEQ.S     L226
+                 CLR.W     D7
+L226             MOVE.L    D7,D0
+                 ASL.W     #2,D0
+                 MOVEA.L   2(A4,D0.W),A3
+                 MOVEA.L   (A3),A0
+                 MOVE.L    A0,-8(A6)
+                 CLR.L     D0
+                 MOVEA.L   -8(A6),A0
+                 MOVE.W    4(A0),D0
+                 DC.W    $C0BC,$FFFF,$8000      ; AND.L #-32768,D0
+                 TST.L     D0
+                 BEQ.S     L254
+                 MOVE.L    A3,-(SP)
+                 JSR       UnpackSpriteFrame(PC)
+                 LEA       -498(A5),A0
+                 MOVEA.L   A0,A3
+L254             MOVE.L    A3,14(A6)
+                 MOVEM.L   (SP)+,D7/A3-A4
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #6,SP
+                 JMP       (A0)
+DisposeSpriteSet LINK.W    A6,#-6
+                 MOVEM.L   D6-D7/A4,-(SP)
+                 MOVEA.L   8(A6),A4
+                 MOVE.L    A4,D0
+                 BNE.S     L276
+                 BRA.S     L2A0
+L276             MOVEA.L   (A4),A0
+                 MOVE.W    (A0),D6
+                 MOVE.W    D6,-6(A6)
+                 CLR.W     D7
+                 BRA.S     L294
+L282             MOVEA.L   (A4),A0
+                 MOVE.L    D7,D0
+                 ASL.W     #2,D0
+                 MOVE.L    2(A0,D0.W),-(SP)
+                 JSR       DisposHandleAnyZone(PC)
+                 ADDQ.W    #1,D7
+                 BVS.S     L29A
+L294             CMP.W     -6(A6),D7
+                 BLE.S     L282
+L29A             MOVE.L    A4,-(SP)
+                 JSR       DisposHandleAnyZone(PC)
+L2A0             MOVEM.L   (SP)+,D6-D7/A4
+                 UNLK      A6
+                 MOVE.L    (SP)+,(SP)
+                 RTS
+GetVEIN          LINK.W    A6,#-4
+                 CLR.L     -(SP)
+                 MOVE.L    Lit_VEIN1(PC),-(SP)
+                 MOVE.W    8(A6),-(SP)
+                 _GetResource
+                 MOVE.L    (SP)+,-4(A6)
+                 MOVEA.L   -4(A6),A0
+                 MOVEA.L   (A0),A0
+                 MOVEA.L   10(A6),A1
+                 MOVEQ     #14,D0
+L2CA             MOVE.L    (A0)+,(A1)+
+                 SUBQ.W    #1,D0
+                 BGT.S     L2CA
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #6,SP
+                 JMP       (A0)
+Lit_VEIN1        DC.B    $56,$45,$49,$4E
+ReleaseAllVEIN   LINK.W    A6,#-10
+                 MOVEM.L   D6-D7/A4,-(SP)
+                 CLR.W     -(SP)
+                 _SetResLoad
+                 CLR.W     -(SP)
+                 MOVE.L    Lit_VEIN2(PC),-(SP)
+                 _CountResources
+                 MOVE.W    (SP)+,D6
+                 MOVE.W    D6,-10(A6)
+                 MOVEQ     #1,D7
+                 BRA.S     L312
+L2FA             CLR.L     -(SP)
+                 MOVE.L    Lit_VEIN2(PC),-(SP)
+                 MOVE.W    D7,-(SP)
+                 _GetIndResource
+                 MOVEA.L   (SP)+,A4
+                 MOVE.L    A4,D0
+                 BEQ.S     L30E
+                 MOVE.L    A4,-(SP)
+                 _ReleaseResource
+L30E             ADDQ.W    #1,D7
+                 BVS.S     L318
+L312             CMP.W     -10(A6),D7
+                 BLE.S     L2FA
+L318             MOVE.B    #1,-(SP)
+                 _SetResLoad
+                 MOVEM.L   (SP)+,D6-D7/A4
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #2,SP
+                 JMP       (A0)
+Lit_VEIN2        DC.B    $56,$45,$49,$4E
+AppendChar       LINK.W    A6,#-2
+                 MOVEM.L   D7/A4,-(SP)
+                 MOVEA.L   8(A6),A4
+                 MOVEQ     #0,D0
+                 LEA       -256(A4),A0
+                 MOVE.B    0(A0,D0.W),D1
+                 ANDI.W    #255,D1
+                 MOVE.B    D1,D7
+                 EXT.W     D7
+                 MOVE.L    D7,D0
+                 ADDQ.W    #1,D0
+                 MOVE.B    D0,D7
+                 EXT.W     D7
+                 MOVE.L    D7,D0
+                 LEA       -256(A4),A0
+                 MOVE.B    13(A6),0(A0,D0.W)
+                 MOVEQ     #0,D0
+                 EXT.W     D7
+                 LEA       -256(A4),A0
+                 MOVE.B    D7,0(A0,D0.W)
+                 MOVEM.L   (SP)+,D7/A4
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #6,SP
+                 JMP       (A0)
+AppendDigit      LINK.W    A6,#0
+                 MOVE.W    12(A6),D0
+                 DC.W    $D07C,$0030            ; ADD.W #48,D0
+                 MOVE.W    D0,-(SP)
+                 MOVE.L    8(A6),-(SP)
+                 JSR       AppendChar(PC)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #6,SP
+                 JMP       (A0)
+Append2Digits    LINK.W    A6,#-2
+                 MOVE.L    D7,-(SP)
+                 MOVE.W    14(A6),D0
+                 EXT.L     D0
+                 DIVS.W    #10,D0
+                 MOVE.W    D0,D7
+                 TST.W     D7
+                 SEQ       D0
+                 BNE.S     L3C2
+                 AND.B     12(A6),D0
+                 BEQ.S     L3C2
+                 MOVE.W    #32,-(SP)
+                 MOVE.L    8(A6),-(SP)
+                 JSR       AppendChar(PC)
+                 BRA.S     L3CC
+L3C2             MOVE.W    D7,-(SP)
+                 MOVE.L    8(A6),-(SP)
+                 JSR       AppendDigit(PC)
+L3CC             MOVE.W    14(A6),D0
+                 EXT.L     D0
+                 DIVS.W    #10,D0
+                 SWAP      D0
+                 TST.W     D0
+                 MOVE.W    D0,-(SP)
+                 MOVE.L    8(A6),-(SP)
+                 JSR       AppendDigit(PC)
+                 MOVE.L    (SP)+,D7
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #8,SP
+                 JMP       (A0)
+FormatScore      LINK.W    A6,#-262
+                 MOVEM.L   D5-D7,-(SP)
+                 CLR.B     -256(A6)
+                 MOVE.B    8(A6),D0
+                 EXT.W     D0
+                 SUBQ.W    #8,D0
+                 BMI.W     L516
+                 CMPI.W    #6,D0
+                 BGT.W     L516
+                 LSL.W     #1,D0
+                 MOVE.W    FmtCaseTable(PC,D0.W),D0
+                 DC.W    $4EFB,$0000            ; JMP *+2(PC,D0.W): CASE dispatch
+FmtCaseTable     DC.W      L4C8-FmtCaseTable+2
+                 DC.W      L426-FmtCaseTable+2
+                 DC.W      L4C8-FmtCaseTable+2
+                 DC.W      L46E-FmtCaseTable+2
+                 DC.W      L4C8-FmtCaseTable+2
+                 DC.W      L426-FmtCaseTable+2
+                 DC.W      L504-FmtCaseTable+2
+L426             MOVE.B    11(A6),D0
+                 EXT.W     D0
+                 MOVE.W    D0,-(SP)
+                 MOVE.B    #1,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       Append2Digits(PC)
+                 MOVE.W    #58,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       AppendChar(PC)
+                 MOVE.B    12(A6),D0
+                 EXT.W     D0
+                 MOVE.W    D0,-(SP)
+                 CLR.W     -(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       Append2Digits(PC)
+                 MOVE.W    #46,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       AppendChar(PC)
+                 MOVE.B    13(A6),D0
+                 EXT.W     D0
+                 MOVE.W    D0,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       AppendDigit(PC)
+                 BRA.W     L516
+L46E             MOVE.W    12(A6),D0
+                 EXT.L     D0
+                 DIVS.W    #100,D0
+                 MOVE.W    D0,D7
+                 MOVE.W    12(A6),D0
+                 EXT.L     D0
+                 DIVS.W    #10,D0
+                 EXT.L     D0
+                 DIVS.W    #10,D0
+                 SWAP      D0
+                 TST.W     D0
+                 MOVE.W    D0,D6
+                 MOVE.W    12(A6),D0
+                 EXT.L     D0
+                 DIVS.W    #10,D0
+                 SWAP      D0
+                 TST.W     D0
+                 MOVE.W    D0,D5
+                 MOVE.W    D7,-(SP)
+                 MOVE.B    #1,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       Append2Digits(PC)
+                 MOVE.W    D6,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       AppendDigit(PC)
+                 MOVE.W    #46,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       AppendChar(PC)
+                 MOVE.W    D5,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       AppendDigit(PC)
+                 BRA.S     L516
+L4C8             MOVE.B    13(A6),D0
+                 EXT.W     D0
+                 EXT.L     D0
+                 DIVS.W    #10,D0
+                 MOVE.W    D0,-(SP)
+                 MOVE.B    #1,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       Append2Digits(PC)
+                 MOVE.W    #46,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       AppendChar(PC)
+                 MOVE.B    13(A6),D0
+                 EXT.W     D0
+                 EXT.L     D0
+                 DIVS.W    #10,D0
+                 SWAP      D0
+                 TST.W     D0
+                 MOVE.W    D0,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       AppendDigit(PC)
+                 BRA.S     L516
+L504             MOVE.B    13(A6),D0
+                 EXT.W     D0
+                 MOVE.W    D0,-(SP)
+                 MOVE.B    #1,-(SP)
+                 MOVE.L    A6,-(SP)
+                 JSR       Append2Digits(PC)
+L516             MOVEA.L   14(A6),A0
+                 LEA       -256(A6),A1
+                 MOVEQ     #64,D0
+L520             MOVE.L    (A1)+,(A0)+
+                 SUBQ.W    #1,D0
+                 BGT.S     L520
+                 MOVEM.L   (SP)+,D5-D7
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #6,SP
+                 JMP       (A0)
+DrawScore        LINK.W    A6,#-512
+                 PEA       -512(A6)
+                 MOVE.L    14(A6),-(SP)
+                 MOVE.B    12(A6),-(SP)
+                 JSR       FormatScore(PC)
+                 MOVEA.L   (SP)+,A0
+                 LEA       -256(A6),A1
+                 MOVEQ     #64,D0
+L54E             MOVE.L    (A0)+,(A1)+
+                 SUBQ.W    #1,D0
+                 BGT.S     L54E
+                 MOVE.W    10(A6),-(SP)
+                 MOVE.W    8(A6),-(SP)
+                 _MoveTo
+                 PEA       -256(A6)
+                 _DrawString
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDA.W    #10,SP
+                 JMP       (A0)
+
+; PROCEDURE DrawSpriteSaveUnder(v, h: INTEGER; save: Ptr; frame: Ptr; VAR bits: BitMap)
+; Draws a masked sprite frame {h-off, v-off, words, rows; image words; mask words} at
+; (h, v) + its offsets, clipped at row and column 0, bits.bounds.bottom and the right
+; edge (rowBytes), and saves what it covers into save:
+; {words-1 (-1 = nothing drawn), rows-1, screen address; the saved words}.
+; D4: bits 0-3 shift, bit 16 clipped on the left, bit 17 no trailing word.
+DrawSpriteSaveUnder
+                 LINK.W    A6,#0
+                 MOVEM.L   D2-D7/A2-A4,-(SP)
+                 MOVEA.L   8(A6),A4
+                 MOVEM.L   12(A6),A1/A3         ; A1 = frame, A3 = save buffer
+                 MOVEA.L   (A4),A0              ; A0 = bits.baseAddr
+                 MOVEM.W   (A1)+,D2-D3/D6-D7    ; h-off, v-off, words, rows
+                 MOVE.W    D6,D0                ; bytes of image = 2 * words * rows
+                 ADD.W     D0,D0
+                 MULU.W    D7,D0
+                 ADD.W     20(A6),D2            ; + h
+                 ADD.W     22(A6),D3            ; + v; above the top?
+                 BGE.S     L5A4
+                 MOVE.W    D6,D4
+                 ADD.W     D4,D4
+                 MULS.W    D3,D4
+                 SUBA.W    D4,A1                ; skip the clipped rows
+                 ADD.W     D3,D7
+                 BLE.S     L5E0
+                 CLR.W     D3
+L5A4             MOVE.W    10(A4),D4            ; bits.bounds.bottom
+                 SUB.W     D3,D4
+                 CMP.W     D4,D7
+                 BLE.S     L5B2
+                 MOVE.W    D4,D7
+                 BLE.S     L5E0
+L5B2             MOVE.W    D3,D1
+                 MULU.W    4(A4),D1             ; row address
+                 ADDA.L    D1,A0
+                 CLR.L     D4
+                 MOVE.W    D6,D5
+                 SWAP      D5
+                 MOVE.W    D2,D4                ; shift = h AND 15
+                 ANDI.W    #15,D4
+                 BNE.S     L5CC
+                 BSET      #17,D4               ; aligned: no trailing word
+L5CC             ASR.W     #4,D2                ; word column; left of the edge?
+                 BGE.S     L5E6
+                 BSET      #16,D4               ; clipped on the left
+                 SUBA.W    D2,A1
+                 SUBA.W    D2,A1
+                 ADD.W     D2,D6
+                 BLT.S     L5E0
+                 CLR.W     D2
+                 BRA.S     L5E6
+L5E0             MOVE.W    #-1,(A3)+            ; nothing visible: save.words := -1
+                 BRA.S     L63E
+L5E6             MOVE.W    4(A4),D1             ; bits.rowBytes
+                 MOVE.W    D1,D3
+                 ASR.W     #1,D1                ; words to the right edge
+                 SUB.W     D2,D1
+                 CMP.W     D1,D6
+                 BLT.S     L5FC
+                 BSET      #17,D4               ; clipped on the right: no trailing word
+                 MOVE.W    D1,D6
+                 BLE.S     L5E0
+L5FC             ADD.W     D2,D2
+                 ADDA.W    D2,A0
+                 MOVEA.L   A1,A2
+                 ADDA.W    D0,A2                ; A2 = mask
+                 MOVE.L    D5,D1
+                 SWAP      D1
+                 SUB.W     D6,D1
+                 MOVE.W    D1,D5
+                 ADD.W     D1,D5
+                 SUB.W     D6,D3
+                 SUB.W     D6,D3
+                 MOVE.W    D3,D2
+                 SUBQ.W    #1,D7
+                 MOVEM.W   D6-D7,(A3)           ; save header: words-1, rows-1
+                 MOVE.L    A0,4(A3)             ; screen address
+                 BTST      #17,D4
+                 BEQ.S     L626
+                 SUBQ.W    #1,(A3)              ; one word fewer saved
+L626             ADDQ.W    #8,A3
+                 SUBQ.W    #1,D6
+L62A             SWAP      D2
+                 SWAP      D5
+                 BSR.S     BlitRowMaskedSave    ; one row
+                 SWAP      D5
+                 SWAP      D2
+                 ADDA.W    D5,A1
+                 ADDA.W    D5,A2
+                 ADDA.W    D2,A0
+                 DBF       D7,L62A
+L63E             MOVEM.L   (SP)+,D2-D7/A2-A4
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDA.W    #16,SP
+                 JMP       (A0)
+
+; BlitRowMaskedSave: one row: dst := (dst AND NOT mask) OR image, old dst to (A3)+
+BlitRowMaskedSave
+                 MOVE.W    D6,D5
+                 CLR.L     D3
+                 BTST      #16,D4
+                 BEQ.S     L664
+                 MOVE.W    -2(A1),D3
+                 SWAP      D3
+                 MOVE.W    -2(A2),D3
+                 TST.W     D5
+                 BLT.S     L688
+L664             MOVE.L    D3,D0
+                 SWAP      D3
+                 MOVE.L    D3,D1
+                 MOVE.W    (A1)+,D0
+                 MOVE.W    (A2)+,D1
+                 MOVE.W    D0,D3
+                 SWAP      D3
+                 MOVE.W    D1,D3
+                 ROR.L     D4,D0
+                 ROR.L     D4,D1
+                 MOVE.W    (A0),D2
+                 MOVE.W    D2,(A3)+
+                 NOT.W     D1
+                 AND.W     D1,D2
+                 OR.W      D0,D2
+                 MOVE.W    D2,(A0)+
+                 DBF       D5,L664
+L688             BTST      #17,D4
+                 BNE.S     L6A8
+                 MOVE.L    D3,D0
+                 SWAP      D3
+                 MOVE.L    D3,D1
+                 CLR.W     D0
+                 CLR.W     D1
+                 ROR.L     D4,D0
+                 ROR.L     D4,D1
+                 MOVE.W    (A0),D2
+                 MOVE.W    D2,(A3)+
+                 NOT.W     D1
+                 AND.W     D1,D2
+                 OR.W      D0,D2
+                 MOVE.W    D2,(A0)
+L6A8             RTS
+
+; PROCEDURE RestoreSpriteBackgrounds(save: Ptr): put saved words back, row by row
+RestoreSpriteBackgrounds
+                 MOVE.L    (SP)+,D0
+                 MOVEA.L   (SP),A0
+                 MOVE.L    D0,(SP)
+                 MOVEM.L   D2-D3,-(SP)
+                 MOVEM.W   (A0)+,D0/D3          ; words-1, rows-1
+                 TST.W     D0
+                 BLT.S     L6D8                 ; -1: nothing to restore
+                 MOVEA.L   (A0)+,A1             ; screen address
+                 MOVE.W    D0,D1
+                 MOVE.W    $106.W,D2            ; ScreenRow
+                 SUB.W     D0,D2
+                 SUB.W     D0,D2
+                 SUBQ.W    #2,D2
+L6CA             MOVE.W    (A0)+,(A1)+          ; restore one word
+                 DBF       D0,L6CA
+                 ADDA.W    D2,A1
+                 MOVE.W    D1,D0
+                 DBF       D3,L6CA
+L6D8             MOVEM.L   (SP)+,D2-D3
+                 RTS
+
+; PROCEDURE DrawSprite(v, h: INTEGER; area: Ptr; frame: Ptr; VAR bits: BitMap)
+; Like DrawSpriteSaveUnder but opaque (no mask, nothing saved). It records the covered
+; area in area: {words-1, rows-1, first row, screen address} for FillPatternBlock.
+DrawSprite       LINK.W    A6,#0
+                 MOVEM.L   D2-D7/A2-A4,-(SP)
+                 MOVEA.L   8(A6),A4
+                 MOVEM.L   12(A6),A1/A3
+                 MOVEA.L   (A4),A0
+                 MOVEM.W   (A1)+,D2-D3/D6-D7
+                 ADD.W     20(A6),D2
+                 ADD.W     22(A6),D3
+                 MOVE.W    D3,4(A3)             ; area.firstRow := v + vOff (before clipping)
+                 BGE.S     L712
+                 MOVE.W    D6,D4
+                 ADD.W     D4,D4
+                 MULS.W    D3,D4
+                 SUBA.W    D4,A1
+                 ADD.W     D3,D7
+                 BLE.S     L74E
+                 CLR.W     D3
+L712             MOVE.W    10(A4),D4
+                 SUB.W     D3,D4
+                 CMP.W     D4,D7
+                 BLE.S     L720
+                 MOVE.W    D4,D7
+                 BLE.S     L74E
+L720             MOVE.W    D3,D1
+                 MULU.W    4(A4),D1
+                 ADDA.L    D1,A0
+                 CLR.L     D4
+                 MOVE.W    D6,D5
+                 SWAP      D5
+                 MOVE.W    D2,D4
+                 ANDI.W    #15,D4
+                 BNE.S     L73A
+                 BSET      #17,D4
+L73A             ASR.W     #4,D2
+                 BGE.S     L754
+                 BSET      #16,D4
+                 SUBA.W    D2,A1
+                 SUBA.W    D2,A1
+                 ADD.W     D2,D6
+                 BLT.S     L74E
+                 CLR.W     D2
+                 BRA.S     L754
+L74E             MOVE.W    #-1,(A3)+            ; nothing visible: area.words := -1
+                 BRA.S     L7A6
+L754             MOVE.W    4(A4),D1
+                 MOVE.W    D1,D3
+                 ASR.W     #1,D1
+                 SUB.W     D2,D1
+                 CMP.W     D1,D6
+                 BLT.S     L76A
+                 BSET      #17,D4
+                 MOVE.W    D1,D6
+                 BLE.S     L74E
+L76A             ADD.W     D2,D2
+                 ADDA.W    D2,A0
+                 MOVE.L    D5,D1
+                 SWAP      D1
+                 SUB.W     D6,D1
+                 MOVE.W    D1,D5
+                 ADD.W     D1,D5
+                 SUB.W     D6,D3
+                 SUB.W     D6,D3
+                 MOVE.W    D3,D2
+                 SUBQ.W    #1,D7
+                 MOVEM.W   D6-D7,(A3)
+                 MOVE.L    A0,6(A3)             ; area: screen address
+                 BTST      #17,D4
+                 BEQ.S     L790
+                 SUBQ.W    #1,(A3)
+L790             SUBQ.W    #1,D6
+L792             SWAP      D2
+                 SWAP      D5
+                 BSR.S     BlitRowOpaque
+                 SWAP      D5
+                 SWAP      D2
+                 ADDA.W    D5,A1
+                 ADDA.W    D5,A2
+                 ADDA.W    D2,A0
+                 DBF       D7,L792
+L7A6             MOVEM.L   (SP)+,D2-D7/A2-A4
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDA.W    #16,SP
+                 JMP       (A0)
+
+; BlitRowOpaque: one row, the image shifted into place
+BlitRowOpaque    MOVE.W    D6,D5
+                 CLR.L     D3
+                 BTST      #16,D4
+                 BEQ.S     L7CC
+                 MOVE.W    -2(A1),D3
+                 SWAP      D3
+                 MOVE.W    #-1,D3
+                 TST.W     D5
+                 BLT.S     L7F0
+L7CC             MOVE.L    D3,D0
+                 SWAP      D3
+                 MOVE.L    D3,D1
+                 MOVE.W    (A1)+,D0
+                 MOVE.W    #-1,D1
+                 MOVE.W    D0,D3
+                 SWAP      D3
+                 MOVE.W    D1,D3
+                 ROR.L     D4,D0
+                 ROR.L     D4,D1
+                 MOVE.W    (A0),D2
+                 NOT.W     D1
+                 AND.W     D1,D2
+                 OR.W      D0,D2
+                 MOVE.W    D2,(A0)+
+                 DBF       D5,L7CC
+L7F0             BTST      #17,D4
+                 BNE.S     L80E
+                 MOVE.L    D3,D0
+                 SWAP      D3
+                 MOVE.L    D3,D1
+                 CLR.W     D0
+                 CLR.W     D1
+                 ROR.L     D4,D0
+                 ROR.L     D4,D1
+                 MOVE.W    (A0),D2
+                 NOT.W     D1
+                 AND.W     D1,D2
+                 OR.W      D0,D2
+                 MOVE.W    D2,(A0)
+L80E             RTS
+
+; PROCEDURE FillPatternBlock(area: Ptr): erase an area recorded by DrawSprite with the
+; desk pattern; pattern row = (first row + i) AND 7. For a sprite clipped at the top the
+; stored first row is the unclipped one, so its pattern rows are out of phase (cosmetic).
+FillPatternBlock MOVE.L    (SP)+,D0
+                 MOVEA.L   (SP),A0
+                 MOVE.L    D0,(SP)
+                 MOVEM.L   D2-D6,-(SP)
+                 MOVEM.W   (A0)+,D0/D3-D4       ; words-1, rows-1, first row
+                 TST.W     D0
+                 BLT.S     L854                 ; -1: nothing to fill
+                 MOVEA.L   (A0)+,A1
+                 MOVE.W    D0,D1
+                 LEA       $A3C.W,A0            ; DeskPattern
+                 MOVE.W    $106.W,D2            ; ScreenRow
+                 SUB.W     D0,D2
+                 SUB.W     D0,D2
+                 SUBQ.W    #2,D2
+L834             ANDI.W    #7,D4                ; pattern row (first row + i) AND 7
+                 MOVE.B    0(A0,D4.W),D5        ; the pattern byte, doubled to a word
+                 MOVE.B    D5,D6
+                 ROL.W     #8,D5
+                 MOVE.B    D6,D5
+L842             MOVE.W    D5,(A1)+
+                 DBF       D0,L842
+                 ADDA.W    D2,A1
+                 MOVE.W    D1,D0
+                 ADDI.W    #1,D4
+                 DBF       D3,L834
+L854             MOVEM.L   (SP)+,D2-D6
+                 RTS
+
+; SetCrsrPin(VAR r: Rect), SetMousePos(h, v: INTEGER) - the two words read as one Point
+SetCrsrPin       MOVEA.L   4(SP),A0
+                 LEA       $834.W,A1            ; CrsrPin
+                 MOVE.L    (A0)+,(A1)+
+                 MOVE.L    (A0)+,(A1)+
+                 MOVEM.L   (SP)+,A0-A1
+                 JMP       (A0)
+SetMousePos      MOVE.L    4(SP),D0
+                 LEA       $828.W,A0            ; MTemp, RawMouse, Mouse := pt
+                 MOVE.L    D0,(A0)+
+                 MOVE.L    D0,(A0)+
+                 MOVE.L    D0,(A0)+
+                 MOVE.B    #1,$8CE.W            ; CrsrNew := 1: redraw the cursor
+                 MOVEM.L   (SP)+,A0-A1
+                 JMP       (A0)
+
+; PROCEDURE MoveActor(VAR motion: Motion; VAR flags: INTEGER)
+; Per axis (x, then y; 7 longs each: accel, vel, vmin, vmax, pos, pmin, pmax, 16.16):
+; vel := clamp(vel + accel), pos := clamp(pos + vel). flags in: bit 11 skip x, bit 10 skip
+; y, bit 9 bounce x, bit 8 bounce y (negate vel when pos hit a limit). flags out, low byte:
+; bit 0/1 y pos hit min/max, 2/3 y vel, 4/5 x pos, 6/7 x vel (docs/original_bugs.md 3.1).
+MoveActor        LINK.W    A6,#0
+                 MOVEM.L   D2-D7,-(SP)
+                 MOVEM.L   8(A6),A0-A1
+                 MOVE.W    (A0),D4              ; flags; clear the old hit bits
+                 CLR.B     D4
+                 BTST      #11,D4               ; skip x?
+                 BNE.S     L8C0
+                 MOVE.L    (A1)+,D0             ; x: vel := clamp(vel + accel)
+                 BSR.S     AddClamp
+                 BSR.S     AddClamp             ; pos := clamp(pos + vel)
+                 BTST      #9,D4                ; bounce x?
+                 BEQ.S     L8B6
+                 MOVE.B    D4,D0
+                 ANDI.W    #3,D0
+                 BEQ.S     L8B6
+                 NEG.L     -24(A1)              ; vel := -vel
+L8B6             BTST      #10,D4               ; skip y?
+                 BEQ.S     L8C4
+                 ASL.B     #4,D4                ; x hit bits to 4..7
+                 BRA.S     L8DC
+L8C0             ADDA.W    #28,A1               ; skip the x axis (7 longs)
+L8C4             MOVE.L    (A1)+,D0             ; y: vel := clamp(vel + accel)
+                 BSR.S     AddClamp
+                 BSR.S     AddClamp             ; pos := clamp(pos + vel)
+                 BTST      #8,D4                ; bounce y?
+                 BEQ.S     L8DC
+                 MOVE.B    D4,D0
+                 ANDI.W    #3,D0
+                 BEQ.S     L8DC
+                 NEG.L     -24(A1)              ; vel := -vel
+L8DC             MOVE.W    D4,(A0)              ; low byte := hit bits (bits 8-11 kept)
+                 MOVEM.L   (SP)+,D2-D7
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDA.W    #8,SP
+                 JMP       (A0)
+
+; AddClamp: D0 += (A1)+, clamped to the next two longs; written back; hit bits into D4
+AddClamp         ASL.B     #2,D4                ; make room for two hit bits
+                 MOVEM.L   (A1)+,D1-D3          ; value, min, max
+                 ADD.L     D1,D0
+                 CMP.L     D2,D0
+                 BGE.S     L8FE                 ; below min?
+                 MOVE.L    D2,D0
+                 BSET      #0,D4                ; hit min
+L8FE             CMP.L     D3,D0
+                 BLE.S     L908                 ; above max?
+                 MOVE.L    D3,D0
+                 BSET      #1,D4                ; hit max
+L908             MOVE.L    D0,-12(A1)           ; store the clamped value
+                 RTS
+
+; Compiled Pascal (Kernel.pas): dialogs, the state machine, turns
+OpenGameDialog   LINK.W    A6,#0
+                 CLR.B     -1149(A5)
+                 JSR       ShowMainPage(PC)
+                 PEA       -322(A5)
+                 JSR       SetCrsrPin(PC)
+                 LEA       -314(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 MOVE.B    8(A6),D0
+                 BEQ.S     L93C
+                 PEA       -970(A5)
+                 _BackPat
+                 PEA       -298(A5)
+                 _EraseRect
+L93C             CLR.L     -(SP)
+                 MOVE.W    10(A6),-(SP)
+                 CLR.L     -(SP)
+                 MOVEQ     #-1,D0
+                 MOVE.L    D0,-(SP)
+                 _GetNewDialog
+                 MOVE.L    (SP)+,-506(A5)
+                 _InitCursor
+                 UNLK      A6
+                 MOVE.L    (SP)+,(SP)
+                 RTS
+EndOfTurn        LINK.W    A6,#-2
+L95A             MOVE.B    -1149(A5),D0
+                 BEQ.S     L962
+                 BRA.S     L95A
+L962             MOVE.B    -508(A5),-507(A5)
+                 MOVE.W    #-17,-(SP)
+                 MOVE.W    (SP)+,$144.W
+                 MOVE.W    #-1,-(SP)
+                 CLR.W     -(SP)
+                 MOVE.L    (SP)+,D0
+                 _FlushEvents
+                 MOVE.B    -509(A5),D0
+                 BEQ.S     L98C
+                 MOVE.B    #1,-(SP)
+                 JSR       SetState(PC)
+                 BRA.W     LA2A
+L98C             MOVE.B    -510(A5),D0
+                 BEQ.S     L99E
+                 MOVE.B    #1,-(SP)
+                 MOVE.W    #600,-(SP)
+                 JSR       66(A5)               ; WaitTicksOrInput
+L99E             JSR       ShowMainPage(PC)
+                 MOVE.B    -516(A5),D0
+                 EXT.W     D0
+                 ADDQ.W    #1,D0
+                 MOVE.B    D0,-516(A5)
+                 MOVE.B    -516(A5),D0
+                 CMP.B     -515(A5),D0
+                 BGT.S     L9BA
+                 BRA.S     LA2A
+L9BA             MOVE.B    #1,-516(A5)
+                 MOVE.B    -518(A5),D0
+                 EXT.W     D0
+                 ADDQ.W    #1,D0
+                 MOVE.B    D0,-518(A5)
+                 MOVE.B    -518(A5),D0
+                 CMP.B     -517(A5),D0
+                 SLE       D0
+                 BGT.S     L9E0
+                 AND.B     -510(A5),D0
+                 BEQ.S     L9E0
+                 BRA.S     LA2A
+L9E0             MOVE.B    -510(A5),D0
+                 BEQ.S     L9F4
+                 MOVE.B    #1,-509(A5)
+                 MOVE.B    #1,-511(A5)
+                 BRA.S     LA1C
+L9F4             MOVE.W    #900,-(SP)
+                 CLR.W     -(SP)
+                 JSR       OpenGameDialog(PC)
+                 CLR.L     -(SP)
+                 PEA       -2(A6)
+                 _ModalDialog
+                 MOVE.L    -506(A5),-(SP)
+                 _DisposDialog
+                 _HideCursor
+                 CMPI.W    #1,-2(A6)
+                 SNE       D0
+                 NEG.B     D0
+                 MOVE.B    D0,-509(A5)
+LA1C             MOVE.B    -509(A5),D0
+                 BEQ.S     LA2A
+                 MOVE.B    #1,-(SP)
+                 JSR       SetState(PC)
+LA2A             UNLK      A6
+                 RTS
+EnterMainMenu    LINK.W    A6,#0
+                 CLR.B     -508(A5)
+                 MOVE.W    #300,-(SP)
+                 MOVE.B    #1,-(SP)
+                 JSR       OpenGameDialog(PC)
+                 UNLK      A6
+                 RTS
+SetState         LINK.W    A6,#-8
+                 CLR.B     -516(A5)
+                 MOVE.W    #-1,-(SP)
+                 CLR.W     -(SP)
+                 MOVE.L    (SP)+,D0
+                 _FlushEvents
+                 PEA       -88(A5)
+                 _SetCursor
+                 JSR       ShowMainPage(PC)
+                 LEA       -314(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 MOVE.B    8(A6),-508(A5)
+                 PEA       -970(A5)
+                 JSR       106(A5)              ; ClearBothPages
+                 MOVE.B    8(A6),D0
+                 EXT.W     D0
+                 BMI.W     LB0E
+                 CMPI.W    #14,D0
+                 BGT.W     LB0E
+                 LSL.W     #1,D0
+                 MOVE.W    SetStateCaseTable(PC,D0.W),D0
+                 DC.W    $4EFB,$0000            ; JMP *+2(PC,D0.W): CASE dispatch
+SetStateCaseTable
+                 DC.W      LAB2-SetStateCaseTable+2
+                 DC.W      LAB8-SetStateCaseTable+2
+                 DC.W      LAC0-SetStateCaseTable+2
+                 DC.W      LABA-SetStateCaseTable+2
+                 DC.W      LAC6-SetStateCaseTable+2
+                 DC.W      LACC-SetStateCaseTable+2
+                 DC.W      LAD8-SetStateCaseTable+2
+                 DC.W      LADE-SetStateCaseTable+2
+                 DC.W      LAEA-SetStateCaseTable+2
+                 DC.W      LB0A-SetStateCaseTable+2
+                 DC.W      LB04-SetStateCaseTable+2
+                 DC.W      LAE4-SetStateCaseTable+2
+                 DC.W      LAFE-SetStateCaseTable+2
+                 DC.W      LAF0-SetStateCaseTable+2
+                 DC.W      LAD2-SetStateCaseTable+2
+LAB2             JSR       EnterMainMenu(PC)
+                 BRA.S     LB0E
+LAB8             BRA.S     LB0E
+LABA             JSR       778(A5)              ; EnterEventSelect (CODE 12)
+                 BRA.S     LB0E
+LAC0             JSR       882(A5)              ; EnterRegistration (CODE 19)
+                 BRA.S     LB0E
+LAC6             JSR       946(A5)              ; EnterWorldRecords (CODE 22)
+                 BRA.S     LB0E
+LACC             JSR       922(A5)              ; CheckWorldRecords (CODE 21)
+                 BRA.S     LB0E
+LAD2             JSR       930(A5)              ; ComputeMedalStandings (CODE 21)
+                 BRA.S     LB0E
+LAD8             JSR       794(A5)              ; EnterVolumeDialog (CODE 13)
+                 BRA.S     LB0E
+LADE             JSR       866(A5)              ; OpeningInit (CODE 18)
+                 BRA.S     LB0E
+LAE4             JSR       850(A5)              ; SkiJumpInit (CODE 17)
+                 BRA.S     LB0E
+LAEA             JSR       810(A5)              ; HotDogInit (CODE 14)
+                 BRA.S     LB0E
+LAF0             JSR       842(A5)              ; BobsledInit (CODE 16)
+                 LEA       842(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 BRA.S     LB0E
+LAFE             JSR       714(A5)              ; SkateInit (CODE 7)
+                 BRA.S     LB0E
+LB04             JSR       714(A5)              ; SkateInit (CODE 7)
+                 BRA.S     LB0E
+LB0A             JSR       826(A5)              ; BiathlonInit (CODE 15)
+LB0E             UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #2,SP
+                 JMP       (A0)
+RunMainMenu      LINK.W    A6,#-2
+LB1A             CLR.L     -(SP)
+                 PEA       -2(A6)
+                 _ModalDialog
+                 CMPI.W    #1,-2(A6)
+                 BEQ.S     LB1A
+                 MOVE.L    -506(A5),-(SP)
+                 _DisposDialog
+                 MOVE.W    -2(A6),D0
+                 SUBQ.W    #2,D0
+                 BMI.S     LBB0
+                 CMPI.W    #7,D0
+                 BGT.S     LBB0
+                 LSL.W     #1,D0
+                 MOVE.W    MenuCaseTable(PC,D0.W),D0
+                 DC.W    $4EFB,$0000            ; JMP *+2(PC,D0.W): CASE dispatch
+MenuCaseTable    DC.W      LB80-MenuCaseTable+2
+                 DC.W      LB8C-MenuCaseTable+2
+                 DC.W      LB9A-MenuCaseTable+2
+                 DC.W      LB74-MenuCaseTable+2
+                 DC.W      LB6A-MenuCaseTable+2
+                 DC.W      LB60-MenuCaseTable+2
+                 DC.W      LBA8-MenuCaseTable+2
+                 DC.W      LB58-MenuCaseTable+2
+LB58             MOVE.B    #1,-89(A5)
+                 BRA.S     LBB0
+LB60             MOVE.B    #7,-(SP)
+                 JSR       SetState(PC)
+                 BRA.S     LBB0
+LB6A             MOVE.B    #4,-(SP)
+                 JSR       SetState(PC)
+                 BRA.S     LBB0
+LB74             MOVE.B    #2,-(SP)
+                 CLR.W     -(SP)
+                 JSR       786(A5)              ; StartCompetition (CODE 12)
+                 BRA.S     LBB0
+LB80             CLR.W     -(SP)
+                 MOVE.B    #1,-(SP)
+                 JSR       786(A5)              ; StartCompetition (CODE 12)
+                 BRA.S     LBB0
+LB8C             MOVE.B    #1,-(SP)
+                 MOVE.B    #1,-(SP)
+                 JSR       786(A5)              ; StartCompetition (CODE 12)
+                 BRA.S     LBB0
+LB9A             MOVE.B    #2,-(SP)
+                 MOVE.B    #1,-(SP)
+                 JSR       786(A5)              ; StartCompetition (CODE 12)
+                 BRA.S     LBB0
+LBA8             MOVE.B    #6,-(SP)
+                 JSR       SetState(PC)
+LBB0             UNLK      A6
+                 RTS
+RunSequencer     LINK.W    A6,#-2
+                 MOVE.L    D7,-(SP)
+                 MOVE.B    -511(A5),D0
+                 BEQ.S     LBCA
+                 MOVE.B    #5,-(SP)
+                 JSR       SetState(PC)
+                 BRA.S     LC34
+LBCA             MOVE.W    -514(A5),D0
+                 MOVEQ     #0,D1
+                 CMP.W     D1,D0
+                 BEQ.S     LC2E
+                 CLR.B     D7
+                 BRA.S     LC28
+LBD8             EXT.W     D7
+                 MOVE.W    D7,D0
+                 BMI.S     LBF6
+                 DC.W    $B07C,$000F            ; CMP.W #15,D0
+                 BGT.S     LBF6
+                 LEA       -512(A5),A0
+                 MOVE.W    D0,D1
+                 LSR.W     #3,D1
+                 NEG.W     D1
+                 BTST      D0,-1(A0,D1.W)
+                 EORI.B    #4,CCR
+LBF6             BNE.S     LC26
+                 MOVE.W    -514(A5),-(SP)
+                 MOVE.W    #2,-(SP)
+                 EXT.W     D7
+                 MOVE.W    D7,-(SP)
+                 JSR       330(A5)              ; %_SING
+                 JSR       322(A5)              ; %_DIFF
+                 MOVE.W    #2,-(SP)
+                 JSR       306(A5)              ; %_ADJ
+                 MOVE.W    #2,-(SP)
+                 ADDQ.L    #2,SP
+                 MOVE.W    (SP)+,-514(A5)
+                 MOVE.B    D7,-(SP)
+                 JSR       SetState(PC)
+                 BRA.S     LC34
+LC26             ADDQ.B    #1,D7
+LC28             CMPI.B    #14,D7
+                 BLE.S     LBD8
+LC2E             CLR.W     -(SP)
+                 JSR       SetState(PC)
+LC34             MOVE.L    (SP)+,D7
+                 UNLK      A6
+                 RTS
+RunState         LINK.W    A6,#0
+                 LEA       642(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 MOVE.B    -508(A5),D0
+                 EXT.W     D0
+                 BMI.W     LCD0
+                 CMPI.W    #14,D0
+                 BGT.S     LCD0
+                 LSL.W     #1,D0
+                 MOVE.W    RunStateCaseTable(PC,D0.W),D0
+                 DC.W    $4EFB,$0000            ; JMP *+2(PC,D0.W): CASE dispatch
+RunStateCaseTable
+                 DC.W      LC7E-RunStateCaseTable+2
+                 DC.W      LC84-RunStateCaseTable+2
+                 DC.W      LC96-RunStateCaseTable+2
+                 DC.W      LC8A-RunStateCaseTable+2
+                 DC.W      LC9C-RunStateCaseTable+2
+                 DC.W      LC90-RunStateCaseTable+2
+                 DC.W      LCA2-RunStateCaseTable+2
+                 DC.W      LCA8-RunStateCaseTable+2
+                 DC.W      LCB4-RunStateCaseTable+2
+                 DC.W      LCCC-RunStateCaseTable+2
+                 DC.W      LCC6-RunStateCaseTable+2
+                 DC.W      LCAE-RunStateCaseTable+2
+                 DC.W      LCC0-RunStateCaseTable+2
+                 DC.W      LCBA-RunStateCaseTable+2
+                 DC.W      LC90-RunStateCaseTable+2
+LC7E             JSR       RunMainMenu(PC)
+                 BRA.S     LCD0
+LC84             JSR       RunSequencer(PC)
+                 BRA.S     LCD0
+LC8A             JSR       770(A5)              ; RunEventSelect (CODE 12)
+                 BRA.S     LCD0
+LC90             JSR       938(A5)              ; RunResultsDialog (CODE 21)
+                 BRA.S     LCD0
+LC96             JSR       890(A5)              ; RunRegistration (CODE 19)
+                 BRA.S     LCD0
+LC9C             JSR       954(A5)              ; RunWorldRecords (CODE 22)
+                 BRA.S     LCD0
+LCA2             JSR       802(A5)              ; RunVolumeDialog (CODE 13)
+                 BRA.S     LCD0
+LCA8             JSR       874(A5)              ; OpeningMain (CODE 18)
+                 BRA.S     LCD0
+LCAE             JSR       858(A5)              ; SkiJumpMain (CODE 17)
+                 BRA.S     LCD0
+LCB4             JSR       818(A5)              ; HotDogMain (CODE 14)
+                 BRA.S     LCD0
+LCBA             JSR       730(A5)              ; BobsledMain (CODE 8)
+                 BRA.S     LCD0
+LCC0             JSR       722(A5)              ; SkateMain (CODE 7)
+                 BRA.S     LCD0
+LCC6             JSR       722(A5)              ; SkateMain (CODE 7)
+                 BRA.S     LCD0
+LCCC             JSR       834(A5)              ; BiathlonMain (CODE 15)
+LCD0             LEA       858(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       722(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       834(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       818(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       730(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       770(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       874(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       938(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       890(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       954(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       802(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 LEA       658(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg
+                 UNLK      A6
+                 RTS
+CloseEventOverlay
+                 LINK.W    A6,#-10
+                 MOVE.L    D7,-(SP)
+                 JSR       386(A5)              ; StopSound (CODE 3)
+                 CLR.W     D7
+                 BRA.S     LD7E
+LD42             MOVE.L    D7,D0
+                 LEA       -360(A5),A0
+                 ASL.W     #2,D0
+                 MOVEM.L   D0/A0,-(SP)
+                 CLR.L     -(SP)
+                 JSR       42(A5)               ; GetAltScreenBase
+                 MOVE.L    (SP)+,D1
+                 MOVEM.L   (SP)+,D0/A0
+                 CMP.L     0(A0,D0.W),D1
+                 BLE.S     LD70
+                 MOVE.L    D7,D0
+                 LEA       -360(A5),A0
+                 ASL.W     #2,D0
+                 MOVE.L    0(A0,D0.W),-(SP)
+                 JSR       DisposPtrAnyZone(PC)
+LD70             MOVE.L    D7,D0
+                 LEA       -360(A5),A0
+                 ASL.W     #2,D0
+                 CLR.L     0(A0,D0.W)
+                 ADDQ.W    #1,D7
+LD7E             CMPI.W    #1,D7
+                 BLE.S     LD42
+                 MOVE.L    -326(A5),-(SP)
+                 JSR       DisposeSpriteSet(PC)
+                 MOVE.L    -330(A5),-(SP)
+                 JSR       DisposeSpriteSet(PC)
+                 MOVE.L    -334(A5),-(SP)
+                 JSR       218(A5)              ; HUnlock
+                 MOVE.L    -334(A5),-(SP)
+                 JSR       210(A5)              ; HPurge
+                 MOVE.W    8(A6),-(SP)
+                 JSR       ReleaseAllVEIN(PC)
+                 MOVE.L    -498(A5),-(SP)
+                 JSR       DisposPtrAnyZone(PC)
+                 MOVE.W    -500(A5),-(SP)
+                 _CloseResFile
+                 LEA       -314(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 LEA       -10(A6),A0
+                 LEA       -298(A5),A1
+                 MOVE.L    (A1)+,(A0)+
+                 MOVE.L    (A1)+,(A0)+
+                 PEA       -10(A6)
+                 _ClipRect
+                 LEA       -206(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 PEA       -10(A6)
+                 _ClipRect
+                 MOVE.L    (SP)+,D7
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #2,SP
+                 JMP       (A0)
+InitActor        LINK.W    A6,#-2
+                 MOVE.L    D7,-(SP)
+                 TST.L     -330(A5)
+                 BEQ.S     LE0C
+                 PEA       -352(A5)
+                 MOVE.W    8(A6),-(SP)
+                 MOVE.L    -330(A5),-(SP)
+                 MOVE.L    -326(A5),-(SP)
+                 JSR       698(A5)              ; SetAnimation (CODE 6)
+LE0C             PEA       -416(A5)
+                 MOVE.W    10(A6),-(SP)
+                 JSR       GetVEIN(PC)
+                 MOVE.W    12(A6),-(SP)
+                 CLR.W     -(SP)
+                 JSR       674(A5)              ; LoadLIMT (CODE 6)
+                 CLR.W     D7
+                 BRA.S     LE38
+LE26             MOVE.L    D7,D0
+                 LEA       -360(A5),A0
+                 ASL.W     #2,D0
+                 MOVEA.L   0(A0,D0.W),A0
+                 MOVE.B    #-1,(A0)
+                 ADDQ.W    #1,D7
+LE38             CMPI.W    #1,D7
+                 BLE.S     LE26
+                 MOVE.L    (SP)+,D7
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #6,SP
+                 JMP       (A0)
+BeginTurn        LINK.W    A6,#-14
+                 MOVEM.L   D6-D7/A3-A4,-(SP)
+                 JSR       ShowMainPage(PC)
+                 MOVE.B    #1,-1150(A5)
+                 MOVE.B    -508(A5),D0
+                 EXT.W     D0
+                 BMI.S     LE7A
+                 DC.W    $B07C,$000F            ; CMP.W #15,D0
+                 BGT.S     LE7A
+                 LEA       WaitForStart(PC),A0
+                 MOVE.W    D0,D1
+                 LSR.W     #3,D1
+                 NEG.W     D1
+                 BTST      D0,-1(A0,D1.W)
+                 EORI.B    #4,CCR
+LE7A             SEQ       D0
+                 NEG.B     D0
+                 MOVE.B    D0,D7
+                 MOVE.B    -516(A5),D0
+                 EXT.W     D0
+                 LEA       -842(A5),A0
+                 MULS.W    #36,D0
+                 LEA       0(A0,D0.W),A4
+                 CMPI.B    #1,-518(A5)
+                 BNE.S     LEAA
+                 MOVE.B    D7,D0
+                 BEQ.S     LEA2
+                 CLR.L     (A4)
+                 BRA.S     LEBE
+LEA2             MOVE.L    #6503177,(A4)
+                 BRA.S     LEBE
+LEAA             MOVE.L    (A4),D0
+                 CMP.L     4(A4),D0
+                 SLT       D0
+                 NEG.B     D0
+                 MOVE.B    D0,D6
+                 CMP.B     D7,D6
+                 BNE.S     LEBE
+                 MOVE.L    4(A4),(A4)
+LEBE             CLR.L     4(A4)
+                 LEA       -206(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 PEA       -190(A5)
+                 _ClipRect
+                 LEA       -314(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 PEA       -298(A5)
+                 _ClipRect
+                 PEA       -8(A6)
+                 CLR.W     -(SP)
+                 MOVE.W    #327,-(SP)
+                 MOVE.W    #300,-(SP)
+                 MOVE.W    #342,-(SP)
+                 _SetRect
+                 PEA       -8(A6)
+                 PEA       -962(A5)
+                 _FillRect
+                 MOVE.W    #11,-(SP)
+                 _TextMode
+                 MOVE.W    #10,-(SP)
+                 MOVE.W    #339,-(SP)
+                 _MoveTo
+                 MOVE.B    -516(A5),D0
+                 EXT.W     D0
+                 LEA       -842(A5),A0
+                 MULS.W    #36,D0
+                 PEA       8(A0,D0.W)
+                 _DrawString
+                 MOVE.W    #180,-(SP)
+                 MOVE.W    #339,-(SP)
+                 _MoveTo
+                 MOVE.B    -516(A5),D0
+                 EXT.W     D0
+                 LEA       -842(A5),A0
+                 MULS.W    #36,D0
+                 PEA       28(A0,D0.W)
+                 _DrawString
+                 CMPI.B    #1,-518(A5)
+                 BLE.S     LF68
+                 MOVE.B    -516(A5),D0
+                 EXT.W     D0
+                 LEA       -842(A5),A0
+                 MULS.W    #36,D0
+                 MOVE.L    0(A0,D0.W),-(SP)
+                 MOVE.B    -508(A5),-(SP)
+                 MOVE.W    #240,-(SP)
+                 MOVE.W    #339,-(SP)
+                 JSR       DrawScore(PC)
+LF68             MOVE.W    #9,-(SP)
+                 _TextMode
+                 LEA       -314(A5),A4
+                 PEA       2(A4)
+                 PEA       -204(A5)
+                 PEA       -8(A6)
+                 PEA       -8(A6)
+                 CLR.W     -(SP)
+                 CLR.L     -(SP)
+                 _CopyBits
+                 LEA       -314(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 CLR.L     -(SP)
+                 _NewRgn
+                 MOVEA.L   (SP)+,A3
+                 MOVE.L    A3,-(SP)
+                 PEA       -8(A6)
+                 _RectRgn
+                 MOVE.L    -286(A5),-(SP)
+                 MOVE.L    A3,-(SP)
+                 MOVE.L    A3,-(SP)
+                 _DiffRgn
+                 MOVE.L    A3,-(SP)
+                 _SetClip
+                 LEA       -206(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 MOVE.L    A3,-(SP)
+                 _SetClip
+                 MOVE.L    A3,-(SP)
+                 _DisposRgn
+                 MOVEM.L   (SP)+,D6-D7/A3-A4
+                 UNLK      A6
+                 RTS
+Lit_ScoreEvents  DC.B    $1D,$00
+WaitForStart     LINK.W    A6,#-124
+                 MOVEM.L   D6-D7,-(SP)
+                 CLR.W     -(SP)
+                 JSR       378(A5)              ; PlaySound (CODE 3)
+                 PEA       -14(A6)
+                 CLR.W     -(SP)
+                 MOVE.W    #327,-(SP)
+                 MOVE.W    #300,-(SP)
+                 MOVE.W    #342,-(SP)
+                 _SetRect
+                 LEA       -122(A6),A0
+                 MOVE.L    A0,-(SP)
+                 _OpenPort
+                 LEA       -122(A6),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 CLR.L     -(SP)
+                 _TickCount
+                 MOVE.L    (SP)+,D6
+                 CLR.B     D7
+L1000            CLR.L     -(SP)
+                 _TickCount
+                 CMP.L     (SP)+,D6
+                 BGE.S     L101A
+                 PEA       -14(A6)
+                 _InverRect
+                 MOVEQ     #40,D0
+                 ADD.L     D0,D6
+                 MOVE.L    D7,D0
+                 EORI.B    #1,D0
+                 MOVE.B    D0,D7
+L101A            CLR.W     -(SP)
+                 MOVE.W    #10,-(SP)
+                 PEA       -20(A5)
+                 JSR       250(A5)              ; OSEventAvail
+                 MOVE.B    (SP)+,D0
+                 BEQ.S     L1000
+                 MOVE.B    D7,D0
+                 BEQ.S     L1036
+                 PEA       -14(A6)
+                 _InverRect
+L1036            LEA       -122(A6),A0
+                 MOVE.L    A0,-(SP)
+                 _ClosePort
+                 JSR       386(A5)              ; StopSound (CODE 3)
+                 MOVEM.L   (SP)+,D6-D7
+                 UNLK      A6
+                 RTS
+                 END

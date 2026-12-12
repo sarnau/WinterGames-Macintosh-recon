@@ -1,0 +1,204 @@
+{
+ "source": "Biathlon Sect 400 \"B-map\"",
+ "last_index": 31,
+ "shooting_ranges": [
+  7,
+  14,
+  21,
+  28
+ ],
+ "sections": [
+  {
+   "screen": 0,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 1,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 2,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 3,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 4,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 5,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 6,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 7,
+   "type": 3,
+   "kind": "shooting",
+   "picture": "bShoot.pic"
+  },
+  {
+   "screen": 8,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 9,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 10,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 11,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 12,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 13,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 14,
+   "type": 3,
+   "kind": "shooting",
+   "picture": "bShoot.pic"
+  },
+  {
+   "screen": 15,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 16,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 17,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 18,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 19,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 20,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 21,
+   "type": 3,
+   "kind": "shooting",
+   "picture": "bShoot.pic"
+  },
+  {
+   "screen": 22,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 23,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 24,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 25,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 26,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 27,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  },
+  {
+   "screen": 28,
+   "type": 3,
+   "kind": "shooting",
+   "picture": "bShoot.pic"
+  },
+  {
+   "screen": 29,
+   "type": 2,
+   "kind": "downhill",
+   "picture": "bDown.pic"
+  },
+  {
+   "screen": 30,
+   "type": 1,
+   "kind": "uphill",
+   "picture": "bUp.pic"
+  },
+  {
+   "screen": 31,
+   "type": 0,
+   "kind": "flat",
+   "picture": "bFlat.pic"
+  }
+ ]
+}

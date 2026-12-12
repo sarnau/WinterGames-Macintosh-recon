@@ -1,0 +1,292 @@
+PROCEDURE HotDogInit;
+BEGIN
+OpenEventOverlay(OVL_HOT_DOG, TRUE, 'HotDog');
+LoadPicFile('HotDog.pic');
+UnloadSeg(@OpenEventOverlay)
+END;
+PROCEDURE HotDogCleanup;
+BEGIN
+UnloadSeg(@ShowJudgesScores);
+CloseEventOverlay(OVL_HOT_DOG)
+END;
+{$SC+}
+FUNCTION HotDogDrawFrame(tick: LongInt; doMove: BOOLEAN): BOOLEAN;
+VAR
+unused1: INTEGER;
+moveFlags: INTEGER;
+savedPort: GrafPtr;
+page: INTEGER;
+newAnim: -128..127;
+unused2: LongInt;
+BEGIN
+HotDogDrawFrame := FALSE;
+IF flipRequest THEN EXIT(HotDogDrawFrame);
+IF tick < nextFrameTick THEN EXIT(HotDogDrawFrame);
+BEGIN
+nextFrameTick := tick + 1;
+GetPort(savedPort);
+IF shownPage THEN
+BEGIN
+backPort := @screenPort; frontPort := @altPort; page := 0
+END
+ELSE
+BEGIN
+backPort := @altPort; frontPort := @screenPort; page := 1
+END;
+SetPort(backPort);
+RestoreSpriteBackgrounds(player.saveUnder[page]);
+WITH player DO WITH motion DO
+DrawSpriteSaveUnder(y.pos.int, x.pos.int, saveUnder[page],
+CurrentAnimFrame(anim)^, backPort^.portBits);
+flipRequest := TRUE;
+SetPort(savedPort);
+IF doMove THEN
+BEGIN
+moveFlags := MV_X_ONLY;
+MoveActor(player.motion, moveFlags);
+IF BAND(moveFlags, MV_X_AT_MAX) <> 0 THEN
+HotDogDrawFrame := TRUE;
+WITH ev DO WITH ev.hotdog DO
+BEGIN
+IF GroundHeightAt(player.motion) THEN
+IF phase < HDP_AIRBORNE THEN
+BEGIN
+phase := phase + 1;
+IF phase = HDP_LAUNCH THEN
+WITH player DO WITH motion.y.vel DO
+BEGIN
+frac := 0; int := -5
+END
+END;
+moveFlags := MV_Y_ONLY;
+MoveActor(player.motion, moveFlags);
+IF (phase = HDP_AIRBORNE) AND (BAND(moveFlags, MV_Y_AT_MAX) <> 0) THEN
+BEGIN
+WITH player DO WITH anim, aser^^ DO
+IF data[cursor] = 0 THEN
+BEGIN
+phase := HDP_LANDED;
+PlaySound(SND300_LANDING);
+newAnim := 10
+END
+ELSE
+BEGIN
+phase := HDP_CRASHED;
+PlaySound(snd300_1);
+IF curStunt >= hds_som1 THEN newAnim := 2 ELSE newAnim := 1
+END;
+releaseState := HDR_HELD;
+SetAnimation(player.anim, newAnim, animSet, spriteSet)
+END
+END
+END
+END
+END;
+PROCEDURE HotDogReadKeys;
+CONST
+releaseKeys = [65, 67, 68, 69, 81, 90];
+VAR
+key: INTEGER;
+unused: LongInt;
+BEGIN
+IF ev.hotdog.phase <> HDP_AIRBORNE THEN EXIT(HotDogReadKeys);
+IF NOT GetOSEvent(mDownMask + keyDownMask + keyUpMask, theEvent) THEN
+EXIT(HotDogReadKeys);
+BEGIN
+IF BAND(theEvent.modifiers, cmdKey) <> 0 THEN
+IF BAND(theEvent.message, charCodeMask) = 46 THEN
+eventDone := TRUE;
+IF eventDone THEN EXIT(HotDogReadKeys);
+BEGIN
+key := BAND(theEvent.message, $5F);
+CASE theEvent.what OF
+keyUp:
+IF key IN releaseKeys THEN
+IF (ev.hotdog.releaseState = HDR_HELD) AND ev.hotdog.atMarker THEN
+ev.hotdog.releaseState := HDR_CLEAN_RELEASE
+ELSE
+BEGIN
+ev.hotdog.releaseState := HDR_BAD_RELEASE;
+ev.hotdog.points := ev.hotdog.points - 14
+END;
+keyDown:
+CASE key OF
+81 : ev.hotdog.queuedStunt := hds_pos2;
+65 : ev.hotdog.queuedStunt := HDS_SOMERSAULT_A;
+90 : ev.hotdog.queuedStunt := hds_pos3;
+69 : ev.hotdog.queuedStunt := hds_pos1;
+68 : ev.hotdog.queuedStunt := hds_som1;
+67 : ev.hotdog.queuedStunt := HDS_POSE_C;
+OTHERWISE ev.hotdog.queuedStunt := HDS_NONE
+END
+END
+END
+END
+END;
+PROCEDURE HotDogStepStunt(tick: LongInt);
+VAR
+step: INTEGER;
+BEGIN
+WITH player DO WITH anim, aser^^ DO
+BEGIN
+IF tick < nextTick THEN EXIT(HotDogStepStunt);
+BEGIN
+IF BAND(flags, $80) <> 0 THEN step := 2 ELSE step := 1;
+cursor := cursor + step;
+IF cursor > last THEN
+IF ev.hotdog.phase = HDP_AIRBORNE THEN
+BEGIN
+ev.hotdog.curStunt := ev.hotdog.queuedStunt;
+SetAnimation(player.anim, ev.hotdog.curStunt, animSet, spriteSet);
+CASE ev.hotdog.curStunt OF
+hds_pos2, HDS_POSE_C: PlaySound(SND300_STUNT_POSE_QC);
+hds_som1, HDS_SOMERSAULT_A: PlaySound(snd300_2);
+hds_pos3, hds_pos1: PlaySound(snd30011)
+END;
+ev.hotdog.atMarker := FALSE;
+IF ev.hotdog.curStunt <> HDS_NONE THEN
+ev.hotdog.stuntCount[ev.hotdog.curStunt] := ev.hotdog.stuntCount[ev.hotdog.curStunt] + 1;
+ev.hotdog.queuedStunt := HDS_NONE
+END
+ELSE
+cursor := last;
+IF ev.hotdog.atMarker THEN
+IF (ev.hotdog.releaseState = HDR_HELD) OR (ev.hotdog.releaseState = HDR_OVER_HELD) THEN
+BEGIN
+cursor := cursor + data[cursor];
+IF ev.hotdog.curStunt < hds_som1 THEN
+ev.hotdog.releaseState := HDR_OVER_HELD
+ELSE
+ev.hotdog.stuntCount[ev.hotdog.curStunt] := ev.hotdog.stuntCount[ev.hotdog.curStunt] + 1
+END
+ELSE
+BEGIN
+cursor := cursor + 1;
+IF ev.hotdog.releaseState = HDR_CLEAN_RELEASE THEN
+cursor := cursor + step
+ELSE
+PlaySound(SND300_BAD_RELEASE);
+ev.hotdog.releaseState := HDR_HELD
+END;
+ev.hotdog.atMarker := FALSE;
+IF cursor + step < last THEN
+IF data[cursor + step] < 0 THEN
+ev.hotdog.atMarker := TRUE;
+IF step = 2 THEN
+nextTick := tick + data[cursor + 1]
+ELSE
+nextTick := tick + BAND(aser^^.delay, $FF)
+END
+END
+END;
+PROCEDURE HotDogSetupRun;
+VAR
+stunt: 3..8;
+BEGIN
+RestoreSpriteBackgrounds(player.saveUnder[1]);
+RestoreSpriteBackgrounds(player.saveUnder[0]);
+CopyAltPageToScreen;
+InitActor(300, 300, 9);
+ev.hotdog.releaseState := HDR_HELD;
+ev.hotdog.phase := HDP_WAIT_START;
+ev.hotdog.curStunt := HDS_NONE;
+ev.hotdog.queuedStunt := HDS_NONE;
+ev.hotdog.points := 0;
+FOR stunt := 3 TO 8 DO ev.hotdog.stuntCount[stunt] := 0;
+FlushEvents(everyEvent, 0);
+SetEventMask(mDownMask + keyDownMask + keyUpMask)
+END;
+PROCEDURE HotDogPlayRun;
+VAR
+now: LongInt;
+framesAtRightEdge: INTEGER;
+BEGIN
+framesAtRightEdge := 0;
+shownPage := TRUE;
+REPEAT
+IF HotDogDrawFrame(now, ev.hotdog.phase <> HDP_WAIT_START) THEN
+framesAtRightEdge := framesAtRightEdge + 1;
+IF ev.hotdog.phase = HDP_WAIT_START THEN
+BEGIN
+WaitForStart;
+ev.hotdog.phase := HDP_IN_RUN;
+PlaySound(SND300_RUN_START)
+END;
+HotDogReadKeys;
+now := TickCount;
+HotDogStepStunt(now)
+UNTIL eventDone OR (framesAtRightEdge > 6)
+END;
+PROCEDURE HotDogScore;
+VAR
+count: INTEGER;
+base: INTEGER;
+extraKinds: INTEGER;
+flips: INTEGER;
+poses: INTEGER;
+stunt: 3..8;
+total: INTEGER;
+finalTicks: LongInt;
+BEGIN
+IF eventDone THEN EXIT(HotDogScore);
+BEGIN
+IF ev.hotdog.phase <> HDP_CRASHED THEN
+BEGIN
+PlaySound(SND300_CHEER);
+poses := 0; flips := 0; extraKinds := 0; total := 0; base := 0;
+FOR stunt := 3 TO 8 DO
+BEGIN
+count := ev.hotdog.stuntCount[stunt];
+IF count > 0 THEN
+BEGIN
+IF total > 0 THEN extraKinds := extraKinds + 1;
+total := total + ev.hotdog.stuntCount[stunt];
+IF stunt < hds_som1 THEN poses := poses + count
+ELSE flips := flips + count
+END
+END;
+IF total = 1 THEN
+BEGIN
+IF flips = 0 THEN base := 62 ELSE base := 72
+END
+ELSE IF total > 1 THEN
+BEGIN
+IF (poses > 0) AND (flips > 0) THEN
+base := 100
+ELSE IF extraKinds > 0 THEN
+BEGIN
+IF flips >= 2 THEN base := 100 ELSE base := 96
+END
+ELSE
+BEGIN
+IF flips >= 2 THEN base := 92 ELSE base := 87
+END
+END
+ELSE
+base := 0;
+ev.hotdog.points := ev.hotdog.points + base;
+IF ev.hotdog.points > 100 THEN ev.hotdog.points := 100;
+IF ev.hotdog.points < 0 THEN ev.hotdog.points := 0;
+Delay(45, finalTicks)
+END
+ELSE
+ev.hotdog.points := 0;
+players[curPlayer].score.b3 := ShowJudgesScores(ev.hotdog.points, 20, 100);
+IF ev.hotdog.points >= 90 THEN
+PlaySound(SND300_CHEER)
+END
+END;
+PROCEDURE HotDogMain;
+VAR
+unused: LongInt;
+BEGIN
+eventDone := FALSE;
+REPEAT
+BeginTurn;
+HotDogSetupRun;
+HotDogPlayRun;
+HotDogScore;
+EndOfTurn
+UNTIL eventDone;
+HotDogCleanup
+END;

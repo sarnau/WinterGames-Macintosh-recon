@@ -1,0 +1,480 @@
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:38:10 11-Dec-87 
+
+    1       1 --   {$D-}
+    2       2 --   {$R-}
+    3       3 --   {$X-}
+    4       4 --   UNIT HotDog;
+    5       5 --   INTERFACE
+    6       6 --   CONST
+    7       7 --   ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+    8       8 --   ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+    9       9 --   ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+   10      10 --   ST_FINAL = 14;
+   11      11 --   everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+   12      12 --   TYPE
+   13      13 --   SignedByte = -128..127;
+   14      14 --   Ptr = ^SignedByte;
+   15      15 --   Handle = ^Ptr;
+   16      16 --   ProcPtr = Ptr;
+   17      17 --   Size = LongInt;
+   18      18 --   Str255 = STRING[255];
+   19      19 --   Str19 = STRING[19];
+   20      20 --   Str3 = STRING[3];
+   21      21 --   ResType = PACKED ARRAY [1..4] OF CHAR;
+   22      22 --   Pattern = PACKED ARRAY [0..7] OF 0..255;
+   23      23 --   Point = RECORD v, h: INTEGER END;
+   24      24 --   Rect = RECORD top, left, bottom, right: INTEGER END;
+   25      25 --   BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+   26      26 --   Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+   27      27 --   RgnPtr = ^Region;
+   28      28 --   RgnHandle = ^RgnPtr;
+   29      29 --   GrafPort = RECORD
+   30      30 --   device: INTEGER; portBits: BitMap; portRect: Rect;
+   31      31 --   visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+   32      32 --   pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+   33      33 --   txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+   34      34 --   fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+   35      35 --   picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+   36      36 --   END;
+   37      37 --   GrafPtr = ^GrafPort;
+   38      38 --   WindowPtr = GrafPtr;
+   39      39 --   DialogPtr = WindowPtr;
+   40      40 --   Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+   41      41 --   EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+   42      42 --   modifiers: INTEGER END;
+   43      43 --   StateID = 0..14;
+   44      44 --   StateSet = SET OF 0..15;
+   45      45 --   LongWords = RECORD CASE INTEGER OF
+   46      46 --   0: (all: LongInt);
+   47      47 --   1: (hi, lo: INTEGER);
+   48      48 --   2: (b0, b1, b2, b3: -128..127);
+   49      49 --   3: (c0, mins, secs, tenths: -128..127)
+   50      50 --   END;
+   51      51 --   PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+   52      52 --   flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+   53      53 --   ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+   54      54 --   ResPtr = ^ResRec;
+   55      55 --   ResList = ^ResPtr;
+   56      56 --   SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+   57      57 --   SpatPtr = ^SpatFrame;
+   58      58 --   SpatHandle = ^SpatPtr;
+   59      59 --   SpriteSavePtr = Ptr;
+   60      60 --   Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+   61      61 --   VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+   62      62 --   Motion = RECORD x, y: VeinAxis END;
+   63      63 --   MotionPtr = ^Motion;
+   64      64 --   MotionHandle = ^MotionPtr;
+   65      65 --   ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+   66      66 --   data: ARRAY [0..0] OF -128..127 END;
+   67      67 --   ASerPtr = ^ASerSeries;
+   68      68 --   ASerHandle = ^ASerPtr;
+   69      69 --   AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+   70      70 --   spin: ResList END;
+   71      71 --   GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+   72      72 --   anim: AnimState END;
+   73      73 --   HotDogVars = RECORD points: INTEGER; phase: -128..127; atMarker: BOOLEAN;
+   74      74 --   curStunt: -128..127; queuedStunt: -128..127; releaseState: -128..127;
+   75      75 --   stuntCount: ARRAY [3..8] OF -128..127 END;
+   76      76 --   EventVars = RECORD CASE INTEGER OF 8: (hotdog: HotDogVars) END;
+   77      77 --   VAR
+   78      78 --   players: ARRAY [1..8] OF PlayerRec;
+   79      79 --   attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+   80      80 --   pendingStates: StateSet;
+   81      81 --   compMode: 0..2;
+   82      82 --   showResults, competing, eventDone: BOOLEAN;
+   83      83 --   gameState, lastEvent: StateID;
+   84      84 --   curDialog: DialogPtr;
+   85      85 --   overlayRefNum: INTEGER;
+   86      86 --   frameUnpackBuf: SpatPtr;
+   87      87 --   player: GameObject;
+   88      88 --   sndTable: Handle;
+   89      89 --   animSet, spriteSet: ResList;
+   90      90 --   savedCrsrPin: Rect;
+   91      91 --   screenPort, altPort: GrafPort;
+   92      92 --   quitFlag: BOOLEAN;
+   93      93 --   watchCursor: Cursor;
+   94      94 --   theEvent: EventRecord;
+   95      95 --   shownPage: BOOLEAN;
+   96      96 --   flipRequest: BOOLEAN;
+   97      97 --   gray, black: Pattern;
+   98      98 --   ev: EventVars;
+   99      99 --   nextFrameTick: LongInt;
+  100     100 --   frontPort, backPort: GrafPtr;
+  101     101 --   PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+  102     102 --   PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+  103     103 --   PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+  104     104 --   PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+  105     105 --   PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+  106     106 --   PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+  107     107 --   PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+  108     108 --   PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+  109     109 --   PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+  110     110 --   PROCEDURE DrawString(s: Str255); INLINE $A884;
+  111     111 --   PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+  112     112 --   maskRgn: RgnHandle); INLINE $A8EC;
+  113     113 --   FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+  114     114 --   PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+  115     115 --   PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+  116     116 --   PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+  117     117 --   PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+  118     118 --   PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+  119     119 --   PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+  120     120 --   PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+  121     121 --   PROCEDURE InitCursor; INLINE $A850;
+  122     122 --   PROCEDURE HideCursor; INLINE $A852;
+  123     123 --   PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+  124     124 --   FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+  125     125 --   INLINE $A97C;
+  126     126 --   PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+  127     127 --   PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+  128     128 --   FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+  129     129 --   FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+  130     130 --   FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+  131     131 --   PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+  132     132 --   PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+  133     133 --   PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+  134     134 --   PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+  135     135 --   FUNCTION TickCount: LongInt; INLINE $A975;
+  136     136 --   PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+  137     137 --   PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+  138     138 --   IMPLEMENTATION
+  139     139 --   CONST OVL_HOT_DOG = 300;
+  140     140 --   HDP_WAIT_START = 0; HDP_IN_RUN = 1; HDP_RAMP = 2; HDP_LAUNCH = 3;
+  141     141 --   HDP_AIRBORNE = 4; HDP_LANDED = 5; HDP_CRASHED = 6;
+  142     142 --   HDS_NONE = 0; hds_pos2 = 3; hds_pos3 = 4; HDS_POSE_C = 5; hds_pos1 = 6;
+  143     143 --   hds_som1 = 7; HDS_SOMERSAULT_A = 8;
+  144     144 --   HDR_HELD = 0; HDR_BAD_RELEASE = 1; HDR_CLEAN_RELEASE = 2; HDR_OVER_HELD = 3;
+  145     145 --   snd30011 = 2; SND300_BAD_RELEASE = 3; SND300_STUNT_POSE_QC = 4;
+  146     146 --   snd300_2 = 5; SND300_CHEER = 6; SND300_LANDING = 7;
+  147     147 --   SND300_RUN_START = 8; snd300_1 = 9;
+  148     148 --   MV_Y_AT_MAX = $0002; MV_X_AT_MAX = $0020; MV_X_ONLY = $0400; MV_Y_ONLY = $0800;
+  149     149 --   mDownMask = 2; keyDownMask = 8; keyDown = 3; keyUp = 4;
+  150     150 --   cmdKey = 256; charCodeMask = $FF;
+  151     151 -- A PROCEDURE OpenEventOverlay(baseID: INTEGER; bigLists: BOOLEAN; s: Str255); EXTERNAL;
+  152     152 -- A PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+  153     153 -- A PROCEDURE CopyAltPageToScreen; EXTERNAL;
+  154     154 -- A PROCEDURE CloseEventOverlay(baseID: INTEGER); EXTERNAL;
+  155     155 -- A FUNCTION ShowJudgesScores(base, y, maxScore: INTEGER): INTEGER; EXTERNAL;
+  156     156 -- A PROCEDURE InitActor(limtID, veinID, anim: INTEGER); EXTERNAL;
+  157     157 -- A PROCEDURE SetAnimation(VAR anim: AnimState; animIndex: INTEGER; aninList, spinList: ResList); EXTERNAL;
+  158     158 -- A FUNCTION CurrentAnimFrame(VAR anim: AnimState): Handle; EXTERNAL;
+  159     159 -- A FUNCTION GroundHeightAt(VAR m: Motion): BOOLEAN; EXTERNAL;
+  160     160 -- A PROCEDURE RestoreSpriteBackgrounds(save: SpriteSavePtr); EXTERNAL;
+  161     161 -- A PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER); EXTERNAL;
+  162     162 -- A PROCEDURE DrawSpriteSaveUnder(v, h: INTEGER; save: SpriteSavePtr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+  163     163 -- A FUNCTION GetOSEvent(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN; EXTERNAL;
+  164     164 -- A PROCEDURE Delay(numTicks: LongInt; VAR finalTicks: LongInt); EXTERNAL;
+  165     165 -- A PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+  166     166 -- A PROCEDURE BeginTurn; EXTERNAL;
+  167     167 -- A PROCEDURE EndOfTurn; EXTERNAL;
+  168     168 -- A PROCEDURE WaitForStart; EXTERNAL;
+  169     169 -- A PROCEDURE GetPort(VAR port: GrafPtr); INLINE $A874;
+  170     170 --   {$I g1.text}
+  171  1    1 -- A PROCEDURE HotDogInit;
+  172  1    2 0- A BEGIN
+  173  1    3 --   OpenEventOverlay(OVL_HOT_DOG, TRUE, 'HotDog');
+  174  1    4 --   LoadPicFile('HotDog.pic');
+  175  1    5 --   UnloadSeg(@OpenEventOverlay)
+  176  1    6 -0 A END;
+  177  1    7 -- A PROCEDURE HotDogCleanup;
+  178  1    8 0- A BEGIN
+  179  1    9 --   UnloadSeg(@ShowJudgesScores);
+  180  1   10 --   CloseEventOverlay(OVL_HOT_DOG)
+  181  1   11 -0 A END;
+  182  1   12 --   {$SC+}
+  183  1   13 -- A FUNCTION HotDogDrawFrame(tick: LongInt; doMove: BOOLEAN): BOOLEAN;
+  184  1   14 --   VAR
+  185  1   15 --   unused1: INTEGER;
+  186  1   16 --   moveFlags: INTEGER;
+  187  1   17 --   savedPort: GrafPtr;
+  188  1   18 --   page: INTEGER;
+  189  1   19 --   newAnim: -128..127;
+  190  1   20 --   unused2: LongInt;
+  191  1   21 0- A BEGIN
+  192  1   22 --   HotDogDrawFrame := FALSE;
+  193  1   23 --   IF flipRequest THEN EXIT(HotDogDrawFrame);
+  194  1   24 --   IF tick < nextFrameTick THEN EXIT(HotDogDrawFrame);
+  195  1   25 1-   BEGIN
+  196  1   26 --   nextFrameTick := tick + 1;
+  197  1   27 --   GetPort(savedPort);
+  198  1   28 --   IF shownPage THEN
+  199  1   29 2-   BEGIN
+  200  1   30 --   backPort := @screenPort; frontPort := @altPort; page := 0
+  201  1   31 -2   END
+  202  1   32 --   ELSE
+  203  1   33 2-   BEGIN
+  204  1   34 --   backPort := @altPort; frontPort := @screenPort; page := 1
+  205  1   35 -2   END;
+  206  1   36 --   SetPort(backPort);
+  207  1   37 --   RestoreSpriteBackgrounds(player.saveUnder[page]);
+  208  1   38 --   WITH player DO WITH motion DO
+  209  1   39 --   DrawSpriteSaveUnder(y.pos.int, x.pos.int, saveUnder[page],
+  210  1   40 --   CurrentAnimFrame(anim)^, backPort^.portBits);
+  211  1   41 --   flipRequest := TRUE;
+  212  1   42 --   SetPort(savedPort);
+  213  1   43 --   IF doMove THEN
+  214  1   44 2-   BEGIN
+  215  1   45 --   moveFlags := MV_X_ONLY;
+  216  1   46 --   MoveActor(player.motion, moveFlags);
+  217  1   47 --   IF BAND(moveFlags, MV_X_AT_MAX) <> 0 THEN
+  218  1   48 --   HotDogDrawFrame := TRUE;
+  219  1   49 --   WITH ev DO WITH ev.hotdog DO
+  220  1   50 3-   BEGIN
+  221  1   51 --   IF GroundHeightAt(player.motion) THEN
+  222  1   52 --   IF phase < HDP_AIRBORNE THEN
+  223  1   53 4-   BEGIN
+  224  1   54 --   phase := phase + 1;
+  225  1   55 --   IF phase = HDP_LAUNCH THEN
+  226  1   56 --   WITH player DO WITH motion.y.vel DO
+  227  1   57 5-   BEGIN
+  228  1   58 --   frac := 0; int := -5
+  229  1   59 -5   END
+  230  1   60 -4   END;
+  231  1   61 --   moveFlags := MV_Y_ONLY;
+  232  1   62 --   MoveActor(player.motion, moveFlags);
+  233  1   63 --   IF (phase = HDP_AIRBORNE) AND (BAND(moveFlags, MV_Y_AT_MAX) <> 0) THEN
+  234  1   64 4-   BEGIN
+  235  1   65 --   WITH player DO WITH anim, aser^^ DO
+  236  1   66 --   IF data[cursor] = 0 THEN
+  237  1   67 5-   BEGIN
+  238  1   68 --   phase := HDP_LANDED;
+  239  1   69 --   PlaySound(SND300_LANDING);
+  240  1   70 --   newAnim := 10
+  241  1   71 -5   END
+  242  1   72 --   ELSE
+  243  1   73 5-   BEGIN
+  244  1   74 --   phase := HDP_CRASHED;
+  245  1   75 --   PlaySound(snd300_1);
+  246  1   76 --   IF curStunt >= hds_som1 THEN newAnim := 2 ELSE newAnim := 1
+  247  1   77 -5   END;
+  248  1   78 --   releaseState := HDR_HELD;
+  249  1   79 --   SetAnimation(player.anim, newAnim, animSet, spriteSet)
+  250  1   80 -4   END
+  251  1   81 -3   END
+  252  1   82 -2   END
+  253  1   83 -1   END
+  254  1   84 -0 A END;
+  255  1   85 -- A PROCEDURE HotDogReadKeys;
+  256  1   86 --   CONST
+  257  1   87 --   releaseKeys = [65, 67, 68, 69, 81, 90];
+  258  1   88 --   VAR
+  259  1   89 --   key: INTEGER;
+  260  1   90 --   unused: LongInt;
+  261  1   91 0- A BEGIN
+  262  1   92 --   IF ev.hotdog.phase <> HDP_AIRBORNE THEN EXIT(HotDogReadKeys);
+  263  1   93 --   IF NOT GetOSEvent(mDownMask + keyDownMask + keyUpMask, theEvent) THEN
+  264  1   94 --   EXIT(HotDogReadKeys);
+  265  1   95 1-   BEGIN
+  266  1   96 --   IF BAND(theEvent.modifiers, cmdKey) <> 0 THEN
+  267  1   97 --   IF BAND(theEvent.message, charCodeMask) = 46 THEN
+  268  1   98 --   eventDone := TRUE;
+  269  1   99 --   IF eventDone THEN EXIT(HotDogReadKeys);
+  270  1  100 2-   BEGIN
+  271  1  101 --   key := BAND(theEvent.message, $5F);
+  272  1  102 3-   CASE theEvent.what OF
+  273  1  103 --   keyUp:
+  274  1  104 --   IF key IN releaseKeys THEN
+  275  1  105 --   IF (ev.hotdog.releaseState = HDR_HELD) AND ev.hotdog.atMarker THEN
+  276  1  106 --   ev.hotdog.releaseState := HDR_CLEAN_RELEASE
+  277  1  107 --   ELSE
+  278  1  108 4-   BEGIN
+  279  1  109 --   ev.hotdog.releaseState := HDR_BAD_RELEASE;
+  280  1  110 --   ev.hotdog.points := ev.hotdog.points - 14
+  281  1  111 -4   END;
+  282  1  112 --   keyDown:
+  283  1  113 4-   CASE key OF
+  284  1  114 --   81 : ev.hotdog.queuedStunt := hds_pos2;
+  285  1  115 --   65 : ev.hotdog.queuedStunt := HDS_SOMERSAULT_A;
+  286  1  116 --   90 : ev.hotdog.queuedStunt := hds_pos3;
+  287  1  117 --   69 : ev.hotdog.queuedStunt := hds_pos1;
+  288  1  118 --   68 : ev.hotdog.queuedStunt := hds_som1;
+  289  1  119 --   67 : ev.hotdog.queuedStunt := HDS_POSE_C;
+  290  1  120 --   OTHERWISE ev.hotdog.queuedStunt := HDS_NONE
+  291  1  121 -4   END
+  292  1  122 -3   END
+  293  1  123 -2   END
+  294  1  124 -1   END
+  295  1  125 -0 A END;
+  296  1  126 -- A PROCEDURE HotDogStepStunt(tick: LongInt);
+  297  1  127 --   VAR
+  298  1  128 --   step: INTEGER;
+  299  1  129 0- A BEGIN
+  300  1  130 --   WITH player DO WITH anim, aser^^ DO
+  301  1  131 1-   BEGIN
+  302  1  132 --   IF tick < nextTick THEN EXIT(HotDogStepStunt);
+  303  1  133 2-   BEGIN
+  304  1  134 --   IF BAND(flags, $80) <> 0 THEN step := 2 ELSE step := 1;
+  305  1  135 --   cursor := cursor + step;
+  306  1  136 --   IF cursor > last THEN
+  307  1  137 --   IF ev.hotdog.phase = HDP_AIRBORNE THEN
+  308  1  138 3-   BEGIN
+  309  1  139 --   ev.hotdog.curStunt := ev.hotdog.queuedStunt;
+  310  1  140 --   SetAnimation(player.anim, ev.hotdog.curStunt, animSet, spriteSet);
+  311  1  141 4-   CASE ev.hotdog.curStunt OF
+  312  1  142 --   hds_pos2, HDS_POSE_C: PlaySound(SND300_STUNT_POSE_QC);
+  313  1  143 --   hds_som1, HDS_SOMERSAULT_A: PlaySound(snd300_2);
+  314  1  144 --   hds_pos3, hds_pos1: PlaySound(snd30011)
+  315  1  145 -4   END;
+  316  1  146 --   ev.hotdog.atMarker := FALSE;
+  317  1  147 --   IF ev.hotdog.curStunt <> HDS_NONE THEN
+  318  1  148 --   ev.hotdog.stuntCount[ev.hotdog.curStunt] := ev.hotdog.stuntCount[ev.hotdog.curStunt] + 1;
+  319  1  149 --   ev.hotdog.queuedStunt := HDS_NONE
+  320  1  150 -3   END
+  321  1  151 --   ELSE
+  322  1  152 --   cursor := last;
+  323  1  153 --   IF ev.hotdog.atMarker THEN
+  324  1  154 --   IF (ev.hotdog.releaseState = HDR_HELD) OR (ev.hotdog.releaseState = HDR_OVER_HELD) THEN
+  325  1  155 3-   BEGIN
+  326  1  156 --   cursor := cursor + data[cursor];
+  327  1  157 --   IF ev.hotdog.curStunt < hds_som1 THEN
+  328  1  158 --   ev.hotdog.releaseState := HDR_OVER_HELD
+  329  1  159 --   ELSE
+  330  1  160 --   ev.hotdog.stuntCount[ev.hotdog.curStunt] := ev.hotdog.stuntCount[ev.hotdog.curStunt] + 1
+  331  1  161 -3   END
+  332  1  162 --   ELSE
+  333  1  163 3-   BEGIN
+  334  1  164 --   cursor := cursor + 1;
+  335  1  165 --   IF ev.hotdog.releaseState = HDR_CLEAN_RELEASE THEN
+  336  1  166 --   cursor := cursor + step
+  337  1  167 --   ELSE
+  338  1  168 --   PlaySound(SND300_BAD_RELEASE);
+  339  1  169 --   ev.hotdog.releaseState := HDR_HELD
+  340  1  170 -3   END;
+  341  1  171 --   ev.hotdog.atMarker := FALSE;
+  342  1  172 --   IF cursor + step < last THEN
+  343  1  173 --   IF data[cursor + step] < 0 THEN
+  344  1  174 --   ev.hotdog.atMarker := TRUE;
+  345  1  175 --   IF step = 2 THEN
+  346  1  176 --   nextTick := tick + data[cursor + 1]
+  347  1  177 --   ELSE
+  348  1  178 --   nextTick := tick + BAND(aser^^.delay, $FF)
+  349  1  179 -2   END
+  350  1  180 -1   END
+  351  1  181 -0 A END;
+  352  1  182 -- A PROCEDURE HotDogSetupRun;
+  353  1  183 --   VAR
+  354  1  184 --   stunt: 3..8;
+  355  1  185 0- A BEGIN
+  356  1  186 --   RestoreSpriteBackgrounds(player.saveUnder[1]);
+  357  1  187 --   RestoreSpriteBackgrounds(player.saveUnder[0]);
+  358  1  188 --   CopyAltPageToScreen;
+  359  1  189 --   InitActor(300, 300, 9);
+  360  1  190 --   ev.hotdog.releaseState := HDR_HELD;
+  361  1  191 --   ev.hotdog.phase := HDP_WAIT_START;
+  362  1  192 --   ev.hotdog.curStunt := HDS_NONE;
+  363  1  193 --   ev.hotdog.queuedStunt := HDS_NONE;
+  364  1  194 --   ev.hotdog.points := 0;
+  365  1  195 --   FOR stunt := 3 TO 8 DO ev.hotdog.stuntCount[stunt] := 0;
+  366  1  196 --   FlushEvents(everyEvent, 0);
+  367  1  197 --   SetEventMask(mDownMask + keyDownMask + keyUpMask)
+  368  1  198 -0 A END;
+  369  1  199 -- A PROCEDURE HotDogPlayRun;
+  370  1  200 --   VAR
+  371  1  201 --   now: LongInt;
+  372  1  202 --   framesAtRightEdge: INTEGER;
+  373  1  203 0- A BEGIN
+  374  1  204 --   framesAtRightEdge := 0;
+  375  1  205 --   shownPage := TRUE;
+  376  1  206 1-   REPEAT
+  377  1  207 --   IF HotDogDrawFrame(now, ev.hotdog.phase <> HDP_WAIT_START) THEN
+  378  1  208 --   framesAtRightEdge := framesAtRightEdge + 1;
+  379  1  209 --   IF ev.hotdog.phase = HDP_WAIT_START THEN
+  380  1  210 2-   BEGIN
+  381  1  211 --   WaitForStart;
+  382  1  212 --   ev.hotdog.phase := HDP_IN_RUN;
+  383  1  213 --   PlaySound(SND300_RUN_START)
+  384  1  214 -2   END;
+  385  1  215 --   HotDogReadKeys;
+  386  1  216 --   now := TickCount;
+  387  1  217 --   HotDogStepStunt(now)
+  388  1  218 -1   UNTIL eventDone OR (framesAtRightEdge > 6)
+  389  1  219 -0 A END;
+  390  1  220 -- A PROCEDURE HotDogScore;
+  391  1  221 --   VAR
+  392  1  222 --   count: INTEGER;
+  393  1  223 --   base: INTEGER;
+  394  1  224 --   extraKinds: INTEGER;
+  395  1  225 --   flips: INTEGER;
+  396  1  226 --   poses: INTEGER;
+  397  1  227 --   stunt: 3..8;
+  398  1  228 --   total: INTEGER;
+  399  1  229 --   finalTicks: LongInt;
+  400  1  230 0- A BEGIN
+  401  1  231 --   IF eventDone THEN EXIT(HotDogScore);
+  402  1  232 1-   BEGIN
+  403  1  233 --   IF ev.hotdog.phase <> HDP_CRASHED THEN
+  404  1  234 2-   BEGIN
+  405  1  235 --   PlaySound(SND300_CHEER);
+  406  1  236 --   poses := 0; flips := 0; extraKinds := 0; total := 0; base := 0;
+  407  1  237 --   FOR stunt := 3 TO 8 DO
+  408  1  238 3-   BEGIN
+  409  1  239 --   count := ev.hotdog.stuntCount[stunt];
+  410  1  240 --   IF count > 0 THEN
+  411  1  241 4-   BEGIN
+  412  1  242 --   IF total > 0 THEN extraKinds := extraKinds + 1;
+  413  1  243 --   total := total + ev.hotdog.stuntCount[stunt];
+  414  1  244 --   IF stunt < hds_som1 THEN poses := poses + count
+  415  1  245 --   ELSE flips := flips + count
+  416  1  246 -4   END
+  417  1  247 -3   END;
+  418  1  248 --   IF total = 1 THEN
+  419  1  249 3-   BEGIN
+  420  1  250 --   IF flips = 0 THEN base := 62 ELSE base := 72
+  421  1  251 -3   END
+  422  1  252 --   ELSE IF total > 1 THEN
+  423  1  253 3-   BEGIN
+  424  1  254 --   IF (poses > 0) AND (flips > 0) THEN
+  425  1  255 --   base := 100
+  426  1  256 --   ELSE IF extraKinds > 0 THEN
+  427  1  257 4-   BEGIN
+  428  1  258 --   IF flips >= 2 THEN base := 100 ELSE base := 96
+  429  1  259 -4   END
+  430  1  260 --   ELSE
+  431  1  261 4-   BEGIN
+  432  1  262 --   IF flips >= 2 THEN base := 92 ELSE base := 87
+  433  1  263 -4   END
+  434  1  264 -3   END
+  435  1  265 --   ELSE
+  436  1  266 --   base := 0;
+  437  1  267 --   ev.hotdog.points := ev.hotdog.points + base;
+  438  1  268 --   IF ev.hotdog.points > 100 THEN ev.hotdog.points := 100;
+  439  1  269 --   IF ev.hotdog.points < 0 THEN ev.hotdog.points := 0;
+  440  1  270 --   Delay(45, finalTicks)
+  441  1  271 -2   END
+  442  1  272 --   ELSE
+  443  1  273 --   ev.hotdog.points := 0;
+  444  1  274 --   players[curPlayer].score.b3 := ShowJudgesScores(ev.hotdog.points, 20, 100);
+  445  1  275 --   IF ev.hotdog.points >= 90 THEN
+  446  1  276 --   PlaySound(SND300_CHEER)
+  447  1  277 -1   END
+  448  1  278 -0 A END;
+  449  1  279 -- A PROCEDURE HotDogMain;
+  450  1  280 --   VAR
+  451  1  281 --   unused: LongInt;
+  452  1  282 0- A BEGIN
+  453  1  283 --   eventDone := FALSE;
+  454  1  284 1-   REPEAT
+  455  1  285 --   BeginTurn;
+  456  1  286 --   HotDogSetupRun;
+  457  1  287 --   HotDogPlayRun;
+  458  1  288 --   HotDogScore;
+  459  1  289 --   EndOfTurn
+  460  1  290 -1   UNTIL eventDone;
+  461  1  291 --   HotDogCleanup
+  462  1  292 -0 A END;
+  463  1  293 --   
+  464  1  294 --   
+  465  1  295 --   
+  466  1  296 --   
+  467  1  297 --   
+  468  1  298 --   
+  469     171 --   END.
+  470     172 --   
+  471     173 --   
+  472     174 --   
+  473     175 --   
+  474     176 --   
+
+Elapsed time: 18.996 seconds.
+
+Compilation complete - no errors found.  474 lines.

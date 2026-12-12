@@ -1,0 +1,157 @@
+SndT 700  (386 bytes)
+
+Entry table (8 entries):
+  #0  8010  MUSIC  @0010
+  #1  00ae  EFFECT @00ae
+  #2  00c2  EFFECT @00c2
+  #3  00e2  EFFECT @00e2
+  #4  00fc  EFFECT @00fc
+  #5  0116  EFFECT @0116
+  #6  012c  EFFECT @012c
+  #7  0146  EFFECT @0146
+
+Entry #0: MUSIC (four-tone, records n1 n2 n3 dur; v3 drives voices 3+4)
+  0010: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0014: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0018: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  001c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0020: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0024: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0028: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  002c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0030: 07 07 07 0a     v1=G2(98.0Hz)     v2=G2(98.0Hz)     v3/4=G2(98.0Hz)     dur=10
+  0034: 07 0c 17 0a     v1=G2(98.0Hz)     v2=rest           v3/4=G3(196.0Hz)    dur=10
+  0038: 07 17 22 28     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=D4(293.6Hz)    dur=40
+  003c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0040: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0044: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0048: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  004c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0050: 07 07 0c 0a     v1=G2(98.0Hz)     v2=G2(98.0Hz)     v3/4=rest           dur=10
+  0054: 07 0c 1a 0a     v1=G2(98.0Hz)     v2=rest           v3/4=A#3(233.0Hz)   dur=10
+  0058: 07 1a 25 28     v1=G2(98.0Hz)     v2=A#3(233.0Hz)   v3/4=F4(349.2Hz)    dur=40
+  005c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0060: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0064: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0068: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  006c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0070: 07 07 0c 0a     v1=G2(98.0Hz)     v2=G2(98.0Hz)     v3/4=rest           dur=10
+  0074: 07 0c 23 0a     v1=G2(98.0Hz)     v2=rest           v3/4=D#4(311.1Hz)   dur=10
+  0078: 07 23 2a 28     v1=G2(98.0Hz)     v2=D#4(311.1Hz)   v3/4=A#4(466.1Hz)   dur=40
+  007c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0080: 07 07 0c 0a     v1=G2(98.0Hz)     v2=G2(98.0Hz)     v3/4=rest           dur=10
+  0084: 07 0c 28 0a     v1=G2(98.0Hz)     v2=rest           v3/4=G#4(415.2Hz)   dur=10
+  0088: 07 28 33 28     v1=G2(98.0Hz)     v2=G#4(415.2Hz)   v3/4=D#5(622.2Hz)   dur=40
+  008c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  0090: 07 07 0c 0a     v1=G2(98.0Hz)     v2=G2(98.0Hz)     v3/4=rest           dur=10
+  0094: 07 0c 27 0a     v1=G2(98.0Hz)     v2=rest           v3/4=G4(391.9Hz)    dur=10
+  0098: 07 27 32 3c     v1=G2(98.0Hz)     v2=G4(391.9Hz)    v3/4=D5(587.2Hz)    dur=60
+  009c: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  00a0: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  00a4: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  00a8: 07 17 07 14     v1=G2(98.0Hz)     v2=G3(196.0Hz)    v3/4=G2(98.0Hz)     dur=20
+  00ac: 85 4e           LOOP -> 0010 (forever)
+
+Entry #1: EFFECT (single voice, game VBL synth)
+  00ae: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  00b0: 83 00           MASK  = 0x00
+  00b2: 84 01           MASKDELTA +1 per tick
+  00b4: 81 c8 88 38     RAWRATE 0xc888 dur=56  (tone 68.09 Hz / noise clock 17432 Hz)
+  00b8: 80 ff ff 40     SLIDE  -192 (/65536 per tick, 8.16 rate units)
+  00bc: 81 c8 88 40     RAWRATE 0xc888 dur=64  (tone 68.09 Hz / noise clock 17432 Hz)
+  00c0: ff              END
+
+Entry #2: EFFECT (single voice, game VBL synth)
+  00c2: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  00c4: 83 00           MASK  = 0x00
+  00c6: 84 10           MASKDELTA +16 per tick
+  00c8: 81 88 88 08     RAWRATE 0x8888 dur=8  (tone 46.36 Hz / noise clock 11869 Hz)
+  00cc: 83 1a           MASK  = 0x1a
+  00ce: 84 00           MASKDELTA +0 per tick
+  00d0: 80 00 00 40     SLIDE  +64 (/65536 per tick, 8.16 rate units)
+  00d4: 81 28 88 fe     RAWRATE 0x2888 dur=254  (tone 13.76 Hz / noise clock 3523 Hz)
+  00d8: 80 ff ff c0     SLIDE  -64 (/65536 per tick, 8.16 rate units)
+  00dc: 81 68 88 fe     RAWRATE 0x6888 dur=254  (tone 35.50 Hz / noise clock 9087 Hz)
+  00e0: 85 08           LOOP -> 00d0 (forever)
+
+Entry #3: EFFECT (single voice, game VBL synth)
+  00e2: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  00e4: 83 00           MASK  = 0x00
+  00e6: 84 07           MASKDELTA +7 per tick
+  00e8: 80 00 09 99     SLIDE  +2457 (/65536 per tick, 8.16 rate units)
+  00ec: 81 28 88 0a     RAWRATE 0x2888 dur=10  (tone 13.76 Hz / noise clock 3523 Hz)
+  00f0: 83 2a           MASK  = 0x2a
+  00f2: 84 00           MASKDELTA +0 per tick
+  00f4: 82 00           SLIDE OFF
+  00f6: 81 88 88 40     RAWRATE 0x8888 dur=64  (tone 46.36 Hz / noise clock 11869 Hz)
+  00fa: ff              END
+
+Entry #4: EFFECT (single voice, game VBL synth)
+  00fc: 80 ff fc c0     SLIDE  -832 (/65536 per tick, 8.16 rate units)
+  0100: 10 0d           NOTE C3(130.8Hz)      dur=13
+  0102: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  0104: 83 45           MASK  = 0x45
+  0106: 81 77 88 22     RAWRATE 0x7788 dur=34  (tone 40.59 Hz / noise clock 10391 Hz)
+  010a: 84 ff           MASKDELTA -1 per tick
+  010c: 80 ff ff f0     SLIDE  -16 (/65536 per tick, 8.16 rate units)
+  0110: 81 77 88 44     RAWRATE 0x7788 dur=68  (tone 40.59 Hz / noise clock 10391 Hz)
+  0114: ff              END
+
+Entry #5: EFFECT (single voice, game VBL synth)
+  0116: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  0118: 83 00           MASK  = 0x00
+  011a: 84 40           MASKDELTA +64 per tick
+  011c: 81 37 88 04     RAWRATE 0x3788 dur=4  (tone 18.86 Hz / noise clock 4827 Hz)
+  0120: 84 f0           MASKDELTA -16 per tick
+  0122: 80 ff ff f0     SLIDE  -16 (/65536 per tick, 8.16 rate units)
+  0126: 81 37 88 0f     RAWRATE 0x3788 dur=15  (tone 18.86 Hz / noise clock 4827 Hz)
+  012a: ff              END
+
+Entry #6: EFFECT (single voice, game VBL synth)
+  012c: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  012e: 83 00           MASK  = 0x00
+  0130: 84 08           MASKDELTA +8 per tick
+  0132: 81 10 00 10     RAWRATE 0x1000 dur=16  (tone 5.43 Hz / noise clock 1391 Hz)
+  0136: 84 00           MASKDELTA +0 per tick
+  0138: 81 10 00 60     RAWRATE 0x1000 dur=96  (tone 5.43 Hz / noise clock 1391 Hz)
+  013c: 83 7f           MASK  = 0x7f
+  013e: 84 f9           MASKDELTA -7 per tick
+  0140: 81 10 00 10     RAWRATE 0x1000 dur=16  (tone 5.43 Hz / noise clock 1391 Hz)
+  0144: ff              END
+
+Entry #7: EFFECT (single voice, game VBL synth)
+  0146: 40 03           NOTE C6(1046.4Hz)     dur=3
+  0148: 0c 02           NOTE rest             dur=2
+  014a: 40 03           NOTE C6(1046.4Hz)     dur=3
+  014c: 0c 02           NOTE rest             dur=2
+  014e: 40 03           NOTE C6(1046.4Hz)     dur=3
+  0150: 0c 02           NOTE rest             dur=2
+  0152: 40 03           NOTE C6(1046.4Hz)     dur=3
+  0154: 0c 02           NOTE rest             dur=2
+  0156: 40 03           NOTE C6(1046.4Hz)     dur=3
+  0158: 0c 02           NOTE rest             dur=2
+  015a: 37 03           NOTE G5(783.9Hz)      dur=3
+  015c: 0c 02           NOTE rest             dur=2
+  015e: 40 03           NOTE C6(1046.4Hz)     dur=3
+  0160: 0c 02           NOTE rest             dur=2
+  0162: 37 03           NOTE G5(783.9Hz)      dur=3
+  0164: 0c 02           NOTE rest             dur=2
+  0166: 44 06           NOTE E6(1318.3Hz)     dur=6
+  0168: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  016a: 83 00           MASK  = 0x00
+  016c: 84 08           MASKDELTA +8 per tick
+  016e: 81 10 00 10     RAWRATE 0x1000 dur=16  (tone 5.43 Hz / noise clock 1391 Hz)
+  0172: 84 00           MASKDELTA +0 per tick
+  0174: 81 10 00 60     RAWRATE 0x1000 dur=96  (tone 5.43 Hz / noise clock 1391 Hz)
+  0178: 83 7f           MASK  = 0x7f
+  017a: 84 f9           MASKDELTA -7 per tick
+  017c: 81 10 00 10     RAWRATE 0x1000 dur=16  (tone 5.43 Hz / noise clock 1391 Hz)
+  0180: ff              END
+
+Bytes not reached from any entry:
+  00c1-00c1: 00
+  00fb-00fb: 00
+  0115-0115: 00
+  012b-012b: 00
+  0145-0145: 00
+  0181-0181: 00

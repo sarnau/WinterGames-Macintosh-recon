@@ -1,0 +1,625 @@
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      21:27:04 11-Dec-87 
+
+    1       1 --   {$D-}
+    2       2 --   {$R-}
+    3       3 --   {$X-}
+    4       4 --   UNIT SkiJump;
+    5       5 --   INTERFACE
+    6       6 --   CONST
+    7       7 --   ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+    8       8 --   ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+    9       9 --   ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+   10      10 --   ST_FINAL = 14;
+   11      11 --   everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+   12      12 --   TYPE
+   13      13 --   SignedByte = -128..127;
+   14      14 --   Ptr = ^SignedByte;
+   15      15 --   Handle = ^Ptr;
+   16      16 --   ProcPtr = Ptr;
+   17      17 --   Size = LongInt;
+   18      18 --   Str255 = STRING[255];
+   19      19 --   Str19 = STRING[19];
+   20      20 --   Str3 = STRING[3];
+   21      21 --   ResType = PACKED ARRAY [1..4] OF CHAR;
+   22      22 --   Pattern = PACKED ARRAY [0..7] OF 0..255;
+   23      23 --   Point = RECORD v, h: INTEGER END;
+   24      24 --   Rect = RECORD top, left, bottom, right: INTEGER END;
+   25      25 --   BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+   26      26 --   Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+   27      27 --   RgnPtr = ^Region;
+   28      28 --   RgnHandle = ^RgnPtr;
+   29      29 --   GrafPort = RECORD
+   30      30 --   device: INTEGER; portBits: BitMap; portRect: Rect;
+   31      31 --   visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+   32      32 --   pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+   33      33 --   txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+   34      34 --   fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+   35      35 --   picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+   36      36 --   END;
+   37      37 --   GrafPtr = ^GrafPort;
+   38      38 --   WindowPtr = GrafPtr;
+   39      39 --   DialogPtr = WindowPtr;
+   40      40 --   Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+   41      41 --   EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+   42      42 --   modifiers: INTEGER END;
+   43      43 --   StateID = 0..14;
+   44      44 --   StateSet = SET OF 0..15;
+   45      45 --   LongWords = RECORD CASE INTEGER OF
+   46      46 --   0: (all: LongInt);
+   47      47 --   1: (hi, lo: INTEGER);
+   48      48 --   2: (b0, b1, b2, b3: -128..127);
+   49      49 --   3: (c0, mins, secs, tenths: -128..127)
+   50      50 --   END;
+   51      51 --   PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+   52      52 --   flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+   53      53 --   ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+   54      54 --   ResPtr = ^ResRec;
+   55      55 --   ResList = ^ResPtr;
+   56      56 --   SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+   57      57 --   SpatPtr = ^SpatFrame;
+   58      58 --   SpatHandle = ^SpatPtr;
+   59      59 --   SpriteSavePtr = Ptr;
+   60      60 --   Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+   61      61 --   VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+   62      62 --   Motion = RECORD x, y: VeinAxis END;
+   63      63 --   MotionPtr = ^Motion;
+   64      64 --   MotionHandle = ^MotionPtr;
+   65      65 --   ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+   66      66 --   data: ARRAY [0..0] OF -128..127 END;
+   67      67 --   ASerPtr = ^ASerSeries;
+   68      68 --   ASerHandle = ^ASerPtr;
+   69      69 --   AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+   70      70 --   spin: ResList END;
+   71      71 --   GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+   72      72 --   anim: AnimState END;
+   73      73 --   Fix8 = RECORD CASE INTEGER OF 0: (all: INTEGER); 1: (int, frac: -128..127) END;
+   74      74 --   SkiJumpVars = RECORD hudNextTick, flightMoveTick, distAccum: LongInt; flightSpeed: Fix8;
+   75      75 --   screen, phase, wobbleDir: -128..127; attemptDone: BOOLEAN;
+   76      76 --   wobbleAmount, wobblePenalty, style, stickDir, latchedDir: -128..127;
+   77      77 --   floorSegChanged, onFloor: BOOLEAN; iconDirty: ARRAY [0..1] OF BOOLEAN;
+   78      78 --   hudSaveBuf: ARRAY [0..101] OF SignedByte; flightEnd: LongInt; unused, posture: -128..127 END;
+   79      79 --   EventVars = RECORD CASE INTEGER OF 11: (skijump: SkiJumpVars) END;
+   80      80 --   VAR
+   81      81 --   players: ARRAY [1..8] OF PlayerRec;
+   82      82 --   attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+   83      83 --   pendingStates: StateSet;
+   84      84 --   compMode: 0..2;
+   85      85 --   showResults, competing, eventDone: BOOLEAN;
+   86      86 --   gameState, lastEvent: StateID;
+   87      87 --   curDialog: DialogPtr;
+   88      88 --   overlayRefNum: INTEGER;
+   89      89 --   frameUnpackBuf: SpatPtr;
+   90      90 --   player: GameObject;
+   91      91 --   sndTable: Handle;
+   92      92 --   animSet, spriteSet: ResList;
+   93      93 --   savedCrsrPin: Rect;
+   94      94 --   screenPort, altPort: GrafPort;
+   95      95 --   quitFlag: BOOLEAN;
+   96      96 --   watchCursor: Cursor;
+   97      97 --   theEvent: EventRecord;
+   98      98 --   shownPage: BOOLEAN;
+   99      99 --   flipRequest: BOOLEAN;
+  100     100 --   gray, black: Pattern;
+  101     101 --   ev: EventVars;
+  102     102 --   iconObject: GameObject;
+  103     103 --   frontPort, backPort: GrafPtr;
+  104     104 --   white: Pattern;
+  105     105 --   PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+  106     106 --   PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+  107     107 --   PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+  108     108 --   PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+  109     109 --   PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+  110     110 --   PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+  111     111 --   PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+  112     112 --   PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+  113     113 --   PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+  114     114 --   PROCEDURE DrawString(s: Str255); INLINE $A884;
+  115     115 --   PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+  116     116 --   maskRgn: RgnHandle); INLINE $A8EC;
+  117     117 --   FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+  118     118 --   PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+  119     119 --   PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+  120     120 --   PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+  121     121 --   PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+  122     122 --   PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+  123     123 --   PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+  124     124 --   PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+  125     125 --   PROCEDURE InitCursor; INLINE $A850;
+  126     126 --   PROCEDURE HideCursor; INLINE $A852;
+  127     127 --   PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+  128     128 --   FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+  129     129 --   INLINE $A97C;
+  130     130 --   PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+  131     131 --   PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+  132     132 --   FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+  133     133 --   FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+  134     134 --   FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+  135     135 --   PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+  136     136 --   PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+  137     137 --   PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+  138     138 --   PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+  139     139 --   FUNCTION TickCount: LongInt; INLINE $A975;
+  140     140 --   PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+  141     141 --   PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+  142     142 --   IMPLEMENTATION
+  143     143 --   CONST OVL_SKI_JUMP = 700;
+  144     144 --   SJP_IN_RUN = 0; SJP_MISSED_TAKE_OFF = 1; SJP_TAKE_OFF = 2; SJP_FLIGHT = 3;
+  145     145 --   SJP_LANDED = 4; SJP_CRASHED = 6;
+  146     146 --   WOB_UP = 0; WOB_DOWN = 1; WOB_RIGHT = 2; WOB_LEFT = 3; WOB_NONE = 4;
+  147     147 --   STICK_NONE = 0; STICK_UP = 1; STICK_DOWN = 2; STICK_RIGHT = 3; STICK_LEFT = 4;
+  148     148 --   SND700_IN_RUN = 1; SND700_TAKE_OFF = 2; SND700_LANDING = 3; SND700_CRASH = 4;
+  149     149 --   SND700_MISSED_TAKE_OFF = 5; SND700_RESULT = 6; snd700_1 = 7;
+  150     150 --   MV_Y_AT_MAX = $0002; MV_X_AT_MAX = $0020; MV_X_ONLY = $0400; MV_Y_ONLY = $0800;
+  151     151 --   patOr = 9; patBic = 11;
+  152     152 -- A PROCEDURE OpenEventOverlay(baseID: INTEGER; bigLists: BOOLEAN; s: Str255); EXTERNAL;
+  153     153 -- A PROCEDURE CloseEventOverlay(baseID: INTEGER); EXTERNAL;
+  154     154 -- A PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+  155     155 -- A PROCEDURE SetDeskPattern(VAR pat: Pattern); EXTERNAL;
+  156     156 -- A FUNCTION NewPtrGapFirst(logicalSize: Size): Ptr; EXTERNAL;
+  157     157 -- A PROCEDURE DisposPtrAnyZone(p: Ptr); EXTERNAL;
+  158     158 -- A PROCEDURE InitActor(limtID, veinID, anim: INTEGER); EXTERNAL;
+  159     159 -- A PROCEDURE SetAnimation(VAR anim: AnimState; animIndex: INTEGER; aninList, spinList: ResList); EXTERNAL;
+  160     160 -- A PROCEDURE StepAnimation(VAR anim: AnimState; tick: LongInt); EXTERNAL;
+  161     161 -- A FUNCTION CurrentAnimFrame(VAR anim: AnimState): Handle; EXTERNAL;
+  162     162 -- A FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle; EXTERNAL;
+  163     163 -- A FUNCTION GroundHeightAt(VAR m: Motion): BOOLEAN; EXTERNAL;
+  164     164 -- A PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER); EXTERNAL;
+  165     165 -- A PROCEDURE RestoreSpriteBackgrounds(save: SpriteSavePtr); EXTERNAL;
+  166     166 -- A PROCEDURE drawspr1(v, h: INTEGER; save: SpriteSavePtr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+  167     167 -- A PROCEDURE DrawSprite(v, h: INTEGER; area: Ptr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+  168     168 -- A PROCEDURE FillPatternBlock(area: Ptr); EXTERNAL;
+  169     169 -- A PROCEDURE ResetMouseStick; EXTERNAL;
+  170     170 -- A FUNCTION ReadMouseStick: SignedByte; EXTERNAL;
+  171     171 -- A PROCEDURE DrawScore(value: LongInt; kind: SignedByte; h, v: INTEGER); EXTERNAL;
+  172     172 -- A FUNCTION FormatScore(score: LongWords; kind: StateID): Str255; EXTERNAL;
+  173     173 -- A PROCEDURE ShowMainPage; EXTERNAL;
+  174     174 -- A PROCEDURE CopyAltPageToScreen; EXTERNAL;
+  175     175 -- A PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+  176     176 -- A PROCEDURE BeginTurn; EXTERNAL;
+  177     177 -- A PROCEDURE EndOfTurn; EXTERNAL;
+  178     178 -- A PROCEDURE WaitForStart; EXTERNAL;
+  179     179 -- A PROCEDURE GetPort(VAR port: GrafPtr); INLINE $A874;
+  180     180 -- A FUNCTION Button: BOOLEAN; INLINE $A974;
+  181     181 -- A PROCEDURE FrameRect(r: Rect); INLINE $A8A1;
+  182     182 -- A PROCEDURE InsetRect(VAR r: Rect; dh, dv: INTEGER); INLINE $A8A9;
+  183     183 -- A PROCEDURE PenSize(width, height: INTEGER); INLINE $A89B;
+  184     184 --   {$I g1.text}
+  185  1    1 -- A PROCEDURE SkiJumpInit;
+  186  1    2 --   VAR
+  187  1    3 --   page: INTEGER;
+  188  1    4 0- A BEGIN
+  189  1    5 --   SetDeskPattern(white);
+  190  1    6 --   OpenEventOverlay(OVL_SKI_JUMP, TRUE, 'SkiJump');
+  191  1    7 --   FOR page := 0 TO 1 DO
+  192  1    8 --   iconObject.saveUnder[page] := NewPtrGapFirst(10)
+  193  1    9 -0 A END;
+  194  1   10 -- A PROCEDURE SkiJumpCleanup;
+  195  1   11 --   VAR
+  196  1   12 --   page: INTEGER;
+  197  1   13 0- A BEGIN
+  198  1   14 --   CloseEventOverlay(OVL_SKI_JUMP);
+  199  1   15 --   FOR page := 0 TO 1 DO
+  200  1   16 --   DisposPtrAnyZone(iconObject.saveUnder[page])
+  201  1   17 -0 A END;
+  202  1   18 --   {$SC+}
+  203  1   19 -- A FUNCTION SkiJumpDrawFrame: BOOLEAN;
+  204  1   20 --   VAR
+  205  1   21 --   page: INTEGER;
+  206  1   22 --   yOff: INTEGER;
+  207  1   23 --   moveFlags: INTEGER;
+  208  1   24 --   xOff: INTEGER;
+  209  1   25 --   savedPort: GrafPtr;
+  210  1   26 0- A BEGIN
+  211  1   27 --   SkiJumpDrawFrame := FALSE;
+  212  1   28 --   WHILE flipRequest DO ;
+  213  1   29 --   GetPort(savedPort);
+  214  1   30 --   IF shownPage THEN
+  215  1   31 1-   BEGIN
+  216  1   32 --   backPort := @screenPort; frontPort := @altPort; page := 0
+  217  1   33 -1   END
+  218  1   34 --   ELSE
+  219  1   35 1-   BEGIN
+  220  1   36 --   backPort := @altPort; frontPort := @screenPort; page := 1
+  221  1   37 -1   END;
+  222  1   38 --   SetPort(backPort);
+  223  1   39 --   yOff := 0; xOff := 0;
+  224  1   40 --   IF ev.skijump.phase = SJP_FLIGHT THEN
+  225  1   41 1-   BEGIN
+  226  1   42 --   yOff := 7; xOff := 1
+  227  1   43 -1   END;
+  228  1   44 --   RestoreSpriteBackgrounds(player.saveUnder[page]);
+  229  1   45 --   WITH player DO WITH motion DO
+  230  1   46 --   drawspr1(y.pos.int - yOff, x.pos.int + xOff, saveUnder[page],
+  231  1   47 --   CurrentAnimFrame(anim)^, backPort^.portBits);
+  232  1   48 --   IF ev.skijump.screen = 1 THEN
+  233  1   49 1-   BEGIN
+  234  1   50 --   drawspr1(256, 352, @ev.skijump.hudSaveBuf,
+  235  1   51 --   GetSpriteFrame(spriteSet, 48)^, backPort^.portBits);
+  236  1   52 --   IF ev.skijump.iconDirty[page] THEN
+  237  1   53 2-   BEGIN
+  238  1   54 --   ev.skijump.iconDirty[page] := FALSE;
+  239  1   55 --   FillPatternBlock(iconObject.saveUnder[page]);
+  240  1   56 --   DrawSprite(38, 384, iconObject.saveUnder[page],
+  241  1   57 --   CurrentAnimFrame(iconObject.anim)^, backPort^.portBits)
+  242  1   58 -2   END;
+  243  1   59 --   DrawSprite(121, 384, @ev.skijump.hudSaveBuf,
+  244  1   60 --   GetSpriteFrame(spriteSet, ev.skijump.latchedDir + 49)^, backPort^.portBits)
+  245  1   61 -1   END;
+  246  1   62 --   flipRequest := TRUE;
+  247  1   63 --   SetPort(savedPort);
+  248  1   64 --   IF (ev.skijump.phase <> SJP_FLIGHT) OR (TickCount > ev.skijump.flightMoveTick) THEN
+  249  1   65 1-   BEGIN
+  250  1   66 --   moveFlags := MV_X_ONLY;
+  251  1   67 --   MoveActor(player.motion, moveFlags);
+  252  1   68 --   IF BAND(moveFlags, MV_X_AT_MAX) <> 0 THEN
+  253  1   69 --   SkiJumpDrawFrame := TRUE;
+  254  1   70 --   IF GroundHeightAt(player.motion) THEN
+  255  1   71 --   ev.skijump.floorSegChanged := TRUE;
+  256  1   72 --   moveFlags := MV_Y_ONLY;
+  257  1   73 --   MoveActor(player.motion, moveFlags)
+  258  1   74 -1   END;
+  259  1   75 --   ev.skijump.onFloor := BAND(moveFlags, MV_Y_AT_MAX) <> 0
+  260  1   76 -0 A END;
+  261  1   77 -- A PROCEDURE SkiJumpRestoreSprites;
+  262  1   78 0- A BEGIN
+  263  1   79 --   RestoreSpriteBackgrounds(player.saveUnder[1]);
+  264  1   80 --   RestoreSpriteBackgrounds(player.saveUnder[0])
+  265  1   81 -0 A END;
+  266  1   82 -- A PROCEDURE skijum51;
+  267  1   83 --   VAR
+  268  1   84 --   page: INTEGER;
+  269  1   85 0- A BEGIN
+  270  1   86 --   LoadPicFile('SkiJump.pic');
+  271  1   87 --   FOR page := 0 TO 1 DO
+  272  1   88 --   iconObject.saveUnder[page]^ := -1;
+  273  1   89 --   InitActor(700, 700, 0);
+  274  1   90 --   ev.skijump.screen := 0;
+  275  1   91 --   ev.skijump.phase := SJP_IN_RUN;
+  276  1   92 --   ev.skijump.distAccum := 0;
+  277  1   93 --   ev.skijump.flightSpeed.int := 60;
+  278  1   94 --   ev.skijump.flightSpeed.frac := 0;
+  279  1   95 --   ev.skijump.wobbleDir := WOB_NONE;
+  280  1   96 --   ev.skijump.wobbleAmount := 0;
+  281  1   97 --   ev.skijump.wobblePenalty := 0;
+  282  1   98 --   ev.skijump.style := 20;
+  283  1   99 --   ev.skijump.floorSegChanged := FALSE
+  284  1  100 -0 A END;
+  285  1  101 -- A PROCEDURE skijum11;
+  286  1  102 --   VAR
+  287  1  103 --   page: INTEGER;
+  288  1  104 0- A BEGIN
+  289  1  105 --   SkiJumpRestoreSprites;
+  290  1  106 --   LoadPicFile('SkiJump2.pic');
+  291  1  107 --   InitActor(701, 701, 1);
+  292  1  108 --   FOR page := 0 TO 1 DO
+  293  1  109 1-   BEGIN
+  294  1  110 --   iconObject.saveUnder[page]^ := -1;
+  295  1  111 --   ev.skijump.iconDirty[page] := TRUE
+  296  1  112 -1   END;
+  297  1  113 --   SetAnimation(iconObject.anim, 2, animSet, spriteSet);
+  298  1  114 --   ev.skijump.screen := 1;
+  299  1  115 --   ev.skijump.phase := SJP_FLIGHT;
+  300  1  116 --   ev.skijump.flightEnd := TickCount + 180;
+  301  1  117 --   ev.skijump.flightMoveTick := ev.skijump.flightEnd - 10;
+  302  1  118 --   ev.skijump.hudNextTick := 0;
+  303  1  119 --   ev.skijump.posture := 0;
+  304  1  120 --   ev.skijump.floorSegChanged := FALSE;
+  305  1  121 --   ev.skijump.latchedDir := STICK_NONE;
+  306  1  122 --   ResetMouseStick
+  307  1  123 -0 A END;
+  308  1  124 -- A PROCEDURE skijum21;
+  309  1  125 0- A BEGIN
+  310  1  126 --   IF ev.skijump.floorSegChanged THEN
+  311  1  127 --   StepAnimation(player.anim, $7FFFFFFF);
+  312  1  128 --   ev.skijump.floorSegChanged := FALSE;
+  313  1  129 --   WITH player DO WITH motion DO
+  314  1  130 --   IF x.pos.int > 378 THEN
+  315  1  131 --   IF x.pos.int > 425 THEN
+  316  1  132 1-   BEGIN
+  317  1  133 --   ev.skijump.phase := SJP_MISSED_TAKE_OFF;
+  318  1  134 --   x.accel.all := -$2000
+  319  1  135 -1   END
+  320  1  136 --   ELSE IF Button THEN
+  321  1  137 1-   BEGIN
+  322  1  138 --   ev.skijump.phase := SJP_TAKE_OFF;
+  323  1  139 --   PlaySound(SND700_TAKE_OFF);
+  324  1  140 --   y.accel.all := $1E00;
+  325  1  141 --   y.vel.all := -$1C000
+  326  1  142 -1   END
+  327  1  143 -0 A END;
+  328  1  144 -- A PROCEDURE SkiJumpTakeOffAir;
+  329  1  145 0- A BEGIN
+  330  1  146 --   IF player.motion.y.vel.int >= 0 THEN
+  331  1  147 --   SetAnimation(player.anim, 1, animSet, spriteSet)
+  332  1  148 -0 A END;
+  333  1  149 -- A PROCEDURE skijum12;
+  334  1  150 0- A BEGIN
+  335  1  151 --   IF ev.skijump.onFloor THEN
+  336  1  152 1-   BEGIN
+  337  1  153 --   ev.skijump.attemptDone := TRUE;
+  338  1  154 --   PlaySound(SND700_MISSED_TAKE_OFF)
+  339  1  155 -1   END
+  340  1  156 -0 A END;
+  341  1  157 -- A PROCEDURE SkiJumpLatchStickDir;
+  342  1  158 --   VAR
+  343  1  159 --   latched, stick: INTEGER;
+  344  1  160 0- A BEGIN
+  345  1  161 --   IF ev.skijump.stickDir = STICK_NONE THEN
+  346  1  162 --   EXIT(SkiJumpLatchStickDir);
+  347  1  163 --   IF ev.skijump.latchedDir = STICK_NONE THEN
+  348  1  164 --   ev.skijump.latchedDir := ev.skijump.stickDir
+  349  1  165 --   ELSE
+  350  1  166 1-   BEGIN
+  351  1  167 --   latched := ev.skijump.latchedDir - 1;
+  352  1  168 --   stick := ev.skijump.stickDir - 1;
+  353  1  169 --   IF BXOR(latched, stick) = 1 THEN
+  354  1  170 2-   BEGIN
+  355  1  171 --   ev.skijump.latchedDir := STICK_NONE;
+  356  1  172 --   ResetMouseStick
+  357  1  173 -2   END
+  358  1  174 --   ELSE
+  359  1  175 --   ev.skijump.latchedDir := ev.skijump.stickDir
+  360  1  176 -1   END
+  361  1  177 -0 A END;
+  362  1  178 -- A PROCEDURE skijump1;
+  363  1  179 --   VAR
+  364  1  180 --   delta, rel: INTEGER;
+  365  1  181 0- A BEGIN
+  366  1  182 --   SkiJumpLatchStickDir;
+  367  1  183 --   IF (ev.skijump.wobbleDir = WOB_NONE) OR (ev.skijump.latchedDir = STICK_NONE) THEN
+  368  1  184 --   EXIT(skijump1);
+  369  1  185 --   delta := ev.skijump.latchedDir - 1;
+  370  1  186 --   rel := ev.skijump.wobbleDir;
+  371  1  187 --   rel := BXOR(delta, rel);
+  372  1  188 1-   CASE rel OF
+  373  1  189 --   0: delta := 2;
+  374  1  190 --   1: delta := -3;
+  375  1  191 --   OTHERWISE delta := 0
+  376  1  192 -1   END;
+  377  1  193 --   ev.skijump.wobbleAmount := ev.skijump.wobbleAmount + delta;
+  378  1  194 --   IF ev.skijump.wobbleAmount < 0 THEN
+  379  1  195 1-   BEGIN
+  380  1  196 --   ev.skijump.wobbleAmount := 0;
+  381  1  197 --   ev.skijump.wobbleDir := WOB_NONE
+  382  1  198 -1   END;
+  383  1  199 --   IF ev.skijump.wobbleAmount > 123 THEN
+  384  1  200 --   ev.skijump.wobbleAmount := 120
+  385  1  201 -0 A END;
+  386  1  202 -- A PROCEDURE skijum31;
+  387  1  203 0- A BEGIN
+  388  1  204 --   ev.skijump.iconDirty[0] := TRUE;
+  389  1  205 --   ev.skijump.iconDirty[1] := TRUE
+  390  1  206 -0 A END;
+  391  1  207 -- A PROCEDURE skijum61;
+  392  1  208 --   VAR
+  393  1  209 --   newCursor, oldCursor: INTEGER;
+  394  1  210 0- A BEGIN
+  395  1  211 --   ev.skijump.posture := 0;
+  396  1  212 --   IF ev.skijump.wobbleAmount >= 15 THEN
+  397  1  213 --   ev.skijump.posture := (ev.skijump.wobbleAmount - 15) DIV 28 + 1;
+  398  1  214 --   IF ev.skijump.posture <> 0 THEN
+  399  1  215 1-   BEGIN
+  400  1  216 2-   CASE ev.skijump.wobbleDir OF
+  401  1  217 --   WOB_UP: newCursor := 0;
+  402  1  218 --   WOB_DOWN: newCursor := 8;
+  403  1  219 --   WOB_RIGHT: newCursor := 4;
+  404  1  220 --   WOB_LEFT: newCursor := 12;
+  405  1  221 --   OTHERWISE newCursor := 0
+  406  1  222 -2   END;
+  407  1  223 --   newCursor := newCursor + ev.skijump.posture
+  408  1  224 -1   END
+  409  1  225 --   ELSE
+  410  1  226 --   newCursor := 0;
+  411  1  227 --   oldCursor := player.anim.cursor;
+  412  1  228 --   player.anim.cursor := newCursor;
+  413  1  229 --   iconObject.anim.cursor := newCursor;
+  414  1  230 --   IF newCursor <> oldCursor THEN
+  415  1  231 --   skijum31
+  416  1  232 -0 A END;
+  417  1  233 -- A PROCEDURE SkiJumpUpdateDistance;
+  418  1  234 --   VAR
+  419  1  235 --   penalty: INTEGER;
+  420  1  236 --   drag: INTEGER;
+  421  1  237 --   distRect: Rect;
+  422  1  238 --   shifted: INTEGER;
+  423  1  239 0- A BEGIN
+  424  1  240 --   IF ev.skijump.flightSpeed.int > 28 THEN
+  425  1  241 1-   BEGIN
+  426  1  242 --   ev.skijump.distAccum := ev.skijump.distAccum + ev.skijump.flightSpeed.all;
+  427  1  243 --   penalty := ev.skijump.posture - 1;
+  428  1  244 --   IF penalty < 0 THEN
+  429  1  245 2-   BEGIN
+  430  1  246 --   penalty := 0;
+  431  1  247 --   IF ev.skijump.wobblePenalty > 0 THEN
+  432  1  248 3-   BEGIN
+  433  1  249 --   ev.skijump.style := ev.skijump.style - ev.skijump.wobblePenalty;
+  434  1  250 --   IF ev.skijump.style < 0 THEN ev.skijump.style := 0;
+  435  1  251 --   ev.skijump.wobblePenalty := 0;
+  436  1  252 --   ev.skijump.wobbleDir := WOB_NONE;
+  437  1  253 --   ev.skijump.wobbleAmount := 0
+  438  1  254 -3   END
+  439  1  255 -2   END
+  440  1  256 --   ELSE IF ev.skijump.wobblePenalty < penalty THEN
+  441  1  257 --   ev.skijump.wobblePenalty := penalty;
+  442  1  258 --   drag := 14;
+  443  1  259 --   IF ev.skijump.posture > 0 THEN
+  444  1  260 --   drag := penalty * 2 + 15;
+  445  1  261 --   ev.skijump.flightSpeed.all := ev.skijump.flightSpeed.all - drag
+  446  1  262 -1   END;
+  447  1  263 --   IF ev.skijump.hudNextTick < TickCount THEN
+  448  1  264 1-   BEGIN
+  449  1  265 --   ev.skijump.hudNextTick := TickCount + 10;
+  450  1  266 --   shifted := BSR(ev.skijump.distAccum, 8);
+  451  1  267 --   players[curPlayer].score.lo := shifted DIV 26;
+  452  1  268 --   SetPort(backPort);
+  453  1  269 --   SetRect(distRect, 424, 127, 488, 136);
+  454  1  270 --   FillRect(distRect, black);
+  455  1  271 --   TextMode(patBic);
+  456  1  272 --   DrawScore(players[curPlayer].score.all, ST_SKI_JUMP, 424, 136);
+  457  1  273 --   WITH backPort^ DO
+  458  1  274 --   CopyBits(portBits, frontPort^.portBits, distRect, distRect, srcCopy, NIL);
+  459  1  275 --   TextMode(patOr)
+  460  1  276 -1   END
+  461  1  277 -0 A END;
+  462  1  278 -- A PROCEDURE SkiJumpApplyWobble;
+  463  1  279 0- A BEGIN
+  464  1  280 --   IF ev.skijump.flightSpeed.int <= 44 THEN
+  465  1  281 --   EXIT(SkiJumpApplyWobble);
+  466  1  282 --   IF ev.skijump.wobbleDir = WOB_NONE THEN
+  467  1  283 --   ev.skijump.wobbleDir := BAND(TickCount, 3);
+  468  1  284 --   IF ev.skijump.wobbleAmount < 124 THEN
+  469  1  285 --   ev.skijump.wobbleAmount := ev.skijump.wobbleAmount + 1
+  470  1  286 -0 A END;
+  471  1  287 -- A PROCEDURE SkiJumpFlight;
+  472  1  288 0- A BEGIN
+  473  1  289 --   IF ev.skijump.flightEnd <= TickCount THEN
+  474  1  290 --   IF ev.skijump.flightSpeed.int <= 40 THEN
+  475  1  291 1-   BEGIN
+  476  1  292 --   IF player.anim.cursor = 0 THEN
+  477  1  293 2-   BEGIN
+  478  1  294 --   ev.skijump.phase := SJP_LANDED;
+  479  1  295 --   SetAnimation(player.anim, 5, animSet, spriteSet);
+  480  1  296 --   SetAnimation(iconObject.anim, 6, animSet, spriteSet);
+  481  1  297 --   PlaySound(SND700_LANDING);
+  482  1  298 --   player.motion.x.accel.all := $2000;
+  483  1  299 --   player.motion.x.vmax.all := $20000
+  484  1  300 -2   END
+  485  1  301 --   ELSE
+  486  1  302 2-   BEGIN
+  487  1  303 --   ev.skijump.phase := SJP_CRASHED;
+  488  1  304 --   SetAnimation(player.anim, 3, animSet, spriteSet);
+  489  1  305 --   SetAnimation(iconObject.anim, 4, animSet, spriteSet);
+  490  1  306 --   PlaySound(SND700_CRASH);
+  491  1  307 --   ev.skijump.style := ev.skijump.style - 18;
+  492  1  308 --   IF ev.skijump.style < 0 THEN ev.skijump.style := 0;
+  493  1  309 --   player.motion.x.accel.all := -640
+  494  1  310 -2   END;
+  495  1  311 --   EXIT(SkiJumpFlight)
+  496  1  312 -1   END;
+  497  1  313 --   skijump1;
+  498  1  314 --   skijum61;
+  499  1  315 --   SkiJumpUpdateDistance;
+  500  1  316 --   SkiJumpApplyWobble
+  501  1  317 -0 A END;
+  502  1  318 -- A PROCEDURE skijum41;
+  503  1  319 --   VAR
+  504  1  320 --   ticks: LongInt;
+  505  1  321 --   oldCursor: INTEGER;
+  506  1  322 0- A BEGIN
+  507  1  323 --   ticks := TickCount;
+  508  1  324 --   StepAnimation(player.anim, ticks);
+  509  1  325 --   WITH player.anim.aser^^ DO
+  510  1  326 --   IF ev.skijump.floorSegChanged THEN
+  511  1  327 --   player.anim.cursor := last;
+  512  1  328 --   WITH iconObject.anim DO
+  513  1  329 1-   BEGIN
+  514  1  330 --   oldCursor := cursor;
+  515  1  331 --   StepAnimation(iconObject.anim, ticks);
+  516  1  332 --   IF oldCursor <> cursor THEN
+  517  1  333 --   skijum31
+  518  1  334 -1   END;
+  519  1  335 --   IF ev.skijump.phase = SJP_CRASHED THEN
+  520  1  336 --   IF player.motion.x.vel.all = 0 THEN
+  521  1  337 --   ev.skijump.attemptDone := TRUE
+  522  1  338 -0 A END;
+  523  1  339 -- A PROCEDURE skijum22;
+  524  1  340 0- A BEGIN
+  525  1  341 --   ev.skijump.stickDir := ReadMouseStick;
+  526  1  342 1-   CASE ev.skijump.phase OF
+  527  1  343 --   SJP_IN_RUN: skijum21;
+  528  1  344 --   SJP_MISSED_TAKE_OFF: skijum12;
+  529  1  345 --   SJP_TAKE_OFF: SkiJumpTakeOffAir;
+  530  1  346 --   SJP_FLIGHT: SkiJumpFlight;
+  531  1  347 --   SJP_LANDED, SJP_CRASHED: skijum41
+  532  1  348 -1   END
+  533  1  349 -0 A END;
+  534  1  350 -- A PROCEDURE SkiJumpPlay;
+  535  1  351 0- A BEGIN
+  536  1  352 --   PlaySound(SND700_IN_RUN);
+  537  1  353 1-   REPEAT
+  538  1  354 --   ev.skijump.attemptDone := eventDone;
+  539  1  355 --   skijum22;
+  540  1  356 --   IF SkiJumpDrawFrame THEN
+  541  1  357 --   IF ev.skijump.screen = 0 THEN
+  542  1  358 --   skijum11
+  543  1  359 --   ELSE
+  544  1  360 --   ev.skijump.attemptDone := TRUE
+  545  1  361 -1   UNTIL ev.skijump.attemptDone
+  546  1  362 -0 A END;
+  547  1  363 -- A PROCEDURE SkiJumpScore;
+  548  1  364 --   VAR
+  549  1  365 --   dist: INTEGER;
+  550  1  366 --   unused: INTEGER;
+  551  1  367 --   score: LongWords;
+  552  1  368 --   box: Rect;
+  553  1  369 0- A BEGIN
+  554  1  370 --   IF eventDone OR (ev.skijump.phase = SJP_MISSED_TAKE_OFF) THEN
+  555  1  371 --   EXIT(SkiJumpScore);
+  556  1  372 --   ev.skijump.hudNextTick := 0;
+  557  1  373 --   SkiJumpUpdateDistance;
+  558  1  374 --   flipRequest := FALSE;
+  559  1  375 --   ShowMainPage;
+  560  1  376 --   SetPort(@screenPort);
+  561  1  377 --   SetRect(box, 36, 50, 230, 175);
+  562  1  378 --   InsetRect(box, -4, -4);
+  563  1  379 --   FillRect(box, white);
+  564  1  380 --   FrameRect(box);
+  565  1  381 --   InsetRect(box, 2, 2);
+  566  1  382 --   PenSize(2, 2);
+  567  1  383 --   FrameRect(box);
+  568  1  384 --   PenSize(1, 1);
+  569  1  385 --   score.all := 0;
+  570  1  386 --   dist := BSR(ev.skijump.distAccum, 8);
+  571  1  387 --   dist := dist DIV 26;
+  572  1  388 --   IF dist > 615 THEN
+  573  1  389 --   PlaySound(snd700_1)
+  574  1  390 --   ELSE
+  575  1  391 --   PlaySound(SND700_RESULT);
+  576  1  392 --   MoveTo(75, 73);
+  577  1  393 --   DrawString('Ski Jump Score');
+  578  1  394 --   score.lo := dist;
+  579  1  395 --   MoveTo(46, 98);
+  580  1  396 --   DrawString('Distance - ');
+  581  1  397 --   DrawString(FormatScore(score, ST_SKI_JUMP));
+  582  1  398 --   DrawString(' meters');
+  583  1  399 --   score.lo := dist * 3;
+  584  1  400 --   MoveTo(46, 118);
+  585  1  401 --   DrawString(FormatScore(score, ST_SKI_JUMP));
+  586  1  402 --   DrawString(' Distance Points');
+  587  1  403 --   MoveTo(50, 138);
+  588  1  404 --   score.lo := ev.skijump.style * 10;
+  589  1  405 --   DrawString(FormatScore(score, ST_SKI_JUMP));
+  590  1  406 --   DrawString(' Style Points');
+  591  1  407 --   MoveTo(46, 158);
+  592  1  408 --   score.lo := score.lo + dist * 3;
+  593  1  409 --   DrawString(FormatScore(score, ST_SKI_JUMP));
+  594  1  410 --   DrawString(' Total Points');
+  595  1  411 --   players[curPlayer].score.all := score.all
+  596  1  412 -0 A END;
+  597  1  413 -- A PROCEDURE SkiJumpMain;
+  598  1  414 0- A BEGIN
+  599  1  415 --   eventDone := FALSE;
+  600  1  416 1-   REPEAT
+  601  1  417 --   BeginTurn;
+  602  1  418 --   skijum51;
+  603  1  419 --   FlushEvents(everyEvent, 0);
+  604  1  420 --   eventDone := SkiJumpDrawFrame;
+  605  1  421 --   WaitForStart;
+  606  1  422 --   SkiJumpPlay;
+  607  1  423 --   SkiJumpScore;
+  608  1  424 --   EndOfTurn;
+  609  1  425 --   CopyAltPageToScreen
+  610  1  426 -1   UNTIL eventDone;
+  611  1  427 --   SkiJumpCleanup
+  612  1  428 -0 A END;
+  613  1  429 --   
+  614  1  430 --   
+  615     185 --   END.
+  616     186 --   
+  617     187 --   
+  618     188 --   
+  619     189 --   
+
+Elapsed time: 32.077 seconds.
+
+Compilation complete - no errors found.  619 lines.

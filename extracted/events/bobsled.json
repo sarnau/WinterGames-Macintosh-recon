@@ -1,0 +1,1950 @@
+{
+ "note": "Decoded by tools/bobsled_track.py; see docs/events.md (Bobsled).",
+ "track_length_frames": 358,
+ "segments": [
+  {
+   "index": 0,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 5,
+   "start": 0,
+   "length": 20,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 20,
+   "map": {
+    "type": "line",
+    "start": [
+     158.0,
+     319.0
+    ],
+    "end": [
+     117.0,
+     278.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 1,
+   "part": 4,
+   "kind": "curve (- severity)",
+   "repeat": 2,
+   "start": 20,
+   "length": 14,
+   "severity": [
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -1
+   ],
+   "max_severity": -2,
+   "map_steps": 14,
+   "map": {
+    "type": "arc",
+    "start": [
+     117.0,
+     278.0
+    ],
+    "centre": [
+     126.0,
+     271.0
+    ],
+    "step": 16
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 2,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 1,
+   "start": 34,
+   "length": 4,
+   "severity": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 4,
+   "map": {
+    "type": "line",
+    "start": [
+     118.0,
+     261.0
+    ],
+    "end": [
+     127.0,
+     256.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 3,
+   "part": 3,
+   "kind": "curve (+ severity)",
+   "repeat": 4,
+   "start": 38,
+   "length": 22,
+   "severity": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "max_severity": 2,
+   "map_steps": 22,
+   "map": {
+    "type": "arc",
+    "start": [
+     127.0,
+     256.0
+    ],
+    "centre": [
+     116.0,
+     244.0
+    ],
+    "step": -13
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 4,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 1,
+   "start": 60,
+   "length": 4,
+   "severity": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 4,
+   "map": {
+    "type": "line",
+    "start": [
+     121.0,
+     227.0
+    ],
+    "end": [
+     115.0,
+     225.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 5,
+   "part": 4,
+   "kind": "curve (- severity)",
+   "repeat": 0,
+   "start": 64,
+   "length": 6,
+   "severity": [
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "max_severity": -1,
+   "map_steps": 6,
+   "map": {
+    "type": "arc",
+    "start": [
+     115.0,
+     225.0
+    ],
+    "centre": [
+     113.0,
+     219.0
+    ],
+    "step": 36
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    9
+   ]
+  },
+  {
+   "index": 6,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 4,
+   "start": 70,
+   "length": 16,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 16,
+   "map": {
+    "type": "line",
+    "start": [
+     109.0,
+     222.0
+    ],
+    "end": [
+     81.0,
+     193.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 7,
+   "part": 3,
+   "kind": "curve (+ severity)",
+   "repeat": 1,
+   "start": 86,
+   "length": 10,
+   "severity": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "max_severity": 2,
+   "map_steps": 10,
+   "map": {
+    "type": "arc",
+    "start": [
+     81.0,
+     193.0
+    ],
+    "centre": [
+     53.0,
+     233.0
+    ],
+    "step": -8
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 8,
+   "part": 4,
+   "kind": "curve (- severity)",
+   "repeat": 2,
+   "start": 96,
+   "length": 14,
+   "severity": [
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -1
+   ],
+   "max_severity": -2,
+   "map_steps": 14,
+   "map": {
+    "type": "arc",
+    "start": [
+     56.0,
+     185.0
+    ],
+    "centre": [
+     56.0,
+     181.0
+    ],
+    "step": 32
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 9,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 4,
+   "start": 110,
+   "length": 16,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 16,
+   "map": {
+    "type": "line",
+    "start": [
+     56.0,
+     176.0
+    ],
+    "end": [
+     106.0,
+     176.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 10,
+   "part": 3,
+   "kind": "curve (+ severity)",
+   "repeat": 4,
+   "start": 126,
+   "length": 22,
+   "severity": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "max_severity": 2,
+   "map_steps": 22,
+   "map": {
+    "type": "arc",
+    "start": [
+     106.0,
+     176.0
+    ],
+    "centre": [
+     106.0,
+     167.0
+    ],
+    "step": -18
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 11,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 1,
+   "start": 148,
+   "length": 4,
+   "severity": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 4,
+   "map": {
+    "type": "line",
+    "start": [
+     106.0,
+     157.0
+    ],
+    "end": [
+     89.0,
+     156.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 12,
+   "part": 4,
+   "kind": "curve (- severity)",
+   "repeat": 4,
+   "start": 152,
+   "length": 22,
+   "severity": [
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -1
+   ],
+   "max_severity": -2,
+   "map_steps": 22,
+   "map": {
+    "type": "arc",
+    "start": [
+     89.0,
+     156.0
+    ],
+    "centre": [
+     89.0,
+     147.0
+    ],
+    "step": 21
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 13,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 4,
+   "start": 174,
+   "length": 16,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 16,
+   "map": {
+    "type": "line",
+    "start": [
+     94.0,
+     136.0
+    ],
+    "end": [
+     155.0,
+     136.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 14,
+   "part": 2,
+   "kind": "straight (alt. scenery)",
+   "repeat": 1,
+   "start": 190,
+   "length": 8,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 8,
+   "map": {
+    "type": "line",
+    "start": [
+     155.0,
+     136.0
+    ],
+    "end": [
+     177.0,
+     136.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "index": 15,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 3,
+   "start": 198,
+   "length": 12,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 12,
+   "map": {
+    "type": "line",
+    "start": [
+     177.0,
+     136.0
+    ],
+    "end": [
+     227.0,
+     136.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 16,
+   "part": 3,
+   "kind": "curve (+ severity)",
+   "repeat": 7,
+   "start": 210,
+   "length": 34,
+   "severity": [
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    1
+   ],
+   "max_severity": 2,
+   "map_steps": 34,
+   "map": {
+    "type": "arc",
+    "start": [
+     227.0,
+     136.0
+    ],
+    "centre": [
+     226.0,
+     119.0
+    ],
+    "step": -15
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 17,
+   "part": 4,
+   "kind": "curve (- severity)",
+   "repeat": 0,
+   "start": 244,
+   "length": 6,
+   "severity": [
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1
+   ],
+   "max_severity": -1,
+   "map_steps": 6,
+   "map": {
+    "type": "arc",
+    "start": [
+     212.0,
+     107.0
+    ],
+    "centre": [
+     193.0,
+     88.0
+    ],
+    "step": 16
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    9
+   ]
+  },
+  {
+   "index": 18,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 2,
+   "start": 250,
+   "length": 8,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 8,
+   "map": {
+    "type": "line",
+    "start": [
+     197.0,
+     115.0
+    ],
+    "end": [
+     174.0,
+     113.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 19,
+   "part": 4,
+   "kind": "curve (- severity)",
+   "repeat": 1,
+   "start": 258,
+   "length": 10,
+   "severity": [
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    -1
+   ],
+   "max_severity": -2,
+   "map_steps": 10,
+   "map": {
+    "type": "arc",
+    "start": [
+     174.0,
+     113.0
+    ],
+    "centre": [
+     174.0,
+     98.0
+    ],
+    "step": 16
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 20,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 4,
+   "start": 268,
+   "length": 16,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 16,
+   "map": {
+    "type": "line",
+    "start": [
+     161.0,
+     104.0
+    ],
+    "end": [
+     137.0,
+     70.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 21,
+   "part": 2,
+   "kind": "straight (alt. scenery)",
+   "repeat": 1,
+   "start": 284,
+   "length": 8,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 8,
+   "map": {
+    "type": "line",
+    "start": [
+     137.0,
+     70.0
+    ],
+    "end": [
+     125.0,
+     53.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "index": 22,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 3,
+   "start": 292,
+   "length": 12,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 12,
+   "map": {
+    "type": "line",
+    "start": [
+     125.0,
+     53.0
+    ],
+    "end": [
+     105.0,
+     23.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 23,
+   "part": 4,
+   "kind": "curve (- severity)",
+   "repeat": 4,
+   "start": 304,
+   "length": 22,
+   "severity": [
+    0,
+    -1,
+    -1,
+    -1,
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    -1
+   ],
+   "max_severity": -2,
+   "map_steps": 22,
+   "map": {
+    "type": "arc",
+    "start": [
+     105.0,
+     23.0
+    ],
+    "centre": [
+     124.0,
+     29.0
+    ],
+    "step": 12
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "index": 24,
+   "part": 1,
+   "kind": "straight",
+   "repeat": 6,
+   "start": 326,
+   "length": 24,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 24,
+   "map": {
+    "type": "line",
+    "start": [
+     136.0,
+     11.0
+    ],
+    "end": [
+     188.0,
+     58.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3,
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "index": 25,
+   "part": 0,
+   "kind": "finish straight",
+   "repeat": 1,
+   "start": 350,
+   "length": 8,
+   "severity": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "max_severity": 0,
+   "map_steps": 8,
+   "map": {
+    "type": "line",
+    "start": [
+     188.0,
+     58.0
+    ],
+    "end": [
+     227.0,
+     90.0
+    ]
+   },
+   "frames": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  }
+ ],
+ "part_records": {
+  "0": [
+   {
+    "picA": 1,
+    "picB": 0,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 2,
+    "picB": 1,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 3,
+    "picB": 2,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 4,
+    "picB": 3,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 5,
+    "picB": 0,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 6,
+    "picB": 1,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 7,
+    "picB": 2,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 0,
+    "picB": 3,
+    "severity": 0,
+    "b3": 0
+   }
+  ],
+  "1": [
+   {
+    "picA": 0,
+    "picB": 0,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 0,
+    "picB": 1,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 0,
+    "picB": 2,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 0,
+    "picB": 3,
+    "severity": 0,
+    "b3": 0
+   }
+  ],
+  "2": [
+   {
+    "picA": 8,
+    "picB": 0,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 9,
+    "picB": 1,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 10,
+    "picB": 2,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 11,
+    "picB": 3,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 12,
+    "picB": 0,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 13,
+    "picB": 1,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 14,
+    "picB": 2,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 15,
+    "picB": 3,
+    "severity": 0,
+    "b3": 0
+   }
+  ],
+  "3": [
+   {
+    "picA": 0,
+    "picB": 0,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 17,
+    "picB": 18,
+    "severity": 1,
+    "b3": 0
+   },
+   {
+    "picA": 17,
+    "picB": 19,
+    "severity": 1,
+    "b3": 0
+   },
+   {
+    "picA": 19,
+    "picB": 20,
+    "severity": 1,
+    "b3": 0
+   },
+   {
+    "picA": 19,
+    "picB": 21,
+    "severity": 1,
+    "b3": 0
+   },
+   {
+    "picA": 19,
+    "picB": 10,
+    "severity": 2,
+    "b3": 0
+   },
+   {
+    "picA": 19,
+    "picB": 11,
+    "severity": 2,
+    "b3": 0
+   },
+   {
+    "picA": 19,
+    "picB": 8,
+    "severity": 2,
+    "b3": 0
+   },
+   {
+    "picA": 19,
+    "picB": 9,
+    "severity": 2,
+    "b3": 0
+   },
+   {
+    "picA": 17,
+    "picB": 16,
+    "severity": 1,
+    "b3": 0
+   }
+  ],
+  "4": [
+   {
+    "picA": 0,
+    "picB": 0,
+    "severity": 0,
+    "b3": 0
+   },
+   {
+    "picA": 0,
+    "picB": 12,
+    "severity": -1,
+    "b3": 0
+   },
+   {
+    "picA": 0,
+    "picB": 13,
+    "severity": -1,
+    "b3": 0
+   },
+   {
+    "picA": 16,
+    "picB": 14,
+    "severity": -1,
+    "b3": 0
+   },
+   {
+    "picA": 16,
+    "picB": 15,
+    "severity": -1,
+    "b3": 0
+   },
+   {
+    "picA": 18,
+    "picB": 6,
+    "severity": -2,
+    "b3": 0
+   },
+   {
+    "picA": 18,
+    "picB": 7,
+    "severity": -2,
+    "b3": 0
+   },
+   {
+    "picA": 18,
+    "picB": 4,
+    "severity": -2,
+    "b3": 0
+   },
+   {
+    "picA": 18,
+    "picB": 5,
+    "severity": -2,
+    "b3": 0
+   },
+   {
+    "picA": 0,
+    "picB": 17,
+    "severity": -1,
+    "b3": 0
+   }
+  ]
+ },
+ "sled_header": {
+  "centre_index": 16,
+  "max_index": 32
+ },
+ "sled_table": [
+  {
+   "index": 0,
+   "dx": -50,
+   "dy": 0,
+   "frame": 0,
+   "steer_gain": 0
+  },
+  {
+   "index": 1,
+   "dx": -48,
+   "dy": 8,
+   "frame": 0,
+   "steer_gain": 0
+  },
+  {
+   "index": 2,
+   "dx": -46,
+   "dy": 8,
+   "frame": 0,
+   "steer_gain": 0
+  },
+  {
+   "index": 3,
+   "dx": -44,
+   "dy": 12,
+   "frame": 1,
+   "steer_gain": 0
+  },
+  {
+   "index": 4,
+   "dx": -42,
+   "dy": 16,
+   "frame": 1,
+   "steer_gain": 1
+  },
+  {
+   "index": 5,
+   "dx": -40,
+   "dy": 20,
+   "frame": 1,
+   "steer_gain": 2
+  },
+  {
+   "index": 6,
+   "dx": -37,
+   "dy": 24,
+   "frame": 1,
+   "steer_gain": 4
+  },
+  {
+   "index": 7,
+   "dx": -34,
+   "dy": 29,
+   "frame": 2,
+   "steer_gain": 6
+  },
+  {
+   "index": 8,
+   "dx": -32,
+   "dy": 33,
+   "frame": 2,
+   "steer_gain": 8
+  },
+  {
+   "index": 9,
+   "dx": -28,
+   "dy": 36,
+   "frame": 2,
+   "steer_gain": 10
+  },
+  {
+   "index": 10,
+   "dx": -25,
+   "dy": 38,
+   "frame": 3,
+   "steer_gain": 12
+  },
+  {
+   "index": 11,
+   "dx": -22,
+   "dy": 40,
+   "frame": 3,
+   "steer_gain": 14
+  },
+  {
+   "index": 12,
+   "dx": -19,
+   "dy": 42,
+   "frame": 3,
+   "steer_gain": 15
+  },
+  {
+   "index": 13,
+   "dx": -15,
+   "dy": 43,
+   "frame": 4,
+   "steer_gain": 15
+  },
+  {
+   "index": 14,
+   "dx": -10,
+   "dy": 44,
+   "frame": 4,
+   "steer_gain": 16
+  },
+  {
+   "index": 15,
+   "dx": -5,
+   "dy": 45,
+   "frame": 4,
+   "steer_gain": 16
+  },
+  {
+   "index": 16,
+   "dx": 0,
+   "dy": 45,
+   "frame": 4,
+   "steer_gain": 17
+  },
+  {
+   "index": 17,
+   "dx": 5,
+   "dy": 45,
+   "frame": 4,
+   "steer_gain": 17
+  },
+  {
+   "index": 18,
+   "dx": 10,
+   "dy": 44,
+   "frame": 4,
+   "steer_gain": 18
+  },
+  {
+   "index": 19,
+   "dx": 15,
+   "dy": 43,
+   "frame": 4,
+   "steer_gain": 17
+  },
+  {
+   "index": 20,
+   "dx": 20,
+   "dy": 42,
+   "frame": 5,
+   "steer_gain": 18
+  },
+  {
+   "index": 21,
+   "dx": 22,
+   "dy": 40,
+   "frame": 5,
+   "steer_gain": 18
+  },
+  {
+   "index": 22,
+   "dx": 25,
+   "dy": 38,
+   "frame": 5,
+   "steer_gain": 17
+  },
+  {
+   "index": 23,
+   "dx": 28,
+   "dy": 36,
+   "frame": 6,
+   "steer_gain": 17
+  },
+  {
+   "index": 24,
+   "dx": 33,
+   "dy": 33,
+   "frame": 6,
+   "steer_gain": 18
+  },
+  {
+   "index": 25,
+   "dx": 34,
+   "dy": 29,
+   "frame": 6,
+   "steer_gain": 18
+  },
+  {
+   "index": 26,
+   "dx": 37,
+   "dy": 24,
+   "frame": 7,
+   "steer_gain": 18
+  },
+  {
+   "index": 27,
+   "dx": 40,
+   "dy": 20,
+   "frame": 7,
+   "steer_gain": 18
+  },
+  {
+   "index": 28,
+   "dx": 43,
+   "dy": 16,
+   "frame": 7,
+   "steer_gain": 19
+  },
+  {
+   "index": 29,
+   "dx": 44,
+   "dy": 12,
+   "frame": 7,
+   "steer_gain": 19
+  },
+  {
+   "index": 30,
+   "dx": 46,
+   "dy": 8,
+   "frame": 8,
+   "steer_gain": 20
+  },
+  {
+   "index": 31,
+   "dx": 48,
+   "dy": 4,
+   "frame": 8,
+   "steer_gain": 20
+  },
+  {
+   "index": 32,
+   "dx": 48,
+   "dy": 0,
+   "frame": 8,
+   "steer_gain": 20
+  }
+ ],
+ "map_path_words": [
+  20224,
+  40832,
+  14976,
+  35584,
+  2553,
+  16,
+  15104,
+  33408,
+  16256,
+  32768,
+  62964,
+  65523,
+  15488,
+  29056,
+  14720,
+  28800,
+  65274,
+  36,
+  13952,
+  28416,
+  10368,
+  24704,
+  58408,
+  65528,
+  7168,
+  23680,
+  252,
+  32,
+  7168,
+  22528,
+  13568,
+  22528,
+  247,
+  65518,
+  13568,
+  20096,
+  11392,
+  19968,
+  247,
+  21,
+  12032,
+  17408,
+  19840,
+  17408,
+  22656,
+  17408,
+  29056,
+  17408,
+  65519,
+  65521,
+  27136,
+  13696,
+  60909,
+  16,
+  25216,
+  14720,
+  22272,
+  14464,
+  241,
+  16,
+  20608,
+  13312,
+  17536,
+  8960,
+  16000,
+  6784,
+  13440,
+  2944,
+  4870,
+  12,
+  17408,
+  1408,
+  24064,
+  7424,
+  29056,
+  11520
+ ]
+}

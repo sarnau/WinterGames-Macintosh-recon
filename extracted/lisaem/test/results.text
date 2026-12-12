@@ -1,0 +1,339 @@
+{$D-}
+{$R-}
+{$X-}
+UNIT Results;
+INTERFACE
+CONST
+ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+ST_FINAL = 14;
+everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+TYPE
+SignedByte = -128..127;
+Ptr = ^SignedByte;
+Handle = ^Ptr;
+ProcPtr = Ptr;
+Size = LongInt;
+Str255 = STRING[255];
+Str19 = STRING[19];
+Str3 = STRING[3];
+ResType = PACKED ARRAY [1..4] OF CHAR;
+Pattern = PACKED ARRAY [0..7] OF 0..255;
+Point = RECORD v, h: INTEGER END;
+Rect = RECORD top, left, bottom, right: INTEGER END;
+BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+RgnPtr = ^Region;
+RgnHandle = ^RgnPtr;
+GrafPort = RECORD
+device: INTEGER; portBits: BitMap; portRect: Rect;
+visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+END;
+GrafPtr = ^GrafPort;
+WindowPtr = GrafPtr;
+DialogPtr = WindowPtr;
+Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+modifiers: INTEGER END;
+StateID = 0..14;
+StateSet = SET OF 0..15;
+LongWords = RECORD CASE INTEGER OF
+0: (all: LongInt);
+1: (hi, lo: INTEGER);
+2: (b0, b1, b2, b3: -128..127);
+3: (c0, mins, secs, tenths: -128..127)
+END;
+PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+ResPtr = ^ResRec;
+ResList = ^ResPtr;
+SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+SpatPtr = ^SpatFrame;
+SpatHandle = ^SpatPtr;
+SpriteSavePtr = Ptr;
+Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+Motion = RECORD x, y: VeinAxis END;
+MotionPtr = ^Motion;
+MotionHandle = ^MotionPtr;
+ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+data: ARRAY [0..0] OF -128..127 END;
+ASerPtr = ^ASerSeries;
+ASerHandle = ^ASerPtr;
+AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+spin: ResList END;
+GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+anim: AnimState END;
+WorldRecord = RECORD score: LongInt; name: Str19; country: Str3 END;
+RecordsFile = ARRAY [8..13] OF WorldRecord;
+RankEntry = RECORD player: INTEGER; score: LongInt END;
+VAR
+players: ARRAY [1..8] OF PlayerRec;
+attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+pendingStates: StateSet;
+compMode: 0..2;
+showResults, competing, eventDone: BOOLEAN;
+gameState, lastEvent: StateID;
+curDialog: DialogPtr;
+overlayRefNum: INTEGER;
+frameUnpackBuf: SpatPtr;
+player: GameObject;
+sndTable: Handle;
+animSet, spriteSet: ResList;
+savedCrsrPin: Rect;
+screenPort, altPort: GrafPort;
+quitFlag: BOOLEAN;
+watchCursor: Cursor;
+theEvent: EventRecord;
+shownPage: BOOLEAN;
+flipRequest: BOOLEAN;
+gray, black: Pattern;
+white: Pattern;
+PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+PROCEDURE DrawString(s: Str255); INLINE $A884;
+PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+maskRgn: RgnHandle); INLINE $A8EC;
+FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+PROCEDURE InitCursor; INLINE $A850;
+PROCEDURE HideCursor; INLINE $A852;
+PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+INLINE $A97C;
+PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+FUNCTION TickCount: LongInt; INLINE $A975;
+PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+IMPLEMENTATION
+CONST SND_RECORD = 18; SND_FINAL = 21; DLOG_RESULTS = 777;
+PROCEDURE SetSoundTable(table: Handle); EXTERNAL;
+PROCEDURE OpenRecordsFile(buf: Ptr); EXTERNAL;
+PROCEDURE CloseRecordsFile(buf: Ptr; write: BOOLEAN); EXTERNAL;
+PROCEDURE DrawRecordLine(recs: RecordsFile; event: SignedByte); EXTERNAL;
+PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+PROCEDURE StopSound; EXTERNAL;
+PROCEDURE WaitTicksOrInput(flush: BOOLEAN; ticks: INTEGER); EXTERNAL;
+PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN); EXTERNAL;
+FUNCTION FormatScore(score: LongWords; kind: StateID): Str255; EXTERNAL;
+PROCEDURE NumToString(theNum: LongInt; VAR theString: Str255); EXTERNAL;
+PROCEDURE HUnlock(h: Handle); EXTERNAL;
+PROCEDURE HPurge(h: Handle); EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+FUNCTION OpenResFile(fileName: Str255): INTEGER; INLINE $A997;
+PROCEDURE FrameRect(r: Rect); INLINE $A8A1;
+PROCEDURE OffsetRect(VAR r: Rect; dh, dv: INTEGER); INLINE $A8A8;
+PROCEDURE ShowWindow(theWindow: WindowPtr); INLINE $A915;
+FUNCTION Button: BOOLEAN; INLINE $A974;
+PROCEDURE GetDItem(theDialog: DialogPtr; itemNo: INTEGER; VAR itemType: INTEGER;
+VAR item: Handle; VAR box: Rect); INLINE $A98D;
+PROCEDURE SetDItem(theDialog: DialogPtr; itemNo: INTEGER; itemType: INTEGER;
+item: Handle; box: Rect); INLINE $A98E;
+PROCEDURE GetIText(item: Handle; VAR text: Str255); INLINE $A990;
+PROCEDURE SetIText(item: Handle; text: Str255); INLINE $A98F;
+PROCEDURE CheckWorldRecords;
+VAR
+r: Rect;
+setRecord, better: BOOLEAN;
+holder, p: INTEGER;
+recs: RecordsFile;
+unused: -128..127;
+higher: BOOLEAN;
+BEGIN
+sndTable := GetResource('SndT', 100);
+SetSoundTable(sndTable);
+higher := lastEvent IN [8, 10..12];
+showResults := FALSE;
+SetPort(@screenPort);
+OpenRecordsFile(@recs);
+holder := 0;
+FOR p := 1 TO numPlayers DO
+WITH players[p] DO
+BEGIN
+better := best.all > score.all;
+IF better = higher THEN
+score := best;
+better := score.all > recs[lastEvent].score;
+IF better = higher THEN
+BEGIN
+holder := p;
+WITH players[holder] DO
+BEGIN
+recs[lastEvent].score := score.all;
+recs[lastEvent].name := name;
+recs[lastEvent].country := country
+END
+END
+END;
+setRecord := FALSE;
+IF holder <> 0 THEN
+BEGIN
+setRecord := TRUE;
+PlaySound(SND_RECORD);
+SetRect(r, 40, 70, 467, 170);
+FillRect(r, white);
+FrameRect(r);
+MoveTo(180, 90);
+DrawString('New World Record');
+MoveTo(60, 130);
+DrawRecordLine(recs, lastEvent)
+END;
+IF setRecord THEN
+WaitTicksOrInput(TRUE, 600);
+StopSound;
+CloseRecordsFile(@recs, setRecord);
+UnloadSeg(@CloseRecordsFile)
+END;
+PROCEDURE ComputeMedalStandings;
+VAR
+p: INTEGER;
+BEGIN
+sndTable := GetResource('SndT', 100);
+SetSoundTable(sndTable);
+lastEvent := ST_FINAL;
+FOR p := 1 TO numPlayers DO
+WITH players[p] DO
+BEGIN
+best.all := 0;
+score.all := 0;
+score.b3 := medals[0] * 5 + medals[1] * 3 + medals[2]
+END
+END;
+PROCEDURE RunResultsDialog;
+LABEL 1;
+VAR
+rank: ARRAY [1..8] OF RankEntry;
+i, item, base: INTEGER;
+x, y: LongInt;
+m: -128..127;
+less, greater: BOOLEAN;
+test: BOOLEAN;
+tmp: RankEntry;
+j: INTEGER;
+itemHandle: Handle;
+itemType: INTEGER;
+box: Rect;
+s, a, b: Str255;
+deadline: LongInt;
+BEGIN
+overlayRefNum := OpenResFile('Flags');
+FlushEvents(everyEvent, 0);
+OpenGameDialog(DLOG_RESULTS, TRUE);
+test := lastEvent IN [8, 10..12, 14];
+deadline := 0;
+IF gameState = ST_FINAL THEN
+BEGIN
+PlaySound(SND_FINAL);
+deadline := TickCount + 600
+END;
+FOR i := 1 TO 8 DO
+WITH rank[i] DO
+BEGIN
+score := players[i].score.all;
+player := i
+END;
+IF numPlayers > 1 THEN
+FOR i := numPlayers DOWNTO 2 DO
+FOR j := 1 TO i - 1 DO
+BEGIN
+x := rank[i].score;
+y := rank[j].score;
+less := x < y;
+greater := x > y;
+IF (test AND greater) OR (NOT test AND less) THEN
+BEGIN
+tmp := rank[i];
+rank[i] := rank[j];
+rank[j] := tmp
+END
+END;
+IF gameState <> ST_FINAL THEN
+FOR m := 0 TO 2 DO
+WITH players[rank[m + 1].player] DO
+medals[m] := medals[m] + 1;
+FOR i := 1 TO 8 DO
+WITH players[rank[i].player] DO
+BEGIN
+test := numPlayers >= i;
+IF i <= 3 THEN
+BEGIN
+item := i + 5;
+GetDItem(curDialog, item, itemType, itemHandle, box);
+IF test THEN
+itemHandle := GetResource('PICT', flag + 300)
+ELSE
+OffsetRect(box, 1000, 0);
+SetDItem(curDialog, item, itemType, itemHandle, box)
+END;
+base := i * 4 + 5;
+FOR j := 0 TO 3 DO
+BEGIN
+item := j + base;
+GetDItem(curDialog, item, itemType, itemHandle, box);
+IF NOT test THEN
+BEGIN
+OffsetRect(box, 1000, 0);
+SetDItem(curDialog, item, itemType, itemHandle, box)
+END
+ELSE
+BEGIN
+GetIText(itemHandle, s);
+CASE j OF
+0: s := FormatScore(score, lastEvent);
+1: s := name;
+2: s := country;
+3: BEGIN
+NumToString(medals[0], a);
+NumToString(medals[1], s);
+b := CONCAT(a, '        ', s);
+NumToString(medals[2], s);
+a := CONCAT(b, '        ', s);
+NumToString(medals[0] * 5 + medals[1] * 3 + medals[2], b);
+s := CONCAT(a, '        ', b)
+END
+END;
+SetIText(itemHandle, s)
+END
+END
+END;
+ShowWindow(curDialog);
+WHILE deadline > TickCount DO
+IF Button THEN BEGIN GOTO 1; END;
+1:
+PlaySound(players[rank[1].player].flag - 1);
+ModalDialog(NIL, i);
+DisposDialog(curDialog);
+CloseResFile(overlayRefNum);
+StopSound;
+HUnlock(sndTable);
+HPurge(sndTable);
+SetState(ST_SEQUENCER)
+END;
+END.

@@ -1,0 +1,275 @@
+{
+ "_comment": "Classification of the code-segment bytes that are neither function bodies nor typed data, applied by tools/ghidra/WGCodeGaps.java. macsbug = 8-byte MacsBug procedure name (first char with the high bit set) plus the word giving the size of the literal pool that follows; pstring = Pascal string literal (length byte included), with an alignment pad when the next byte is odd and zero; pad = word-alignment byte; set = Pascal set constant (the code points just past it and tests btst d0,-1-(d0>>3)(A0)); dead = instructions no path reaches.",
+ "sites": [
+  {
+   "at": "1:0x67a",
+   "kind": "macsbug"
+  },
+  {
+   "at": "2:0xea",
+   "kind": "macsbug"
+  },
+  {
+   "at": "4:0x14",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x62c",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x6c8",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x7b4",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x804",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0xaae",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0xb42",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0xb96",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0xc42",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0xd4c",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0xdc6",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0xf74",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x105a",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x11cc",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x1288",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x12d2",
+   "kind": "macsbug"
+  },
+  {
+   "at": "7:0x130e",
+   "kind": "macsbug"
+  },
+  {
+   "at": "9:0x242",
+   "kind": "pstring"
+  },
+  {
+   "at": "15:0x40",
+   "kind": "pstring"
+  },
+  {
+   "at": "15:0xe44",
+   "kind": "pstring"
+  },
+  {
+   "at": "17:0x3ac",
+   "kind": "pstring"
+  },
+  {
+   "at": "17:0xaf6",
+   "kind": "pstring"
+  },
+  {
+   "at": "17:0xb1c",
+   "kind": "pstring"
+  },
+  {
+   "at": "19:0x8a",
+   "kind": "pstring"
+  },
+  {
+   "at": "19:0x94",
+   "kind": "pstring"
+  },
+  {
+   "at": "20:0x266",
+   "kind": "pstring"
+  },
+  {
+   "at": "20:0x274",
+   "kind": "pstring"
+  },
+  {
+   "at": "20:0x28c",
+   "kind": "pstring"
+  },
+  {
+   "at": "20:0x29e",
+   "kind": "pstring"
+  },
+  {
+   "at": "21:0x1a4",
+   "kind": "pstring"
+  },
+  {
+   "at": "7:0x64b",
+   "kind": "pad"
+  },
+  {
+   "at": "7:0x11e7",
+   "kind": "pad"
+  },
+  {
+   "at": "7:0x11f9",
+   "kind": "pad"
+  },
+  {
+   "at": "15:0x19d",
+   "kind": "pad"
+  },
+  {
+   "at": "15:0x3f9",
+   "kind": "pad"
+  },
+  {
+   "at": "15:0x403",
+   "kind": "pad"
+  },
+  {
+   "at": "15:0xa1d",
+   "kind": "pad"
+  },
+  {
+   "at": "21:0x76d",
+   "kind": "pad"
+  },
+  {
+   "at": "22:0x14d",
+   "kind": "pad"
+  },
+  {
+   "at": "4:0xfc4",
+   "kind": "set",
+   "name": "setScoreEvents_BeginTurn",
+   "comment": "Pascal set constant [ST_HOT_DOG, ST_FIGURE_SKATING, ST_SKI_JUMP, ST_FREE_SKATING]: the score events (higher is better). BeginTurn 4:0x0e5a tests gameState IN this set to start 'best' at 0 instead of 99:59.9."
+  },
+  {
+   "at": "21:0x1b6",
+   "kind": "set",
+   "name": "setScoreEvents_Records",
+   "comment": "Pascal set constant [ST_HOT_DOG, ST_FIGURE_SKATING, ST_SKI_JUMP, ST_FREE_SKATING]: higherIsBetter for the world-record test (CODE 21:0x002e)."
+  },
+  {
+   "at": "21:0x772",
+   "kind": "set",
+   "name": "setHigherIsBetter_Results",
+   "comment": "Pascal set constant [ST_HOT_DOG, ST_FIGURE_SKATING, ST_SKI_JUMP, ST_FREE_SKATING, ST_FINAL_STANDINGS]: RunResultsDialog ranks lastEvent higher-is-better when it is in this set (21:0x0296)."
+  },
+  {
+   "at": "5:0x2d2",
+   "kind": "set",
+   "name": "setThreeAttemptEvents",
+   "comment": "Pascal set constant [ST_HOT_DOG, ST_SKI_JUMP, ST_BOBSLED]: these events get attemptsPerEvent = 3, all others 1 (OpenEventOverlay 5:0x0296)."
+  },
+  {
+   "at": "18:0x1dc",
+   "kind": "set",
+   "name": "setMarchers0to2_Init",
+   "comment": "Pascal set constant [0, 1, 2]: OpeningInit tests i IN [0..2] (18:0x011a) to pick the first marcher group."
+  },
+  {
+   "at": "18:0x5a4",
+   "kind": "set",
+   "name": "setMarchers0to2_Parade",
+   "comment": "Pascal set constant [0, 1, 2]: same test in OpeningParade (18:0x050c)."
+  },
+  {
+   "at": "1:0x75c",
+   "kind": "struct",
+   "type": "VBLTask",
+   "name": "flipVBLTask",
+   "comment": "VBL task record (qType 1 = vType, vblCount 2, vblPhase 1). InstallFlipVBL inserts it into the VBL queue by hand at 0x0700 and removes it with _VRemove at 0x06f8; the task at 0x072a resets vblCount (+10) to 1."
+  },
+  {
+   "at": "4:0x6a",
+   "kind": "struct",
+   "type": "InitZoneParams",
+   "name": "gapZoneParams",
+   "comment": "_InitZone parameter block filled in by InitGapZone (startPtr, limitPtr at +4); cMoreMasters = 16, pGrowZone = NIL."
+  },
+  {
+   "at": "3:0x4c",
+   "kind": "bytes",
+   "type": "byte[2]",
+   "name": "sndEmptyCmdList",
+   "comment": "Empty sound command list (0xFFFF end marker). StopSound points the channel's command list at it (3:0x003a)."
+  },
+  {
+   "at": "19:0x3e8",
+   "kind": "bytes",
+   "type": "char[1]",
+   "name": "strEmpty",
+   "comment": "Empty Pascal string '' (length 0, then a pad byte); SetIText(item, '') at 19:0x0292."
+  },
+  {
+   "at": "19:0x3e9",
+   "kind": "pad"
+  },
+  {
+   "at": "19:0x90",
+   "kind": "bytes",
+   "type": "ResType",
+   "comment": "'SndT'"
+  },
+  {
+   "at": "7:0x1e",
+   "kind": "bytes",
+   "type": "char[6]",
+   "name": "lblUNOFFS",
+   "comment": "ASCII 'UNOFFS' between SkateResolveMoveOffset and the move-graph table. No high bit and only 6 characters, so not a MacsBug name; probably a label left by the hand-written table module."
+  },
+  {
+   "at": "1:0xba",
+   "kind": "dead",
+   "comment": "Unreachable: the tail of the Lisa Pascal main program (%_TERM, UNLK A5, %_END, RTS). Main never returns: it ends in Restart."
+  },
+  {
+   "at": "1:0xde",
+   "kind": "dead",
+   "comment": "Unreachable: alternative glue entry that sets MemErr to noErr (MOVEQ #0,D0; BRA to the shared MemErr store). Nothing calls it."
+  },
+  {
+   "at": "1:0x464",
+   "kind": "dead",
+   "comment": "Unreachable: UNLK A6 / RTS after the real RTS, emitted by the runtime's procedure macro so that MacsBug finds an epilogue in front of the name %_CAT."
+  },
+  {
+   "at": "1:0x4aa",
+   "kind": "dead",
+   "comment": "Unreachable: UNLK A6 / RTS in front of the MacsBug name %I_MUL4 (see 1:0x0464)."
+  },
+  {
+   "at": "1:0x544",
+   "kind": "dead",
+   "comment": "Unreachable: UNLK A6 / RTS in front of the MacsBug name IDIVMOD (see 1:0x0464)."
+  }
+ ]
+}

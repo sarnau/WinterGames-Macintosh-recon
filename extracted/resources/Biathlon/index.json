@@ -1,0 +1,322 @@
+[
+ {
+  "type": "ANIN",
+  "id": 400,
+  "name": null,
+  "attrs": 0,
+  "size": 12,
+  "file": "ANIN/400.bin"
+ },
+ {
+  "type": "SPIN",
+  "id": 400,
+  "name": null,
+  "attrs": 0,
+  "size": 50,
+  "file": "SPIN/400.bin"
+ },
+ {
+  "type": "Sect",
+  "id": 400,
+  "name": "B-map",
+  "attrs": 0,
+  "size": 66,
+  "file": "Sect/400_B-map.bin"
+ },
+ {
+  "type": "VEIN",
+  "id": 400,
+  "name": "B-flat",
+  "attrs": 0,
+  "size": 56,
+  "file": "VEIN/400_B-flat.bin"
+ },
+ {
+  "type": "VEIN",
+  "id": 402,
+  "name": "B-down",
+  "attrs": 0,
+  "size": 56,
+  "file": "VEIN/402_B-down.bin"
+ },
+ {
+  "type": "VEIN",
+  "id": 403,
+  "name": "B-shoot",
+  "attrs": 0,
+  "size": 56,
+  "file": "VEIN/403_B-shoot.bin"
+ },
+ {
+  "type": "VEIN",
+  "id": 401,
+  "name": "B-up",
+  "attrs": 0,
+  "size": 56,
+  "file": "VEIN/401_B-up.bin"
+ },
+ {
+  "type": "LIMT",
+  "id": 403,
+  "name": "bShoot",
+  "attrs": 0,
+  "size": 8,
+  "file": "LIMT/403_bShoot.bin"
+ },
+ {
+  "type": "LIMT",
+  "id": 402,
+  "name": "bDown",
+  "attrs": 0,
+  "size": 8,
+  "file": "LIMT/402_bDown.bin"
+ },
+ {
+  "type": "LIMT",
+  "id": 401,
+  "name": "bUp",
+  "attrs": 0,
+  "size": 12,
+  "file": "LIMT/401_bUp.bin"
+ },
+ {
+  "type": "LIMT",
+  "id": 400,
+  "name": "bFlat",
+  "attrs": 0,
+  "size": 8,
+  "file": "LIMT/400_bFlat.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 9999,
+  "name": null,
+  "attrs": 0,
+  "size": 460,
+  "file": "SPat/9999.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 441,
+  "name": null,
+  "attrs": 0,
+  "size": 112,
+  "file": "SPat/441.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 440,
+  "name": null,
+  "attrs": 0,
+  "size": 104,
+  "file": "SPat/440.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 425,
+  "name": null,
+  "attrs": 0,
+  "size": 1115,
+  "file": "SPat/425.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 424,
+  "name": null,
+  "attrs": 0,
+  "size": 1204,
+  "file": "SPat/424.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 423,
+  "name": null,
+  "attrs": 0,
+  "size": 1308,
+  "file": "SPat/423.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 422,
+  "name": null,
+  "attrs": 0,
+  "size": 1093,
+  "file": "SPat/422.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 421,
+  "name": null,
+  "attrs": 0,
+  "size": 1173,
+  "file": "SPat/421.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 420,
+  "name": null,
+  "attrs": 0,
+  "size": 1232,
+  "file": "SPat/420.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 413,
+  "name": null,
+  "attrs": 0,
+  "size": 984,
+  "file": "SPat/413.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 412,
+  "name": null,
+  "attrs": 0,
+  "size": 1027,
+  "file": "SPat/412.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 411,
+  "name": null,
+  "attrs": 0,
+  "size": 1108,
+  "file": "SPat/411.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 410,
+  "name": null,
+  "attrs": 0,
+  "size": 1252,
+  "file": "SPat/410.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 409,
+  "name": null,
+  "attrs": 0,
+  "size": 976,
+  "file": "SPat/409.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 408,
+  "name": null,
+  "attrs": 0,
+  "size": 1181,
+  "file": "SPat/408.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 407,
+  "name": null,
+  "attrs": 0,
+  "size": 1085,
+  "file": "SPat/407.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 406,
+  "name": null,
+  "attrs": 0,
+  "size": 1003,
+  "file": "SPat/406.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 405,
+  "name": null,
+  "attrs": 0,
+  "size": 911,
+  "file": "SPat/405.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 404,
+  "name": null,
+  "attrs": 0,
+  "size": 1051,
+  "file": "SPat/404.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 403,
+  "name": null,
+  "attrs": 0,
+  "size": 1210,
+  "file": "SPat/403.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 402,
+  "name": null,
+  "attrs": 0,
+  "size": 1078,
+  "file": "SPat/402.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 401,
+  "name": null,
+  "attrs": 0,
+  "size": 1016,
+  "file": "SPat/401.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 400,
+  "name": null,
+  "attrs": 0,
+  "size": 859,
+  "file": "SPat/400.bin"
+ },
+ {
+  "type": "SPat",
+  "id": 430,
+  "name": " Sight",
+  "attrs": 0,
+  "size": 416,
+  "file": "SPat/430__Sight.bin"
+ },
+ {
+  "type": "ASer",
+  "id": 404,
+  "name": "heart",
+  "attrs": 0,
+  "size": 6,
+  "file": "ASer/404_heart.bin"
+ },
+ {
+  "type": "ASer",
+  "id": 403,
+  "name": null,
+  "attrs": 0,
+  "size": 5,
+  "file": "ASer/403.bin"
+ },
+ {
+  "type": "ASer",
+  "id": 402,
+  "name": null,
+  "attrs": 0,
+  "size": 13,
+  "file": "ASer/402.bin"
+ },
+ {
+  "type": "ASer",
+  "id": 401,
+  "name": null,
+  "attrs": 0,
+  "size": 12,
+  "file": "ASer/401.bin"
+ },
+ {
+  "type": "ASer",
+  "id": 400,
+  "name": null,
+  "attrs": 0,
+  "size": 16,
+  "file": "ASer/400.bin"
+ }
+]

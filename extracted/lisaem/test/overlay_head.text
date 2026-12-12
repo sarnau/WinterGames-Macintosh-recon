@@ -1,0 +1,15 @@
+{%TYPES}
+IndexRes = RECORD count: INTEGER; ids: ARRAY [0..0] OF INTEGER END;
+IndexPtr = ^IndexRes;
+IndexHandle = ^IndexPtr;
+{%VARS}
+nextFrameTick: LongInt;
+{%IMPL}
+FUNCTION NewHandleGapFirst(logicalSize: Size): Handle; EXTERNAL;
+FUNCTION NewPtrGapFirst(logicalSize: Size): Ptr; EXTERNAL;
+FUNCTION GetDetachedResource(theType: ResType; theID: INTEGER): Handle; EXTERNAL;
+PROCEDURE MemFullDeath; EXTERNAL;
+PROCEDURE InitGapZone; EXTERNAL;
+FUNCTION MaxMem(VAR grow: Size): Size; EXTERNAL;
+FUNCTION OpenResFile(fileName: Str255): INTEGER; INLINE $A997;
+PROCEDURE SetSoundTable(table: Handle); EXTERNAL;

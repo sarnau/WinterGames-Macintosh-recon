@@ -1,0 +1,428 @@
+PROCEDURE SkiJumpInit;
+VAR
+page: INTEGER;
+BEGIN
+SetDeskPattern(white);
+OpenEventOverlay(OVL_SKI_JUMP, TRUE, 'SkiJump');
+FOR page := 0 TO 1 DO
+iconObject.saveUnder[page] := NewPtrGapFirst(10)
+END;
+PROCEDURE SkiJumpCleanup;
+VAR
+page: INTEGER;
+BEGIN
+CloseEventOverlay(OVL_SKI_JUMP);
+FOR page := 0 TO 1 DO
+DisposPtrAnyZone(iconObject.saveUnder[page])
+END;
+{$SC+}
+FUNCTION SkiJumpDrawFrame: BOOLEAN;
+VAR
+page: INTEGER;
+yOff: INTEGER;
+moveFlags: INTEGER;
+xOff: INTEGER;
+savedPort: GrafPtr;
+BEGIN
+SkiJumpDrawFrame := FALSE;
+WHILE flipRequest DO ;
+GetPort(savedPort);
+IF shownPage THEN
+BEGIN
+backPort := @screenPort; frontPort := @altPort; page := 0
+END
+ELSE
+BEGIN
+backPort := @altPort; frontPort := @screenPort; page := 1
+END;
+SetPort(backPort);
+yOff := 0; xOff := 0;
+IF ev.skijump.phase = SJP_FLIGHT THEN
+BEGIN
+yOff := 7; xOff := 1
+END;
+RestoreSpriteBackgrounds(player.saveUnder[page]);
+WITH player DO WITH motion DO
+drawspr1(y.pos.int - yOff, x.pos.int + xOff, saveUnder[page],
+CurrentAnimFrame(anim)^, backPort^.portBits);
+IF ev.skijump.screen = 1 THEN
+BEGIN
+drawspr1(256, 352, @ev.skijump.hudSaveBuf,
+GetSpriteFrame(spriteSet, 48)^, backPort^.portBits);
+IF ev.skijump.iconDirty[page] THEN
+BEGIN
+ev.skijump.iconDirty[page] := FALSE;
+FillPatternBlock(iconObject.saveUnder[page]);
+DrawSprite(38, 384, iconObject.saveUnder[page],
+CurrentAnimFrame(iconObject.anim)^, backPort^.portBits)
+END;
+DrawSprite(121, 384, @ev.skijump.hudSaveBuf,
+GetSpriteFrame(spriteSet, ev.skijump.latchedDir + 49)^, backPort^.portBits)
+END;
+flipRequest := TRUE;
+SetPort(savedPort);
+IF (ev.skijump.phase <> SJP_FLIGHT) OR (TickCount > ev.skijump.flightMoveTick) THEN
+BEGIN
+moveFlags := MV_X_ONLY;
+MoveActor(player.motion, moveFlags);
+IF BAND(moveFlags, MV_X_AT_MAX) <> 0 THEN
+SkiJumpDrawFrame := TRUE;
+IF GroundHeightAt(player.motion) THEN
+ev.skijump.floorSegChanged := TRUE;
+moveFlags := MV_Y_ONLY;
+MoveActor(player.motion, moveFlags)
+END;
+ev.skijump.onFloor := BAND(moveFlags, MV_Y_AT_MAX) <> 0
+END;
+PROCEDURE SkiJumpRestoreSprites;
+BEGIN
+RestoreSpriteBackgrounds(player.saveUnder[1]);
+RestoreSpriteBackgrounds(player.saveUnder[0])
+END;
+PROCEDURE skijum51;
+VAR
+page: INTEGER;
+BEGIN
+LoadPicFile('SkiJump.pic');
+FOR page := 0 TO 1 DO
+iconObject.saveUnder[page]^ := -1;
+InitActor(700, 700, 0);
+ev.skijump.screen := 0;
+ev.skijump.phase := SJP_IN_RUN;
+ev.skijump.distAccum := 0;
+ev.skijump.flightSpeed.int := 60;
+ev.skijump.flightSpeed.frac := 0;
+ev.skijump.wobbleDir := WOB_NONE;
+ev.skijump.wobbleAmount := 0;
+ev.skijump.wobblePenalty := 0;
+ev.skijump.style := 20;
+ev.skijump.floorSegChanged := FALSE
+END;
+PROCEDURE skijum11;
+VAR
+page: INTEGER;
+BEGIN
+SkiJumpRestoreSprites;
+LoadPicFile('SkiJump2.pic');
+InitActor(701, 701, 1);
+FOR page := 0 TO 1 DO
+BEGIN
+iconObject.saveUnder[page]^ := -1;
+ev.skijump.iconDirty[page] := TRUE
+END;
+SetAnimation(iconObject.anim, 2, animSet, spriteSet);
+ev.skijump.screen := 1;
+ev.skijump.phase := SJP_FLIGHT;
+ev.skijump.flightEnd := TickCount + 180;
+ev.skijump.flightMoveTick := ev.skijump.flightEnd - 10;
+ev.skijump.hudNextTick := 0;
+ev.skijump.posture := 0;
+ev.skijump.floorSegChanged := FALSE;
+ev.skijump.latchedDir := STICK_NONE;
+ResetMouseStick
+END;
+PROCEDURE skijum21;
+BEGIN
+IF ev.skijump.floorSegChanged THEN
+StepAnimation(player.anim, $7FFFFFFF);
+ev.skijump.floorSegChanged := FALSE;
+WITH player DO WITH motion DO
+IF x.pos.int > 378 THEN
+IF x.pos.int > 425 THEN
+BEGIN
+ev.skijump.phase := SJP_MISSED_TAKE_OFF;
+x.accel.all := -$2000
+END
+ELSE IF Button THEN
+BEGIN
+ev.skijump.phase := SJP_TAKE_OFF;
+PlaySound(SND700_TAKE_OFF);
+y.accel.all := $1E00;
+y.vel.all := -$1C000
+END
+END;
+PROCEDURE SkiJumpTakeOffAir;
+BEGIN
+IF player.motion.y.vel.int >= 0 THEN
+SetAnimation(player.anim, 1, animSet, spriteSet)
+END;
+PROCEDURE skijum12;
+BEGIN
+IF ev.skijump.onFloor THEN
+BEGIN
+ev.skijump.attemptDone := TRUE;
+PlaySound(SND700_MISSED_TAKE_OFF)
+END
+END;
+PROCEDURE SkiJumpLatchStickDir;
+VAR
+latched, stick: INTEGER;
+BEGIN
+IF ev.skijump.stickDir = STICK_NONE THEN
+EXIT(SkiJumpLatchStickDir);
+IF ev.skijump.latchedDir = STICK_NONE THEN
+ev.skijump.latchedDir := ev.skijump.stickDir
+ELSE
+BEGIN
+latched := ev.skijump.latchedDir - 1;
+stick := ev.skijump.stickDir - 1;
+IF BXOR(latched, stick) = 1 THEN
+BEGIN
+ev.skijump.latchedDir := STICK_NONE;
+ResetMouseStick
+END
+ELSE
+ev.skijump.latchedDir := ev.skijump.stickDir
+END
+END;
+PROCEDURE skijump1;
+VAR
+delta, rel: INTEGER;
+BEGIN
+SkiJumpLatchStickDir;
+IF (ev.skijump.wobbleDir = WOB_NONE) OR (ev.skijump.latchedDir = STICK_NONE) THEN
+EXIT(skijump1);
+delta := ev.skijump.latchedDir - 1;
+rel := ev.skijump.wobbleDir;
+rel := BXOR(delta, rel);
+CASE rel OF
+0: delta := 2;
+1: delta := -3;
+OTHERWISE delta := 0
+END;
+ev.skijump.wobbleAmount := ev.skijump.wobbleAmount + delta;
+IF ev.skijump.wobbleAmount < 0 THEN
+BEGIN
+ev.skijump.wobbleAmount := 0;
+ev.skijump.wobbleDir := WOB_NONE
+END;
+IF ev.skijump.wobbleAmount > 123 THEN
+ev.skijump.wobbleAmount := 120
+END;
+PROCEDURE skijum31;
+BEGIN
+ev.skijump.iconDirty[0] := TRUE;
+ev.skijump.iconDirty[1] := TRUE
+END;
+PROCEDURE skijum61;
+VAR
+newCursor, oldCursor: INTEGER;
+BEGIN
+ev.skijump.posture := 0;
+IF ev.skijump.wobbleAmount >= 15 THEN
+ev.skijump.posture := (ev.skijump.wobbleAmount - 15) DIV 28 + 1;
+IF ev.skijump.posture <> 0 THEN
+BEGIN
+CASE ev.skijump.wobbleDir OF
+WOB_UP: newCursor := 0;
+WOB_DOWN: newCursor := 8;
+WOB_RIGHT: newCursor := 4;
+WOB_LEFT: newCursor := 12;
+OTHERWISE newCursor := 0
+END;
+newCursor := newCursor + ev.skijump.posture
+END
+ELSE
+newCursor := 0;
+oldCursor := player.anim.cursor;
+player.anim.cursor := newCursor;
+iconObject.anim.cursor := newCursor;
+IF newCursor <> oldCursor THEN
+skijum31
+END;
+PROCEDURE SkiJumpUpdateDistance;
+VAR
+penalty: INTEGER;
+drag: INTEGER;
+distRect: Rect;
+shifted: INTEGER;
+BEGIN
+IF ev.skijump.flightSpeed.int > 28 THEN
+BEGIN
+ev.skijump.distAccum := ev.skijump.distAccum + ev.skijump.flightSpeed.all;
+penalty := ev.skijump.posture - 1;
+IF penalty < 0 THEN
+BEGIN
+penalty := 0;
+IF ev.skijump.wobblePenalty > 0 THEN
+BEGIN
+ev.skijump.style := ev.skijump.style - ev.skijump.wobblePenalty;
+IF ev.skijump.style < 0 THEN ev.skijump.style := 0;
+ev.skijump.wobblePenalty := 0;
+ev.skijump.wobbleDir := WOB_NONE;
+ev.skijump.wobbleAmount := 0
+END
+END
+ELSE IF ev.skijump.wobblePenalty < penalty THEN
+ev.skijump.wobblePenalty := penalty;
+drag := 14;
+IF ev.skijump.posture > 0 THEN
+drag := penalty * 2 + 15;
+ev.skijump.flightSpeed.all := ev.skijump.flightSpeed.all - drag
+END;
+IF ev.skijump.hudNextTick < TickCount THEN
+BEGIN
+ev.skijump.hudNextTick := TickCount + 10;
+shifted := BSR(ev.skijump.distAccum, 8);
+players[curPlayer].score.lo := shifted DIV 26;
+SetPort(backPort);
+SetRect(distRect, 424, 127, 488, 136);
+FillRect(distRect, black);
+TextMode(patBic);
+DrawScore(players[curPlayer].score.all, ST_SKI_JUMP, 424, 136);
+WITH backPort^ DO
+CopyBits(portBits, frontPort^.portBits, distRect, distRect, srcCopy, NIL);
+TextMode(patOr)
+END
+END;
+PROCEDURE SkiJumpApplyWobble;
+BEGIN
+IF ev.skijump.flightSpeed.int <= 44 THEN
+EXIT(SkiJumpApplyWobble);
+IF ev.skijump.wobbleDir = WOB_NONE THEN
+ev.skijump.wobbleDir := BAND(TickCount, 3);
+IF ev.skijump.wobbleAmount < 124 THEN
+ev.skijump.wobbleAmount := ev.skijump.wobbleAmount + 1
+END;
+PROCEDURE SkiJumpFlight;
+BEGIN
+IF ev.skijump.flightEnd <= TickCount THEN
+IF ev.skijump.flightSpeed.int <= 40 THEN
+BEGIN
+IF player.anim.cursor = 0 THEN
+BEGIN
+ev.skijump.phase := SJP_LANDED;
+SetAnimation(player.anim, 5, animSet, spriteSet);
+SetAnimation(iconObject.anim, 6, animSet, spriteSet);
+PlaySound(SND700_LANDING);
+player.motion.x.accel.all := $2000;
+player.motion.x.vmax.all := $20000
+END
+ELSE
+BEGIN
+ev.skijump.phase := SJP_CRASHED;
+SetAnimation(player.anim, 3, animSet, spriteSet);
+SetAnimation(iconObject.anim, 4, animSet, spriteSet);
+PlaySound(SND700_CRASH);
+ev.skijump.style := ev.skijump.style - 18;
+IF ev.skijump.style < 0 THEN ev.skijump.style := 0;
+player.motion.x.accel.all := -640
+END;
+EXIT(SkiJumpFlight)
+END;
+skijump1;
+skijum61;
+SkiJumpUpdateDistance;
+SkiJumpApplyWobble
+END;
+PROCEDURE skijum41;
+VAR
+ticks: LongInt;
+oldCursor: INTEGER;
+BEGIN
+ticks := TickCount;
+StepAnimation(player.anim, ticks);
+WITH player.anim.aser^^ DO
+IF ev.skijump.floorSegChanged THEN
+player.anim.cursor := last;
+WITH iconObject.anim DO
+BEGIN
+oldCursor := cursor;
+StepAnimation(iconObject.anim, ticks);
+IF oldCursor <> cursor THEN
+skijum31
+END;
+IF ev.skijump.phase = SJP_CRASHED THEN
+IF player.motion.x.vel.all = 0 THEN
+ev.skijump.attemptDone := TRUE
+END;
+PROCEDURE skijum22;
+BEGIN
+ev.skijump.stickDir := ReadMouseStick;
+CASE ev.skijump.phase OF
+SJP_IN_RUN: skijum21;
+SJP_MISSED_TAKE_OFF: skijum12;
+SJP_TAKE_OFF: SkiJumpTakeOffAir;
+SJP_FLIGHT: SkiJumpFlight;
+SJP_LANDED, SJP_CRASHED: skijum41
+END
+END;
+PROCEDURE SkiJumpPlay;
+BEGIN
+PlaySound(SND700_IN_RUN);
+REPEAT
+ev.skijump.attemptDone := eventDone;
+skijum22;
+IF SkiJumpDrawFrame THEN
+IF ev.skijump.screen = 0 THEN
+skijum11
+ELSE
+ev.skijump.attemptDone := TRUE
+UNTIL ev.skijump.attemptDone
+END;
+PROCEDURE SkiJumpScore;
+VAR
+dist: INTEGER;
+unused: INTEGER;
+score: LongWords;
+box: Rect;
+BEGIN
+IF eventDone OR (ev.skijump.phase = SJP_MISSED_TAKE_OFF) THEN
+EXIT(SkiJumpScore);
+ev.skijump.hudNextTick := 0;
+SkiJumpUpdateDistance;
+flipRequest := FALSE;
+ShowMainPage;
+SetPort(@screenPort);
+SetRect(box, 36, 50, 230, 175);
+InsetRect(box, -4, -4);
+FillRect(box, white);
+FrameRect(box);
+InsetRect(box, 2, 2);
+PenSize(2, 2);
+FrameRect(box);
+PenSize(1, 1);
+score.all := 0;
+dist := BSR(ev.skijump.distAccum, 8);
+dist := dist DIV 26;
+IF dist > 615 THEN
+PlaySound(snd700_1)
+ELSE
+PlaySound(SND700_RESULT);
+MoveTo(75, 73);
+DrawString('Ski Jump Score');
+score.lo := dist;
+MoveTo(46, 98);
+DrawString('Distance - ');
+DrawString(FormatScore(score, ST_SKI_JUMP));
+DrawString(' meters');
+score.lo := dist * 3;
+MoveTo(46, 118);
+DrawString(FormatScore(score, ST_SKI_JUMP));
+DrawString(' Distance Points');
+MoveTo(50, 138);
+score.lo := ev.skijump.style * 10;
+DrawString(FormatScore(score, ST_SKI_JUMP));
+DrawString(' Style Points');
+MoveTo(46, 158);
+score.lo := score.lo + dist * 3;
+DrawString(FormatScore(score, ST_SKI_JUMP));
+DrawString(' Total Points');
+players[curPlayer].score.all := score.all
+END;
+PROCEDURE SkiJumpMain;
+BEGIN
+eventDone := FALSE;
+REPEAT
+BeginTurn;
+skijum51;
+FlushEvents(everyEvent, 0);
+eventDone := SkiJumpDrawFrame;
+WaitForStart;
+SkiJumpPlay;
+SkiJumpScore;
+EndOfTurn;
+CopyAltPageToScreen
+UNTIL eventDone;
+SkiJumpCleanup
+END;

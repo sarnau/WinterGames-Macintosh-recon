@@ -1,0 +1,525 @@
+{
+  "volume": "Winter Games",
+  "created": "1985-06-21T14:24:27",
+  "last_backup": "2022-09-20T14:21:28",
+  "num_files": 27,
+  "alloc_blocks": 391,
+  "alloc_block_size": 1024,
+  "free_blocks": 6,
+  "next_file_num": 228,
+  "files": [
+    {
+      "name": "System",
+      "file_num": 5,
+      "locked": false,
+      "type": "ZSYS",
+      "creator": "MACS",
+      "finder_flags": "0x2100",
+      "icon_pos": [
+        0,
+        64
+      ],
+      "folder": 17763,
+      "data_len": 5120,
+      "rsrc_len": 21056,
+      "data_start": 245,
+      "rsrc_start": 174,
+      "created": "1984-05-02T09:15:06",
+      "modified": "1985-10-15T01:49:24"
+    },
+    {
+      "name": "DeskTop",
+      "file_num": 92,
+      "locked": false,
+      "type": "FNDR",
+      "creator": "ERIK",
+      "finder_flags": "0x4000",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 0,
+      "data_len": 0,
+      "rsrc_len": 2830,
+      "data_start": 0,
+      "rsrc_start": 250,
+      "created": "1985-09-11T11:28:15",
+      "modified": "1986-12-12T18:52:31"
+    },
+    {
+      "name": "bDown.pic",
+      "file_num": 198,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        128,
+        128
+      ],
+      "folder": 4598,
+      "data_len": 10843,
+      "rsrc_len": 0,
+      "data_start": 253,
+      "rsrc_start": 0,
+      "created": "1985-10-21T00:56:38",
+      "modified": "1985-10-21T00:56:43"
+    },
+    {
+      "name": "bFlat.pic",
+      "file_num": 199,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        128,
+        64
+      ],
+      "folder": 4598,
+      "data_len": 12546,
+      "rsrc_len": 0,
+      "data_start": 284,
+      "rsrc_start": 0,
+      "created": "1985-10-21T00:57:36",
+      "modified": "1985-10-21T00:57:41"
+    },
+    {
+      "name": "Skate",
+      "file_num": 204,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        320
+      ],
+      "folder": 23506,
+      "data_len": 0,
+      "rsrc_len": 22671,
+      "data_start": 0,
+      "rsrc_start": 48,
+      "created": "1985-06-18T19:08:26",
+      "modified": "1985-10-21T02:09:34"
+    },
+    {
+      "name": "MiniFinder",
+      "file_num": 213,
+      "locked": false,
+      "type": "APPL",
+      "creator": "MINI",
+      "finder_flags": "0x3100",
+      "icon_pos": [
+        0,
+        128
+      ],
+      "folder": 17763,
+      "data_len": 0,
+      "rsrc_len": 3097,
+      "data_start": 0,
+      "rsrc_start": 196,
+      "created": "1904-01-01T00:00:00",
+      "modified": "1985-10-22T17:07:50"
+    },
+    {
+      "name": "/)J0",
+      "file_num": 220,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0xd900",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 0,
+      "data_len": 512,
+      "rsrc_len": 0,
+      "data_start": 389,
+      "rsrc_start": 0,
+      "created": "1985-10-24T11:13:17",
+      "modified": "1985-10-24T11:13:20"
+    },
+    {
+      "name": "I\u2122\u2022\u00a2",
+      "file_num": 221,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0xd900",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 0,
+      "data_len": 512,
+      "rsrc_len": 0,
+      "data_start": 390,
+      "rsrc_start": 0,
+      "created": "1985-10-24T11:13:21",
+      "modified": "1985-10-24T11:13:23"
+    },
+    {
+      "name": "SKIjump.pic",
+      "file_num": 107,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        128
+      ],
+      "folder": 4598,
+      "data_len": 14979,
+      "rsrc_len": 0,
+      "data_start": 3,
+      "rsrc_start": 0,
+      "created": "1985-09-12T00:59:17",
+      "modified": "1985-09-12T00:59:20"
+    },
+    {
+      "name": "HotDog.pic",
+      "file_num": 127,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        64
+      ],
+      "folder": 4598,
+      "data_len": 18026,
+      "rsrc_len": 0,
+      "data_start": 309,
+      "rsrc_start": 0,
+      "created": "1985-09-23T14:48:14",
+      "modified": "1985-09-23T14:48:17"
+    },
+    {
+      "name": "SKIJump2.pic",
+      "file_num": 164,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        192
+      ],
+      "folder": 4598,
+      "data_len": 14710,
+      "rsrc_len": 0,
+      "data_start": 107,
+      "rsrc_start": 0,
+      "created": "1985-10-11T22:21:31",
+      "modified": "1985-10-11T22:21:34"
+    },
+    {
+      "name": "Opening.pic",
+      "file_num": 140,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        256
+      ],
+      "folder": 4598,
+      "data_len": 11963,
+      "rsrc_len": 0,
+      "data_start": 153,
+      "rsrc_start": 0,
+      "created": "1985-10-04T12:38:23",
+      "modified": "1985-10-04T12:38:28"
+    },
+    {
+      "name": "bUp.pic",
+      "file_num": 197,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        64
+      ],
+      "folder": 4598,
+      "data_len": 10101,
+      "rsrc_len": 0,
+      "data_start": 93,
+      "rsrc_start": 0,
+      "created": "1985-10-21T00:58:28",
+      "modified": "1985-10-21T00:58:32"
+    },
+    {
+      "name": "Skate.pic",
+      "file_num": 145,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        192
+      ],
+      "folder": 4598,
+      "data_len": 4542,
+      "rsrc_len": 0,
+      "data_start": 237,
+      "rsrc_start": 0,
+      "created": "1985-10-05T13:55:37",
+      "modified": "1985-10-05T13:55:39"
+    },
+    {
+      "name": "Flags",
+      "file_num": 210,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        64
+      ],
+      "folder": 23506,
+      "data_len": 0,
+      "rsrc_len": 22391,
+      "data_start": 0,
+      "rsrc_start": 363,
+      "created": "1985-09-18T15:03:25",
+      "modified": "1985-10-21T19:22:29"
+    },
+    {
+      "name": "TITLE.pic",
+      "file_num": 212,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        128,
+        192
+      ],
+      "folder": 4598,
+      "data_len": 11717,
+      "rsrc_len": 0,
+      "data_start": 270,
+      "rsrc_start": 0,
+      "created": "1985-10-22T16:07:27",
+      "modified": "1985-10-22T16:07:30"
+    },
+    {
+      "name": "Biathlon",
+      "file_num": 154,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        256
+      ],
+      "folder": 23506,
+      "data_len": 0,
+      "rsrc_len": 24449,
+      "data_start": 0,
+      "rsrc_start": 20,
+      "created": "1985-06-18T19:08:26",
+      "modified": "1985-10-21T02:04:30"
+    },
+    {
+      "name": "Opening",
+      "file_num": 195,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        64
+      ],
+      "folder": 23506,
+      "data_len": 0,
+      "rsrc_len": 20610,
+      "data_start": 0,
+      "rsrc_start": 327,
+      "created": "1985-10-04T15:24:12",
+      "modified": "1985-10-22T15:52:40"
+    },
+    {
+      "name": "bSHoot.pic",
+      "file_num": 196,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        128
+      ],
+      "folder": 4598,
+      "data_len": 7958,
+      "rsrc_len": 0,
+      "data_start": 85,
+      "rsrc_start": 0,
+      "created": "1985-10-21T00:58:01",
+      "modified": "1985-10-21T00:58:05"
+    },
+    {
+      "name": "SkiJump",
+      "file_num": 214,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        128
+      ],
+      "folder": 23506,
+      "data_len": 0,
+      "rsrc_len": 18008,
+      "data_start": 0,
+      "rsrc_start": 294,
+      "created": "1985-06-18T19:08:26",
+      "modified": "1985-10-22T16:15:50"
+    },
+    {
+      "name": "BobSled",
+      "file_num": 216,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        187
+      ],
+      "folder": 23506,
+      "data_len": 0,
+      "rsrc_len": 28702,
+      "data_start": 0,
+      "rsrc_start": 121,
+      "created": "1985-08-05T13:25:58",
+      "modified": "1985-10-23T15:35:00"
+    },
+    {
+      "name": "HotDog",
+      "file_num": 217,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        65,
+        231
+      ],
+      "folder": 23506,
+      "data_len": 0,
+      "rsrc_len": 29827,
+      "data_start": 0,
+      "rsrc_start": 347,
+      "created": "1985-06-18T19:08:26",
+      "modified": "1985-10-23T17:08:59"
+    },
+    {
+      "name": "Bobsled.pic",
+      "file_num": 218,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        127,
+        254
+      ],
+      "folder": 4598,
+      "data_len": 14875,
+      "rsrc_len": 0,
+      "data_start": 220,
+      "rsrc_start": 0,
+      "created": "1985-10-23T14:20:04",
+      "modified": "1985-10-23T14:20:08"
+    },
+    {
+      "name": "PT;f",
+      "file_num": 226,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0xd900",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 0,
+      "data_len": 512,
+      "rsrc_len": 0,
+      "data_start": 235,
+      "rsrc_start": 0,
+      "created": "1985-10-31T17:42:48",
+      "modified": "1985-10-31T17:42:49"
+    },
+    {
+      "name": "WinterGames",
+      "file_num": 223,
+      "locked": false,
+      "type": "APPL",
+      "creator": "epyx",
+      "finder_flags": "0x2100",
+      "icon_pos": [
+        -5,
+        114
+      ],
+      "folder": 0,
+      "data_len": 0,
+      "rsrc_len": 46960,
+      "data_start": 0,
+      "rsrc_start": 200,
+      "created": "1985-10-24T17:43:05",
+      "modified": "2022-09-20T14:21:28"
+    },
+    {
+      "name": "World Records",
+      "file_num": 225,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        128,
+        64
+      ],
+      "folder": 0,
+      "data_len": 168,
+      "rsrc_len": 0,
+      "data_start": 18,
+      "rsrc_start": 0,
+      "created": "1986-10-25T13:26:03",
+      "modified": "1986-12-18T10:53:18"
+    },
+    {
+      "name": "feSR",
+      "file_num": 227,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0xd900",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 0,
+      "data_len": 512,
+      "rsrc_len": 0,
+      "data_start": 243,
+      "rsrc_start": 0,
+      "created": "1985-10-31T17:42:51",
+      "modified": "1985-10-31T17:42:53"
+    }
+  ]
+}

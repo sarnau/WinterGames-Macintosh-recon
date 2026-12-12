@@ -1,0 +1,103 @@
+SndT 502  (212 bytes)
+
+Entry table (4 entries):
+  #0  0008  EFFECT @0008
+  #1  0078  EFFECT @0078
+  #2  0090  EFFECT @0090
+  #3  00a8  EFFECT @00a8
+
+Entry #0: EFFECT (single voice, game VBL synth)
+  0008: 84 e0           MASKDELTA -32 per tick
+  000a: 8a 02           TRANSPOSE +2 semitones
+  000c: 88 00 00 2e     CALL  002e
+  0010: 88 00 00 2e     CALL  002e
+  0014: 88 00 00 2e     CALL  002e
+  0018: 8a 00           TRANSPOSE +0 semitones
+  001a: 88 00 00 2e     CALL  002e
+  001e: 8a 02           TRANSPOSE +2 semitones
+  0020: 88 00 00 2e     CALL  002e
+  0024: 88 00 00 2e     CALL  002e
+  0028: 88 00 00 52     CALL  0052
+  002c: 85 10           LOOP -> 000c (forever)
+
+Entry #1: EFFECT (single voice, game VBL synth)
+  0078: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  007a: 83 2f           MASK  = 0x2f
+  007c: 81 10 00 10     RAWRATE 0x1000 dur=16  (tone 5.43 Hz / noise clock 1391 Hz)
+  0080: 80 00 02 ad     SLIDE  +685 (/65536 per tick, 8.16 rate units)
+  0084: 81 10 00 0f     RAWRATE 0x1000 dur=15  (tone 5.43 Hz / noise clock 1391 Hz)
+  0088: 82 00           SLIDE OFF
+  008a: 81 38 23 fe     RAWRATE 0x3823 dur=254  (tone 19.06 Hz / noise clock 4880 Hz)
+  008e: 85 02           LOOP -> 008a (forever)
+
+Entry #2: EFFECT (single voice, game VBL synth)
+  0090: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  0092: 83 2f           MASK  = 0x2f
+  0094: 81 38 23 08     RAWRATE 0x3823 dur=8  (tone 19.06 Hz / noise clock 4880 Hz)
+  0098: 80 ff fd 53     SLIDE  -685 (/65536 per tick, 8.16 rate units)
+  009c: 81 38 23 10     RAWRATE 0x3823 dur=16  (tone 19.06 Hz / noise clock 4880 Hz)
+  00a0: 82 00           SLIDE OFF
+  00a2: 81 10 00 fe     RAWRATE 0x1000 dur=254  (tone 5.43 Hz / noise clock 1391 Hz)
+  00a6: 85 02           LOOP -> 00a2 (forever)
+
+Entry #3: EFFECT (single voice, game VBL synth)
+  00a8: 80 ff 34 56     SLIDE  -52138 (/65536 per tick, 8.16 rate units)
+  00ac: 71 03           NOTE C#9(8868.6Hz)    dur=3
+  00ae: 74 04           NOTE E9(10546.6Hz)    dur=4
+  00b0: 79 05           NOTE A9(14078.1Hz)    dur=5
+  00b2: 7b 06           NOTE B9(15802.1Hz)    dur=6
+  00b4: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  00b6: 80 ff fc 00     SLIDE  -1024 (/65536 per tick, 8.16 rate units)
+  00ba: 81 62 34 04     RAWRATE 0x6234 dur=4  (tone 33.35 Hz / noise clock 8537 Hz)
+  00be: 84 ff           MASKDELTA -1 per tick
+  00c0: 83 d0           MASK  = 0xd0
+  00c2: 81 12 34 0a     RAWRATE 0x1234 dur=10  (tone 6.18 Hz / noise clock 1582 Hz)
+  00c6: 81 33 22 06     RAWRATE 0x3322 dur=6  (tone 17.36 Hz / noise clock 4445 Hz)
+  00ca: 81 ff ff 71     RAWRATE 0xffff dur=113  (tone 86.93 Hz / noise clock 22254 Hz)
+  00ce: 81 22 34 4f     RAWRATE 0x2234 dur=79  (tone 11.61 Hz / noise clock 2973 Hz)
+  00d2: ff              END
+
+Subroutine @002e:
+  002e: 87 00           SYNTH WAVE
+  0030: 07 08           NOTE G2(98.0Hz)       dur=8
+  0032: 12 08           NOTE D3(146.8Hz)      dur=8
+  0034: 22 08           NOTE D4(293.6Hz)      dur=8
+  0036: 07 08           NOTE G2(98.0Hz)       dur=8
+  0038: 20 08           NOTE C4(261.6Hz)      dur=8
+  003a: 1b 08           NOTE B3(246.9Hz)      dur=8
+  003c: 17 08           NOTE G3(196.0Hz)      dur=8
+  003e: 27 08           NOTE G4(391.9Hz)      dur=8
+  0040: 07 08           NOTE G2(98.0Hz)       dur=8
+  0042: 12 08           NOTE D3(146.8Hz)      dur=8
+  0044: 22 08           NOTE D4(293.6Hz)      dur=8
+  0046: 07 08           NOTE G2(98.0Hz)       dur=8
+  0048: 20 08           NOTE C4(261.6Hz)      dur=8
+  004a: 1b 08           NOTE B3(246.9Hz)      dur=8
+  004c: 17 08           NOTE G3(196.0Hz)      dur=8
+  004e: 0c 08           NOTE rest             dur=8
+  0050: 89              RETURN
+
+Subroutine @0052:
+  0052: 80 ff f8 00     SLIDE  -2048 (/65536 per tick, 8.16 rate units)
+  0056: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  0058: 74 08           NOTE E9(10546.6Hz)    dur=8
+  005a: 0c 08           NOTE rest             dur=8
+  005c: 74 08           NOTE E9(10546.6Hz)    dur=8
+  005e: 0c 08           NOTE rest             dur=8
+  0060: 74 20           NOTE E9(10546.6Hz)    dur=32
+  0062: 74 08           NOTE E9(10546.6Hz)    dur=8
+  0064: 72 10           NOTE D9(9396.0Hz)     dur=16
+  0066: 74 08           NOTE E9(10546.6Hz)    dur=8
+  0068: 72 10           NOTE D9(9396.0Hz)     dur=16
+  006a: 74 08           NOTE E9(10546.6Hz)    dur=8
+  006c: 72 08           NOTE D9(9396.0Hz)     dur=8
+  006e: 74 20           NOTE E9(10546.6Hz)    dur=32
+  0070: 72 20           NOTE D9(9396.0Hz)     dur=32
+  0072: 82 00           SLIDE OFF
+  0074: 74 40           NOTE E9(10546.6Hz)    dur=64
+  0076: 89              RETURN
+
+Bytes not reached from any entry:
+  0051-0051: 00
+  0077-0077: 00
+  00d3-00d3: 00

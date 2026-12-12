@@ -1,0 +1,16 @@
+Apple Lisa Pascal Workshop 3.0
+Released in 1984 by Apple Computer
+For Apple Lisa
+
+Image quality: Read error free, unknown if modified.
+
+The Apple Lisa Workshop is a set of development tools and a
+command-line oriented operating environment that was used to develop
+all software for the Apple Lisa computer. It had variants for
+multiple languages including Pascal, Cobol, and Basic. Although it
+was mostly text-based, it did use a GUI code editor. The Workshop ran
+separately from the Lisa Office System, and developers would switch
+back and forth while developing their programs.
+
+Archive includes nine 3.5" 400k floppy disks images in DC42, IMG, and 
+SuperCard Pro formats.

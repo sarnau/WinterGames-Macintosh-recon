@@ -1,0 +1,239 @@
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:31:09 11-Dec-87 
+
+    1       1 --   {$D-}
+    2       2 --   {$R-}
+    3       3 --   {$X-}
+    4       4 --   UNIT RecFile;
+    5       5 --   INTERFACE
+    6       6 --   CONST
+    7       7 --   ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+    8       8 --   ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+    9       9 --   ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+   10      10 --   ST_FINAL = 14;
+   11      11 --   everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+   12      12 --   TYPE
+   13      13 --   SignedByte = -128..127;
+   14      14 --   Ptr = ^SignedByte;
+   15      15 --   Handle = ^Ptr;
+   16      16 --   ProcPtr = Ptr;
+   17      17 --   Size = LongInt;
+   18      18 --   Str255 = STRING[255];
+   19      19 --   Str19 = STRING[19];
+   20      20 --   Str3 = STRING[3];
+   21      21 --   ResType = PACKED ARRAY [1..4] OF CHAR;
+   22      22 --   Pattern = PACKED ARRAY [0..7] OF 0..255;
+   23      23 --   Point = RECORD v, h: INTEGER END;
+   24      24 --   Rect = RECORD top, left, bottom, right: INTEGER END;
+   25      25 --   BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+   26      26 --   Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+   27      27 --   RgnPtr = ^Region;
+   28      28 --   RgnHandle = ^RgnPtr;
+   29      29 --   GrafPort = RECORD
+   30      30 --   device: INTEGER; portBits: BitMap; portRect: Rect;
+   31      31 --   visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+   32      32 --   pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+   33      33 --   txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+   34      34 --   fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+   35      35 --   picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+   36      36 --   END;
+   37      37 --   GrafPtr = ^GrafPort;
+   38      38 --   WindowPtr = GrafPtr;
+   39      39 --   DialogPtr = WindowPtr;
+   40      40 --   Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+   41      41 --   EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+   42      42 --   modifiers: INTEGER END;
+   43      43 --   StateID = 0..14;
+   44      44 --   StateSet = SET OF 0..15;
+   45      45 --   LongWords = RECORD CASE INTEGER OF
+   46      46 --   0: (all: LongInt);
+   47      47 --   1: (hi, lo: INTEGER);
+   48      48 --   2: (b0, b1, b2, b3: -128..127);
+   49      49 --   3: (c0, mins, secs, tenths: -128..127)
+   50      50 --   END;
+   51      51 --   PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+   52      52 --   flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+   53      53 --   ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+   54      54 --   ResPtr = ^ResRec;
+   55      55 --   ResList = ^ResPtr;
+   56      56 --   SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+   57      57 --   SpatPtr = ^SpatFrame;
+   58      58 --   SpatHandle = ^SpatPtr;
+   59      59 --   SpriteSavePtr = Ptr;
+   60      60 --   Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+   61      61 --   VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+   62      62 --   Motion = RECORD x, y: VeinAxis END;
+   63      63 --   MotionPtr = ^Motion;
+   64      64 --   MotionHandle = ^MotionPtr;
+   65      65 --   ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+   66      66 --   data: ARRAY [0..0] OF -128..127 END;
+   67      67 --   ASerPtr = ^ASerSeries;
+   68      68 --   ASerHandle = ^ASerPtr;
+   69      69 --   AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+   70      70 --   spin: ResList END;
+   71      71 --   GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+   72      72 --   anim: AnimState END;
+   73      73 --   OSErr = INTEGER;
+   74      74 --   OSType = PACKED ARRAY [1..4] OF CHAR;
+   75      75 --   StringPtr = ^Str255;
+   76      76 --   LongIntPtr = ^LongInt;
+   77      77 --   FInfo = RECORD fdType, fdCreator: OSType; fdFlags: INTEGER; fdLocation: Point;
+   78      78 --   fdFldr: INTEGER END;
+   79      79 --   WorldRecord = RECORD score: LongInt; name: Str19; country: Str3 END;
+   80      80 --   RecordsFile = ARRAY [8..13] OF WorldRecord;
+   81      81 --   RecordsPtr = ^RecordsFile;
+   82      82 --   VAR
+   83      83 --   players: ARRAY [1..8] OF PlayerRec;
+   84      84 --   attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+   85      85 --   pendingStates: StateSet;
+   86      86 --   compMode: 0..2;
+   87      87 --   showResults, competing, eventDone: BOOLEAN;
+   88      88 --   gameState, lastEvent: StateID;
+   89      89 --   curDialog: DialogPtr;
+   90      90 --   overlayRefNum: INTEGER;
+   91      91 --   frameUnpackBuf: SpatPtr;
+   92      92 --   player: GameObject;
+   93      93 --   sndTable: Handle;
+   94      94 --   animSet, spriteSet: ResList;
+   95      95 --   savedCrsrPin: Rect;
+   96      96 --   screenPort, altPort: GrafPort;
+   97      97 --   quitFlag: BOOLEAN;
+   98      98 --   watchCursor: Cursor;
+   99      99 --   theEvent: EventRecord;
+  100     100 --   shownPage: BOOLEAN;
+  101     101 --   flipRequest: BOOLEAN;
+  102     102 --   gray, black: Pattern;
+  103     103 --   recordsRefNum: INTEGER;
+  104     104 --   PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+  105     105 --   PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+  106     106 --   PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+  107     107 --   PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+  108     108 --   PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+  109     109 --   PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+  110     110 --   PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+  111     111 --   PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+  112     112 --   PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+  113     113 --   PROCEDURE DrawString(s: Str255); INLINE $A884;
+  114     114 --   PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+  115     115 --   maskRgn: RgnHandle); INLINE $A8EC;
+  116     116 --   FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+  117     117 --   PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+  118     118 --   PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+  119     119 --   PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+  120     120 --   PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+  121     121 --   PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+  122     122 --   PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+  123     123 --   PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+  124     124 --   PROCEDURE InitCursor; INLINE $A850;
+  125     125 --   PROCEDURE HideCursor; INLINE $A852;
+  126     126 --   PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+  127     127 --   FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+  128     128 --   INLINE $A97C;
+  129     129 --   PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+  130     130 --   PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+  131     131 --   FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+  132     132 --   FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+  133     133 --   FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+  134     134 --   PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+  135     135 --   PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+  136     136 --   PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+  137     137 --   PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+  138     138 --   FUNCTION TickCount: LongInt; INLINE $A975;
+  139     139 --   PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+  140     140 --   PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+  141     141 --   IMPLEMENTATION
+  142     142 --   CONST fsFromStart = 1;
+  143     143 -- A FUNCTION SetFPos(refNum, posMode: INTEGER; posOff: LongInt): OSErr; EXTERNAL;
+  144     144 -- A FUNCTION FSWrite(refNum: INTEGER; VAR count: LongInt; buffPtr: Ptr): OSErr; EXTERNAL;
+  145     145 -- A FUNCTION FSRead(refNum: INTEGER; VAR count: LongInt; buffPtr: Ptr): OSErr; EXTERNAL;
+  146     146 -- A FUNCTION FSClose(refNum: INTEGER): OSErr; EXTERNAL;
+  147     147 -- A FUNCTION FlushVol(volName: StringPtr; vRefNum: INTEGER): OSErr; EXTERNAL;
+  148     148 -- A FUNCTION GetFInfo(fileName: Str255; vRefNum: INTEGER; VAR fndrInfo: FInfo): OSErr; EXTERNAL;
+  149     149 -- A FUNCTION FSDelete(fileName: Str255; vRefNum: INTEGER): OSErr; EXTERNAL;
+  150     150 -- A FUNCTION Create(fileName: Str255; vRefNum: INTEGER; creator, fileType: OSType): OSErr; EXTERNAL;
+  151     151 -- A FUNCTION FSOpen(fileName: Str255; vRefNum: INTEGER; VAR refNum: INTEGER): OSErr; EXTERNAL;
+  152     152 -- A PROCEDURE DrawScore(value: LongInt; kind: SignedByte; h, v: INTEGER); EXTERNAL;
+  153     153 -- A FUNCTION StringWidth(s: Str255): INTEGER; INLINE $A88C;
+  154     154 -- A PROCEDURE Move(dh, dv: INTEGER); INLINE $A894;
+  155     155 -- A PROCEDURE GetPen(VAR pt: Point); INLINE $A89A;
+  156     156 -- A PROCEDURE CloseRecordsFile(buf: Ptr; write: BOOLEAN);
+  157     157 --   VAR
+  158     158 --   err: OSErr;
+  159     159 --   count: LongInt;
+  160     160 0- A BEGIN
+  161     161 --   IF write THEN
+  162     162 1-   BEGIN
+  163     163 --   err := SetFPos(recordsRefNum, fsFromStart, 0);
+  164     164 --   count := 168;
+  165     165 --   err := FSWrite(recordsRefNum, count, buf)
+  166     166 -1   END;
+  167     167 --   err := FSClose(recordsRefNum);
+  168     168 --   IF write THEN
+  169     169 --   err := FlushVol(NIL, 0)
+  170     170 -0 A END;
+  171     171 -- A PROCEDURE OpenRecordsFile(buf: RecordsPtr);
+  172     172 --   VAR
+  173     173 --   err: OSErr;
+  174     174 --   count: LongInt;
+  175     175 --   info: FInfo;
+  176     176 --   i: INTEGER;
+  177     177 --   p: Ptr;
+  178     178 0- A BEGIN
+  179     179 --   err := GetFInfo('World Records', 0, info);
+  180     180 --   count := 168;
+  181     181 --   IF err <> 0 THEN
+  182     182 1-   BEGIN
+  183     183 --   err := FSDelete('World Records', 0);
+  184     184 --   err := Create('World Records', 0, '????', '????');
+  185     185 --   p := Ptr(buf);
+  186     186 --   FOR i := 0 TO count DO
+  187     187 2-   BEGIN
+  188     188 --   p^ := 0;
+  189     189 --   p := POINTER(ORD(p) + 1)
+  190     190 -2   END;
+  191     191 --   buf^[9].score := $00633B09;
+  192     192 --   buf^[13].score := $00633B09;
+  193     193 --   err := FSOpen('World Records', 0, recordsRefNum);
+  194     194 --   CloseRecordsFile(Ptr(buf), TRUE)
+  195     195 -1   END;
+  196     196 --   err := FSOpen('World Records', 0, recordsRefNum);
+  197     197 --   err := FSRead(recordsRefNum, count, Ptr(buf))
+  198     198 -0 A END;
+  199     199 -- A PROCEDURE drawstr1(s: Str255; fieldWidth: INTEGER);
+  200     200 --   VAR
+  201     201 --   gap: INTEGER;
+  202     202 0- A BEGIN
+  203     203 --   gap := fieldWidth - StringWidth(s);
+  204     204 --   DrawString(s);
+  205     205 --   Move(gap, 0)
+  206     206 -0 A END;
+  207     207 -- A PROCEDURE DrawRecordLine(recs: RecordsFile; event: SignedByte);
+  208     208 --   VAR
+  209     209 --   pt: Point;
+  210     210 --   title: Str255;
+  211     211 0- A BEGIN
+  212     212 1-   CASE event OF
+  213     213 --   9: title := 'Biathlon';
+  214     214 --   8: title := 'Hot Dog';
+  215     215 --   11: title := 'Ski Jump';
+  216     216 --   13: title := 'Bobsled';
+  217     217 --   10: title := 'Figure Skating';
+  218     218 --   12: title := 'Free Skating'
+  219     219 -1   END;
+  220     220 --   WITH recs[event] DO
+  221     221 1-   BEGIN
+  222     222 --   drawstr1(title, 100);
+  223     223 --   drawstr1(name, 160);
+  224     224 --   drawstr1(country, 90);
+  225     225 --   GetPen(pt);
+  226     226 --   DrawScore(score, event, pt.h, pt.v)
+  227     227 -1   END
+  228     228 -0 A END;
+  229     229 --   END.
+  230     230 --   
+  231     231 --   
+  232     232 --   
+  233     233 --   
+
+Elapsed time: 8.969 seconds.
+
+Compilation complete - no errors found.  233 lines.

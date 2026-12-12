@@ -1,0 +1,302 @@
+{
+ "_comment": "Names and one-line descriptions for functions named after the MacsBug pass, or renamed from it. A third element keeps the original MacsBug symbol as a secondary label. Merged into docs/symbols.json; applied by tools/ghidra/WGApplyFunctionNames.java",
+ "1:0x00d4": [
+  "GlueSetMemErr",
+  "Common exit of the CompactMem/MaxMem glue: MemErr := D0, return"
+ ],
+ "1:0x03e4": [
+  "__BEGIN",
+  "Lisa Pascal %_BEGIN: called first from code start; clears the long at SP+16 and saves the outer return address in the code-space slot at 1:0x3f2"
+ ],
+ "1:0x03f6": [
+  "__END",
+  "Pascal runtime end hook: empty (RTS)"
+ ],
+ "1:0x03f8": [
+  "__INIT",
+  "Pascal runtime: unlinks the A5 frame and calls %INITHEAP"
+ ],
+ "1:0x0404": [
+  "__TERM",
+  "Pascal runtime: LINK A5,#0 for the main program frame and return"
+ ],
+ "1:0x04dc": [
+  "IDIVMOD",
+  "Lisa PASLIB IDIVMOD (PASMATH.TEXT): signed 32-bit divide, D0 = dividend, D1 = divisor -> D0 = remainder, D1 = quotient; called by %I_DIV4"
+ ],
+ "4:0x00a0": [
+  "NewHandleGapFirstAlloc",
+  "Fallback inside NewHandleGapFirst: plain NewHandle(size)"
+ ],
+ "4:0x00da": [
+  "NewPtrGapFirstAlloc",
+  "Fallback inside NewPtrGapFirst: plain NewPtr(size)"
+ ],
+ "4:0x015e": [
+  "GetDetachedResourceLoad",
+  "Helper of GetDetachedResource: GetResource(type,id), returns ResErr"
+ ],
+ "4:0x064c": [
+  "BlitRowMaskedSave",
+  "Sprite blitter inner loop: saves the destination row, then draws a shifted, masked source row"
+ ],
+ "4:0x07b4": [
+  "BlitRowOpaque",
+  "Sprite blitter inner loop: draws a shifted source row without mask"
+ ],
+ "4:0x08ec": [
+  "AddClamp",
+  "Move helper: v := clamp(v + D0, min, max) for a (value, min, max) triple of longs"
+ ],
+ "8:0x0014": [
+  "MiniMapResetPath",
+  "Points the mini-map path cursor back to the start of the path table"
+ ],
+ "8:0x0020": [
+  "MiniMapStartSegment",
+  "Reads the next mini-map path entry: linear step for straights, centre and angular step for curves"
+ ],
+ "8:0x0078": [
+  "MiniMapPlotAndStep",
+  "XOR-plots the mini-map dot on both pages, then moves it one step (linear or Minsky circle)"
+ ],
+ "8:0x066e": [
+  "BobsledLoadSegment",
+  "Reads a Trak entry (part type, repeat): frame bounds, finish/curve flags, curve sounds, mini-map segment"
+ ],
+ "8:0x07fc": [
+  "BobsledNextSegment",
+  "Advances the Trak segment index and loads the segment"
+ ],
+ "8:0x0816": [
+  "BobsledAdvanceFrame",
+  "Advances the Part frame (looping), loads the next segment or ends the run, fetches pics and severity"
+ ],
+ "15:0x0060": [
+  "BiathlonDrawHUDLabel",
+  "Draws a fixed HUD caption on the front page and copies it to the back page"
+ ],
+ "15:0x00e4": [
+  "BiathlonDrawHUDNumber",
+  "Draws a right-aligned number in a white field on both pages"
+ ],
+ "15:0x019e": [
+  "BiathlonDrawShotCounts",
+  "Updates the hits, misses and shots-left numbers"
+ ],
+ "15:0x01e2": [
+  "BiathlonDrawPulse",
+  "Updates the pulse number (pulse32 >> 5 = bpm)"
+ ],
+ "15:0x0204": [
+  "BiathlonDrawSpeedBar",
+  "Draws the speed bar: black up to min(vel,vmax)>>12 px, light gray for the rest"
+ ],
+ "15:0x02a4": [
+  "BiathlonDrawElapsedTime",
+  "Draws the current player's running time"
+ ],
+ "15:0x040a": [
+  "BiathlonCheckTargetHit",
+  "Nested in BiathlonFireShot: crosshair vs standing targets; on a hit knocks the target down and returns true"
+ ],
+ "15:0x04f8": [
+  "BiathlonFireShot",
+  "Shot sound, delays the heartbeat, counts hit or miss, redraws counts; true after 5 shots at the range"
+ ],
+ "15:0x0574": [
+  "BiathlonSetTerrainPush",
+  "Sets pushInc/pushCap for a section type (0 flat, 2 downhill, 3 shooting: no push) and resets pushPower; uphill sections start on 0 and switch to 1 (negative push, backward accel) when the ground segment changes"
+ ],
+ "15:0x0820": [
+  "BiathlonResetRunStats",
+  "Start of run: pulse 60 bpm, 20 shots, hits and misses 0"
+ ],
+ "15:0x0a3a": [
+  "BiathlonSkiStroke",
+  "Per stroke: raises the pulse, advances the stride; on a push frame adds pushPower to velocity, sound 5"
+ ],
+ "17:0x027e": [
+  "SkiJumpRestoreSprites",
+  "Restores the background under both player save-under buffers; first step of SkiJumpFlightView before it loads SkiJump2.pic"
+ ],
+ "17:0x03ba": [
+  "SkiJumpInRun",
+  "Phase 0: button between x 379..425 takes off (phase 2); past 425 it is a missed take-off (phase 1)"
+ ],
+ "17:0x0426": [
+  "SkiJumpTakeOffAir",
+  "Phase 2 (after the launch): at the top of the arc (vertical velocity >= 0) switches to the airborne animation 1"
+ ],
+ "17:0x0448": [
+  "SkiJumpMissedTakeOff",
+  "Phase 1: on hitting the floor, ends the attempt with sound 5"
+ ],
+ "17:0x0464": [
+  "SkiJumpLatchStickDir",
+  "Latches the mouse-stick direction; an opposite flick clears it and re-centres the mouse"
+ ],
+ "17:0x04c0": [
+  "SkiJumpCorrectWobble",
+  "Latched direction changes the wobble: -3 opposite, +2 same; clamp 0..120"
+ ],
+ "17:0x0546": [
+  "SkiJumpMarkIconsDirty",
+  "Marks the posture icon dirty on both pages"
+ ],
+ "17:0x055a": [
+  "SkiJumpUpdatePosture",
+  "Posture level 0..4 from the wobble amount; sets jumper and icon frames"
+ ],
+ "17:0x05e0": [
+  "SkiJumpUpdateDistance",
+  "Adds speed to distance, applies drag and the wobble style penalty, redraws the HUD every 10 ticks"
+ ],
+ "17:0x0722": [
+  "SkiJumpApplyWobble",
+  "While speed > 44: picks a random wobble direction if none and grows the wobble up to 124"
+ ],
+ "17:0x075c": [
+  "SkiJumpFlight",
+  "Phase 3: balance and distance until 3 s or speed <= 40, then landing (phase 4) or crash (phase 6, style -18)"
+ ],
+ "17:0x0838": [
+  "SkiJumpRunOut",
+  "Phases 4/6: landing animation; a crash ends the attempt when x velocity reaches 0"
+ ],
+ "17:0x08a6": [
+  "SkiJumpStepPhase",
+  "Per frame: reads the mouse stick and dispatches to the phase handler"
+ ],
+ "18:0x05a6": [
+  "OpeningRunParade",
+  "Parade loop until mouse/key: stages the flag-bearer sequence (paradeBuf[0x1d4] 1..3) and steps OpeningParade"
+ ],
+ "19:0x00a0": [
+  "RegistrationUnhighlight",
+  "Erases the highlight frame around the selected dialog item, if any"
+ ],
+ "19:0x00d8": [
+  "RegistrationHighlightItem",
+  "Frames a dialog item with a thick XOR pen, records the selection and plays its sound"
+ ],
+ "14:0x033a": [
+  "HotDogStepStunt",
+  "Per tick: advances the skier animation; at the end of a sequence starts the queued stunt (sound, stunt count) and handles the release state at markers (was misnamed HotDogPhysics)"
+ ],
+ "15:0x05d2": [
+  "BiathlonStepFrame",
+  "Per-frame update for every section type: when the last flip is done, redraws heart and skier on the back page, requests a flip, moves the actor (terrain push switch on uphill), heartbeat timing and push power; returns MoveActor result bit 0x20: the skier was clamped at X pmax = 512 (right screen edge), so the section moves to the next screen (was misnamed BiathlonShooting)"
+ ],
+ "2:0x0000": [
+  "InitScreenPorts",
+  "Resets the WMgr port, opens screenPort and altPort (altPort on the alternate screen buffer), makes alt the back page and clears both pages to dark gray; called from Setup only (CODE 2 has one jump-table entry). The MacsBug name SETUPINT at 2:0xea belongs to StartPageFlipper (2:0xca): a name follows the routine it names"
+ ],
+ "2:0x00ca": [
+  "StartPageFlipper",
+  "Clears shownPage and flipRequest and installs the page-flip VBL task (InstallFlipVBL(@flipRequest, @shownPage)); called from Setup (original MacsBug name SETUPINT, which follows its RTS at 2:0xea; SetupInt in Setup.pas)",
+  "SETUPINT"
+ ],
+ "4:0x0000": [
+  "StopPageFlipper",
+  "Removes the VBL page-flip task (InstallFlipVBL(nil,nil)) and shows the main screen page; called at shutdown and from Setup (original MacsBug name STOPINT; StopInt in Kernel.pas)",
+  "STOPINT"
+ ],
+ "7:0x0000": [
+  "SkateResolveMoveOffset",
+  "Turns a 16-bit move-graph offset into a pointer (skateMoveGraph + offset) and stores it at dest; used for every record, frame-list and transition link (original MacsBug name UNOFFS)",
+  "UNOFFS"
+ ],
+ "7:0x059e": [
+  "SkateInit",
+  "Event Enter for Figure/Free Skating: opens the overlay, loads SndT 601 for Free Skating, loads Skate.pic, StuffHexes the jump landing thresholds and preloads VEIN 600-612 (original MacsBug name ISKATE)",
+  "ISKATE"
+ ],
+ "7:0x0660": [
+  "SkateDrawClock",
+  "Redraws the countdown clock box (min:sec.tenths) on the back page and copies it to the front page (original MacsBug name SHOWTIME)",
+  "SHOWTIME"
+ ],
+ "7:0x06d2": [
+  "SkateSetupRun",
+  "Per-performance setup: restores the save-under areas, clears the element list and counters, enters the standing record, sets the clock to 1:00.0 (Figure) or 2:00.0 (Free), draws the first frame, waits for start (original MacsBug name PREACTION)",
+  "PREACTION"
+ ],
+ "7:0x07be": [
+  "SkateCleanup",
+  "Event exit: closes the overlay, unloads the judges segment and releases VEIN 600-612 (original MacsBug name FINSKATE)",
+  "FINSKATE"
+ ],
+ "7:0x0812": [
+  "SkateDrawFrame",
+  "Per-frame display: ramps the rink scroll speed and CopyBits-shifts the background strips, draws the skater sprite (plus jump shadow) on the back page, requests a page flip and steps the VEIN jump-arc motion while counting air ticks (original MacsBug name SHOWMAN)",
+  "SHOWMAN"
+ ],
+ "7:0x0ab8": [
+  "SkateChooseJumpLanding",
+  "When a jump's air frames end, selects the landing record from the land-key press time: no press = fall, before the category threshold = stumble, otherwise clean landing (original MacsBug name CALCJEND)",
+  "CALCJEND"
+ ],
+ "7:0x0b4c": [
+  "SkateLatchLandPress",
+  "While airborne, stores the air-tick count of the first new key press as the landing press time (original MacsBug name PROCJUMP)",
+  "PROCJUMP"
+ ],
+ "7:0x0ba0": [
+  "SkateApplyTransition",
+  "Looks up an input direction in the current move's transition list (matching the frame window) and switches to the target record at once or queues it for a later frame (original MacsBug name CHECKJ0)",
+  "CHECKJ0"
+ ],
+ "7:0x0c4c": [
+  "SkateReadKeys",
+  "Polls GetNextEvent for keys: Cmd-. aborts, keyUp clears the pressed bit, keyDown maps QWEASDZXC to a 4-bit joystick direction ORed with 0x10 (original MacsBug name GETJOY)",
+  "GETJOY"
+ ],
+ "7:0x0d56": [
+  "SkateHandleInput",
+  "Per-frame input dispatch: reads keys, sends new presses to the transition lookup, sends presses during jumps (categories 3-6) to the land-press latch, and feeds pseudo-input 15 after time is up (original MacsBug name CHECKJOY)",
+  "CHECKJOY"
+ ],
+ "7:0x0dd0": [
+  "SkateEnterMove",
+  "Enters a move-graph record: starts its VEIN arc, sets the target speed, element category and penalty counters, runs its action (spin count, element complete/cancel, combination, final pose) and loads the frame list, transitions and queued next record (original MacsBug name SETPTRS)",
+  "SETPTRS"
+ ],
+ "7:0x0f7e": [
+  "SkateAdvanceFrame",
+  "Frame sequencer: when the frame duration expires it advances the sprite frame and, at the end of the list or queue frame, forces a spin exit or enters the queued or next record (choosing the jump landing if needed) (original MacsBug name SEQUENCE)",
+  "SEQUENCE"
+ ],
+ "7:0x1064": [
+  "SkateScore",
+  "After a performance, computes the base score from completed element categories (Figure: distinct elements, -2 stumble/-7 fall, cap 60; Free: up to 3x each, -2/-5, reduced cap), then calls ShowJudgesScores and stores the player's result (original MacsBug name SCORING)",
+  "SCORING"
+ ],
+ "7:0x11fa": [
+  "SkateUpdateClock",
+  "Counts the clock down one tenth every 6 ticks and redraws it; at 0:00.0 sets time-up and a 10-second grace deadline (original MacsBug name DOTIMER)",
+  "DOTIMER"
+ ],
+ "7:0x1292": [
+  "SkatePlayRun",
+  "Main performance loop: draw frame, update clock, handle input, advance frame, until the post-time-up deadline passes or abort (original MacsBug name ACTIONLOOP)",
+  "ACTIONLOOP"
+ ],
+ "7:0x12dc": [
+  "SkateMain",
+  "Event Run for Figure/Free Skating: enables key-up events, then for each player runs BeginTurn, setup, play loop, scoring and EndOfTurn until done, then cleans up (original MacsBug name TSKATE)",
+  "TSKATE"
+ ],
+ "14:0x0054": [
+  "HotDogDrawFrame",
+  "Per frame: once the last flip is done, draws the skier on the back page, requests a flip and moves it (X then Y); returns MoveActor result bit 0x20: the skier is held at X pmax = 470 (right screen edge). HotDogPlayRun ends the jump after 7 such frames"
+ ],
+ "17:0x0088": [
+  "SkiJumpDrawFrame",
+  "Per frame: draws the jumper on the back page, requests a flip and moves it (X then Y, with the LIMT floor lookup in between); returns MoveActor result bit 0x20: the jumper reached X pmax (512 on the in-run: switch to the flight view; 420 in the flight view: attempt over)"
+ ],
+ "14:0x05a8": [
+  "HotDogPlayRun",
+  "Run loop: DrawFrame, ReadKeys and StepStunt until the event ends or the skier has been held at the right screen edge for 7 frames"
+ ]
+}

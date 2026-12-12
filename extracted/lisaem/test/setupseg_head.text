@@ -1,0 +1,17 @@
+{%TYPES}
+CursPtr = ^Cursor;
+CursHandle = ^CursPtr;
+{%VARS}
+frontPort, backPort: GrafPtr;
+dkGrayPat: Pattern;
+{%IMPL}
+FUNCTION GetAltScreenBase: Ptr; EXTERNAL;
+PROCEDURE ClearBothPages(VAR pat: Pattern); EXTERNAL;
+PROCEDURE GetCrsrPin(VAR r: Rect); EXTERNAL;
+PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+PROCEDURE InstallFlipVBL(request, page: Ptr); EXTERNAL;
+PROCEDURE StartSoundDriver; EXTERNAL;
+PROCEDURE WaitTicksOrInput(flush: BOOLEAN; ticks: INTEGER); EXTERNAL;
+PROCEDURE HNoPurge(h: Handle); EXTERNAL;
+FUNCTION GetCursor(cursorID: INTEGER): CursHandle; INLINE $A9B9;
+PROCEDURE ShowCursor; INLINE $A853;

@@ -1,0 +1,712 @@
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      21:28:19 11-Dec-87 
+
+    1       1 --   {$D-}
+    2       2 --   {$R-}
+    3       3 --   {$X-}
+    4       4 --   UNIT Biathlon;
+    5       5 --   INTERFACE
+    6       6 --   CONST
+    7       7 --   ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+    8       8 --   ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+    9       9 --   ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+   10      10 --   ST_FINAL = 14;
+   11      11 --   everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+   12      12 --   TYPE
+   13      13 --   SignedByte = -128..127;
+   14      14 --   Ptr = ^SignedByte;
+   15      15 --   Handle = ^Ptr;
+   16      16 --   ProcPtr = Ptr;
+   17      17 --   Size = LongInt;
+   18      18 --   Str255 = STRING[255];
+   19      19 --   Str19 = STRING[19];
+   20      20 --   Str3 = STRING[3];
+   21      21 --   ResType = PACKED ARRAY [1..4] OF CHAR;
+   22      22 --   Pattern = PACKED ARRAY [0..7] OF 0..255;
+   23      23 --   Point = RECORD v, h: INTEGER END;
+   24      24 --   Rect = RECORD top, left, bottom, right: INTEGER END;
+   25      25 --   BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+   26      26 --   Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+   27      27 --   RgnPtr = ^Region;
+   28      28 --   RgnHandle = ^RgnPtr;
+   29      29 --   GrafPort = RECORD
+   30      30 --   device: INTEGER; portBits: BitMap; portRect: Rect;
+   31      31 --   visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+   32      32 --   pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+   33      33 --   txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+   34      34 --   fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+   35      35 --   picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+   36      36 --   END;
+   37      37 --   GrafPtr = ^GrafPort;
+   38      38 --   WindowPtr = GrafPtr;
+   39      39 --   DialogPtr = WindowPtr;
+   40      40 --   Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+   41      41 --   EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+   42      42 --   modifiers: INTEGER END;
+   43      43 --   StateID = 0..14;
+   44      44 --   StateSet = SET OF 0..15;
+   45      45 --   LongWords = RECORD CASE INTEGER OF
+   46      46 --   0: (all: LongInt);
+   47      47 --   1: (hi, lo: INTEGER);
+   48      48 --   2: (b0, b1, b2, b3: -128..127);
+   49      49 --   3: (c0, mins, secs, tenths: -128..127)
+   50      50 --   END;
+   51      51 --   PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+   52      52 --   flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+   53      53 --   ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+   54      54 --   ResPtr = ^ResRec;
+   55      55 --   ResList = ^ResPtr;
+   56      56 --   SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+   57      57 --   SpatPtr = ^SpatFrame;
+   58      58 --   SpatHandle = ^SpatPtr;
+   59      59 --   SpriteSavePtr = Ptr;
+   60      60 --   Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+   61      61 --   VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+   62      62 --   Motion = RECORD x, y: VeinAxis END;
+   63      63 --   MotionPtr = ^Motion;
+   64      64 --   MotionHandle = ^MotionPtr;
+   65      65 --   ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+   66      66 --   data: ARRAY [0..0] OF -128..127 END;
+   67      67 --   ASerPtr = ^ASerSeries;
+   68      68 --   ASerHandle = ^ASerPtr;
+   69      69 --   AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+   70      70 --   spin: ResList END;
+   71      71 --   GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+   72      72 --   anim: AnimState END;
+   73      73 --   SpriteRectRec = RECORD colsMinus1, rowsMinus1, patternRow: INTEGER; screenAddr: Ptr END;
+   74      74 --   SectCourse = RECORD lastIndex: INTEGER; section: ARRAY [0..31] OF INTEGER END;
+   75      75 --   SectPtr = ^SectCourse;
+   76      76 --   SectHandle = ^SectPtr;
+   77      77 --   biathl20 = RECORD sect: SectHandle;
+   78      78 --   heart: RECORD anim: AnimState; save: ARRAY [0..1] OF SpriteRectRec END;
+   79      79 --   sectionType, screenIndex, rangeShots, shotsLeft, misses, hits, pulse32: INTEGER;
+   80      80 --   nextBeatTick: LongInt; pushPower, pushInc, pushCap: INTEGER;
+   81      81 --   speedBarRect, scratchRect: Rect; crosshair: Point; unused: LongInt;
+   82      82 --   targetsUp: PACKED ARRAY [0..4] OF BOOLEAN END;
+   83      83 --   EventVars = RECORD CASE INTEGER OF 9: (biathlon: biathl20) END;
+   84      84 --   VAR
+   85      85 --   players: ARRAY [1..8] OF PlayerRec;
+   86      86 --   attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+   87      87 --   pendingStates: StateSet;
+   88      88 --   compMode: 0..2;
+   89      89 --   showResults, competing, eventDone: BOOLEAN;
+   90      90 --   gameState, lastEvent: StateID;
+   91      91 --   curDialog: DialogPtr;
+   92      92 --   overlayRefNum: INTEGER;
+   93      93 --   frameUnpackBuf: SpatPtr;
+   94      94 --   player: GameObject;
+   95      95 --   sndTable: Handle;
+   96      96 --   animSet, spriteSet: ResList;
+   97      97 --   savedCrsrPin: Rect;
+   98      98 --   screenPort, altPort: GrafPort;
+   99      99 --   quitFlag: BOOLEAN;
+  100     100 --   watchCursor: Cursor;
+  101     101 --   theEvent: EventRecord;
+  102     102 --   shownPage: BOOLEAN;
+  103     103 --   flipRequest: BOOLEAN;
+  104     104 --   gray, black: Pattern;
+  105     105 --   ev: EventVars;
+  106     106 --   nextFrameTick: LongInt;
+  107     107 --   frontPort, backPort: GrafPtr;
+  108     108 --   white, ltGray: Pattern;
+  109     109 --   PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+  110     110 --   PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+  111     111 --   PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+  112     112 --   PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+  113     113 --   PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+  114     114 --   PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+  115     115 --   PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+  116     116 --   PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+  117     117 --   PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+  118     118 --   PROCEDURE DrawString(s: Str255); INLINE $A884;
+  119     119 --   PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+  120     120 --   maskRgn: RgnHandle); INLINE $A8EC;
+  121     121 --   FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+  122     122 --   PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+  123     123 --   PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+  124     124 --   PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+  125     125 --   PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+  126     126 --   PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+  127     127 --   PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+  128     128 --   PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+  129     129 --   PROCEDURE InitCursor; INLINE $A850;
+  130     130 --   PROCEDURE HideCursor; INLINE $A852;
+  131     131 --   PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+  132     132 --   FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+  133     133 --   INLINE $A97C;
+  134     134 --   PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+  135     135 --   PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+  136     136 --   FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+  137     137 --   FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+  138     138 --   FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+  139     139 --   PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+  140     140 --   PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+  141     141 --   PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+  142     142 --   PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+  143     143 --   FUNCTION TickCount: LongInt; INLINE $A975;
+  144     144 --   PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+  145     145 --   PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+  146     146 --   IMPLEMENTATION
+  147     147 --   CONST OVL_BIATHLON = 400; st_fina1 = 14;
+  148     148 --   BT_FLAT = 0; BT_UPHILL = 1; BT_DOWNHILL = 2; BT_SHOOTING_RANGE = 3;
+  149     149 --   SND400_HEARTBEAT = 1; SND400_SHOT = 4; snd400_1 = 5;
+  150     150 --   STICK_NONE = 0;
+  151     151 --   MV_X_AT_MAX = $0020; MV_X_ONLY = $0400; MV_Y_ONLY = $0800;
+  152     152 --   EVMASK_MOUSE_DOWN = 2;
+  153     153 -- A PROCEDURE OpenEventOverlay(baseID: INTEGER; bigLists: BOOLEAN; s: Str255); EXTERNAL;
+  154     154 -- A PROCEDURE CloseEventOverlay(baseID: INTEGER); EXTERNAL;
+  155     155 -- A PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+  156     156 -- A PROCEDURE NumToString(theNum: LongInt; VAR theString: Str255); EXTERNAL;
+  157     157 -- A FUNCTION StringWidth(s: Str255): INTEGER; INLINE $A88C;
+  158     158 -- A PROCEDURE OffsetRect(VAR r: Rect; dh, dv: INTEGER); INLINE $A8A8;
+  159     159 -- A FUNCTION PtInRect(pt: Point; r: Rect): BOOLEAN; INLINE $A8AD;
+  160     160 -- A PROCEDURE GetMouse(VAR pt: Point); INLINE $A972;
+  161     161 -- A PROCEDURE LineTo(h, v: INTEGER); INLINE $A891;
+  162     162 -- A PROCEDURE SetCrsrPin(VAR r: Rect); EXTERNAL;
+  163     163 -- A PROCEDURE SetMousePos(h, v: INTEGER); EXTERNAL;
+  164     164 -- A FUNCTION GetOSEvent(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN; EXTERNAL;
+  165     165 -- A PROCEDURE InitActor(limtID, veinID, anim: INTEGER); EXTERNAL;
+  166     166 -- A PROCEDURE ReleaseLIMT; EXTERNAL;
+  167     167 -- A PROCEDURE SetAnimation(VAR anim: AnimState; animIndex: INTEGER; aninList, spinList: ResList); EXTERNAL;
+  168     168 -- A PROCEDURE StepAnimation(VAR anim: AnimState; tick: LongInt); EXTERNAL;
+  169     169 -- A FUNCTION CurrentAnimFrame(VAR anim: AnimState): Handle; EXTERNAL;
+  170     170 -- A FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle; EXTERNAL;
+  171     171 -- A FUNCTION GroundHeightAt(VAR m: Motion): BOOLEAN; EXTERNAL;
+  172     172 -- A PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER); EXTERNAL;
+  173     173 -- A PROCEDURE RestoreSpriteBackgrounds(save: SpriteSavePtr); EXTERNAL;
+  174     174 -- A PROCEDURE drawspr1(v, h: INTEGER; save: SpriteSavePtr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+  175     175 -- A PROCEDURE DrawSprite(v, h: INTEGER; area: Ptr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+  176     176 -- A PROCEDURE ResetMouseStick; EXTERNAL;
+  177     177 -- A FUNCTION ReadMouseStick: SignedByte; EXTERNAL;
+  178     178 -- A PROCEDURE DrawScore(value: LongInt; kind: SignedByte; h, v: INTEGER); EXTERNAL;
+  179     179 -- A FUNCTION FormatScore(score: LongWords; kind: StateID): Str255; EXTERNAL;
+  180     180 -- A PROCEDURE ShowMainPage; EXTERNAL;
+  181     181 -- A PROCEDURE CopyAltPageToScreen; EXTERNAL;
+  182     182 -- A PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+  183     183 -- A PROCEDURE BeginTurn; EXTERNAL;
+  184     184 -- A PROCEDURE EndOfTurn; EXTERNAL;
+  185     185 -- A PROCEDURE WaitForStart; EXTERNAL;
+  186     186 -- A PROCEDURE GetPort(VAR port: GrafPtr); INLINE $A874;
+  187     187 -- A PROCEDURE FrameRect(r: Rect); INLINE $A8A1;
+  188     188 -- A PROCEDURE InsetRect(VAR r: Rect; dh, dv: INTEGER); INLINE $A8A9;
+  189     189 -- A PROCEDURE PenSize(width, height: INTEGER); INLINE $A89B;
+  190     190 --   {$SC+}
+  191     191 --   {$I g1.text}
+  192  1    1 -- A PROCEDURE biathl11;
+  193  1    2 --   VAR
+  194  1    3 --   s: Str255;
+  195  1    4 0- A BEGIN
+  196  1    5 --   NumToString(1, s);
+  197  1    6 --   OpenEventOverlay(OVL_BIATHLON, TRUE, 'Biathlon');
+  198  1    7 --   ev.biathlon.sect := SectHandle(GetResource('Sect', 400));
+  199  1    8 --   UnloadSeg(@OpenEventOverlay)
+  200  1    9 -0 A END;
+  201  1   10 -- A PROCEDURE biathlo2;
+  202  1   11 0- A BEGIN
+  203  1   12 --   ReleaseResource(Handle(ev.biathlon.sect));
+  204  1   13 --   CloseEventOverlay(OVL_BIATHLON)
+  205  1   14 -0 A END;
+  206  1   15 -- A PROCEDURE biathlo5(caption: Str255; h, v: INTEGER);
+  207  1   16 --   VAR
+  208  1   17 --   unused: LongInt;
+  209  1   18 --   labelRect: Rect;
+  210  1   19 0- A BEGIN
+  211  1   20 --   SetPort(frontPort);
+  212  1   21 --   SetRect(labelRect, h, v - 9, h + StringWidth(caption), v + 3);
+  213  1   22 --   MoveTo(h, v);
+  214  1   23 --   DrawString(caption);
+  215  1   24 --   WITH frontPort^ DO
+  216  1   25 --   CopyBits(portBits, backPort^.portBits, labelRect, labelRect, srcCopy, NIL)
+  217  1   26 -0 A END;
+  218  1   27 -- A PROCEDURE biathlo6(value, h, v, width: INTEGER);
+  219  1   28 --   VAR
+  220  1   29 --   s: Str255;
+  221  1   30 --   padded: Str255;
+  222  1   31 --   gap: INTEGER;
+  223  1   32 --   field: Rect;
+  224  1   33 --   left: INTEGER;
+  225  1   34 0- A BEGIN
+  226  1   35 --   NumToString(value, s);
+  227  1   36 --   padded := CONCAT('  ', s);
+  228  1   37 --   gap := width - StringWidth(padded);
+  229  1   38 --   left := h + gap;
+  230  1   39 --   SetPort(frontPort);
+  231  1   40 --   SetRect(field, left, v - 9, left + width, v);
+  232  1   41 --   FillRect(field, white);
+  233  1   42 --   MoveTo(left, v);
+  234  1   43 --   DrawString(padded);
+  235  1   44 --   WITH frontPort^ DO
+  236  1   45 --   CopyBits(portBits, backPort^.portBits, field, field, srcCopy, NIL)
+  237  1   46 -0 A END;
+  238  1   47 -- A PROCEDURE biathlo8;
+  239  1   48 0- A BEGIN
+  240  1   49 --   biathlo6(ev.biathlon.hits, 261, 318, 24);
+  241  1   50 --   biathlo6(ev.biathlon.misses, 300, 318, 24);
+  242  1   51 --   biathlo6(ev.biathlon.shotsLeft, 340, 318, 24)
+  243  1   52 -0 A END;
+  244  1   53 -- A PROCEDURE biathlo7;
+  245  1   54 0- A BEGIN
+  246  1   55 --   biathlo6(BSR(ev.biathlon.pulse32, 5), 420, 318, 36)
+  247  1   56 -0 A END;
+  248  1   57 -- A PROCEDURE biathlo9;
+  249  1   58 --   VAR
+  250  1   59 --   unused: Str255;
+  251  1   60 --   vel: LongInt;
+  252  1   61 0- A BEGIN
+  253  1   62 --   SetPort(frontPort);
+  254  1   63 --   vel := player.motion.x.vel.all;
+  255  1   64 --   IF vel > player.motion.x.vmax.all THEN
+  256  1   65 --   vel := player.motion.x.vmax.all;
+  257  1   66 --   vel := BAND(BSR(vel, 12), 127);
+  258  1   67 --   ev.biathlon.speedBarRect.right := vel + 32;
+  259  1   68 --   ev.biathlon.scratchRect.left := ev.biathlon.speedBarRect.right;
+  260  1   69 --   FillRect(ev.biathlon.speedBarRect, black);
+  261  1   70 --   FillRect(ev.biathlon.scratchRect, ltGray);
+  262  1   71 --   ev.biathlon.speedBarRect.right := ev.biathlon.scratchRect.right;
+  263  1   72 --   ev.biathlon.scratchRect := ev.biathlon.speedBarRect;
+  264  1   73 --   InsetRect(ev.biathlon.scratchRect, -1, -1);
+  265  1   74 --   WITH frontPort^ DO
+  266  1   75 --   CopyBits(portBits, backPort^.portBits, ev.biathlon.scratchRect,
+  267  1   76 --   ev.biathlon.scratchRect, srcCopy, NIL);
+  268  1   77 --   ev.biathlon.scratchRect := ev.biathlon.speedBarRect
+  269  1   78 -0 A END;
+  270  1   79 -- A PROCEDURE biathlo3;
+  271  1   80 --   VAR
+  272  1   81 --   timeRect: Rect;
+  273  1   82 0- A BEGIN
+  274  1   83 --   SetPort(backPort);
+  275  1   84 --   SetRect(timeRect, 174, 309, 238, 318);
+  276  1   85 --   FillRect(timeRect, white);
+  277  1   86 --   DrawScore(players[curPlayer].score.all, ST_BIATHLON, 174, 318);
+  278  1   87 --   WITH backPort^ DO
+  279  1   88 --   CopyBits(portBits, frontPort^.portBits, timeRect, timeRect, srcCopy, NIL)
+  280  1   89 -0 A END;
+  281  1   90 -- A PROCEDURE biathlo4;
+  282  1   91 --   VAR
+  283  1   92 --   caption: Str255;
+  284  1   93 0- A BEGIN
+  285  1   94 --   caption := 'Speed';
+  286  1   95 --   biathlo5(caption, 60, 304);
+  287  1   96 --   biathlo5('Time', 184, 304);
+  288  1   97 --   biathlo5('Hit', 268, 304);
+  289  1   98 --   biathlo5('Miss', 300, 304);
+  290  1   99 --   biathlo5('Shots', 340, 304);
+  291  1  100 --   biathlo5('Pulse', 426, 304);
+  292  1  101 --   biathlo8;
+  293  1  102 --   biathlo7;
+  294  1  103 --   SetRect(ev.biathlon.speedBarRect, 32, 309, 6 * 16 + 32, 318);
+  295  1  104 --   ev.biathlon.scratchRect := ev.biathlon.speedBarRect;
+  296  1  105 --   InsetRect(ev.biathlon.scratchRect, -1, -1);
+  297  1  106 --   FrameRect(ev.biathlon.scratchRect);
+  298  1  107 --   ev.biathlon.scratchRect := ev.biathlon.speedBarRect;
+  299  1  108 --   biathlo9;
+  300  1  109 --   biathlo3
+  301  1  110 -0 A END;
+  302  1  111 -- A FUNCTION biathl10: BOOLEAN;
+  303  1  112 -- B FUNCTION biathlo1: BOOLEAN;
+  304  1  113 --   VAR
+  305  1  114 --   targetRect: Rect;
+  306  1  115 --   target: INTEGER;
+  307  1  116 0- B BEGIN
+  308  1  117 --   biathlo1 := FALSE;
+  309  1  118 --   SetRect(targetRect, 206, 112, 221, 127);
+  310  1  119 --   WITH ev.biathlon DO WITH crosshair DO
+  311  1  120 --   IF (v > 112) AND (v < 127) THEN
+  312  1  121 --   FOR target := 0 TO 4 DO
+  313  1  122 1-   BEGIN
+  314  1  123 --   IF ev.biathlon.targetsUp[target] THEN
+  315  1  124 --   IF PtInRect(ev.biathlon.crosshair, targetRect) THEN
+  316  1  125 2-   BEGIN
+  317  1  126 --   biathlo1 := TRUE;
+  318  1  127 --   ev.biathlon.targetsUp[target] := FALSE;
+  319  1  128 --   RestoreSpriteBackgrounds(player.saveUnder[1]);
+  320  1  129 --   RestoreSpriteBackgrounds(player.saveUnder[0]);
+  321  1  130 --   player.saveUnder[1]^ := -1;
+  322  1  131 --   player.saveUnder[0]^ := -1;
+  323  1  132 --   SetPort(@screenPort);
+  324  1  133 --   FillRect(targetRect, black);
+  325  1  134 --   SetPort(@altPort);
+  326  1  135 --   FillRect(targetRect, black);
+  327  1  136 --   EXIT(biathlo1)
+  328  1  137 -2   END;
+  329  1  138 --   OffsetRect(targetRect, 17, 0)
+  330  1  139 -1   END
+  331  1  140 -0 B END;
+  332  1  141 0- A BEGIN
+  333  1  142 --   PlaySound(SND400_SHOT);
+  334  1  143 --   ev.biathlon.nextBeatTick := TickCount + 60;
+  335  1  144 --   ev.biathlon.rangeShots := ev.biathlon.rangeShots + 1;
+  336  1  145 --   ev.biathlon.shotsLeft := ev.biathlon.shotsLeft - 1;
+  337  1  146 --   IF biathlo1 THEN
+  338  1  147 --   ev.biathlon.hits := ev.biathlon.hits + 1
+  339  1  148 --   ELSE
+  340  1  149 --   WITH players[curPlayer].score DO
+  341  1  150 --   ev.biathlon.misses := ev.biathlon.misses + 1;
+  342  1  151 --   biathl10 := ev.biathlon.rangeShots >= 5;
+  343  1  152 --   biathlo8
+  344  1  153 -0 A END;
+  345  1  154 -- A PROCEDURE biathl16(terrain: INTEGER);
+  346  1  155 0- A BEGIN
+  347  1  156 1-   CASE terrain OF
+  348  1  157 --   BT_FLAT:
+  349  1  158 2-   BEGIN
+  350  1  159 --   ev.biathlon.pushCap := -24320;
+  351  1  160 --   ev.biathlon.pushInc := 3072
+  352  1  161 -2   END;
+  353  1  162 --   BT_UPHILL:
+  354  1  163 2-   BEGIN
+  355  1  164 --   ev.biathlon.pushCap := -24320;
+  356  1  165 --   ev.biathlon.pushInc := -24576;
+  357  1  166 --   player.motion.x.accel.all := -4096
+  358  1  167 -2   END;
+  359  1  168 --   BT_DOWNHILL:
+  360  1  169 2-   BEGIN
+  361  1  170 --   ev.biathlon.pushCap := -3840;
+  362  1  171 --   ev.biathlon.pushInc := 7936
+  363  1  172 -2   END;
+  364  1  173 --   BT_SHOOTING_RANGE:
+  365  1  174 2-   BEGIN
+  366  1  175 --   ev.biathlon.pushCap := 0;
+  367  1  176 --   ev.biathlon.pushInc := 0
+  368  1  177 -2   END
+  369  1  178 -1   END;
+  370  1  179 --   ev.biathlon.pushPower := 0
+  371  1  180 -0 A END;
+  372  1  181 -- A FUNCTION biathl19(tick: LongInt): BOOLEAN;
+  373  1  182 --   VAR
+  374  1  183 --   page: INTEGER;
+  375  1  184 --   h: INTEGER;
+  376  1  185 --   savedPort: GrafPtr;
+  377  1  186 --   v: INTEGER;
+  378  1  187 --   mouse: Point;
+  379  1  188 --   step: INTEGER;
+  380  1  189 0- A BEGIN
+  381  1  190 --   biathl19 := FALSE;
+  382  1  191 --   IF flipRequest THEN EXIT(biathl19);
+  383  1  192 --   WITH ev.biathlon DO
+  384  1  193 1-   BEGIN
+  385  1  194 --   GetPort(savedPort);
+  386  1  195 --   IF shownPage THEN
+  387  1  196 2-   BEGIN
+  388  1  197 --   backPort := @screenPort; frontPort := @altPort; page := 0
+  389  1  198 -2   END
+  390  1  199 --   ELSE
+  391  1  200 2-   BEGIN
+  392  1  201 --   backPort := @altPort; frontPort := @screenPort; page := 1
+  393  1  202 -2   END;
+  394  1  203 --   SetPort(backPort);
+  395  1  204 --   RestoreSpriteBackgrounds(player.saveUnder[page]);
+  396  1  205 --   WITH heart DO
+  397  1  206 --   DrawSprite(294, 490, @save[page], CurrentAnimFrame(anim)^,
+  398  1  207 --   backPort^.portBits);
+  399  1  208 --   WITH player, motion DO
+  400  1  209 2-   BEGIN
+  401  1  210 --   IF ev.biathlon.sectionType = BT_SHOOTING_RANGE THEN
+  402  1  211 3-   BEGIN
+  403  1  212 --   GetMouse(mouse);
+  404  1  213 --   h := mouse.h;
+  405  1  214 --   v := mouse.v + y.pos.int;
+  406  1  215 --   ev.biathlon.crosshair.h := h;
+  407  1  216 --   ev.biathlon.crosshair.v := v
+  408  1  217 -3   END
+  409  1  218 --   ELSE
+  410  1  219 3-   BEGIN
+  411  1  220 --   h := x.pos.int;
+  412  1  221 --   v := y.pos.int
+  413  1  222 -3   END;
+  414  1  223 --   drawspr1(v, h, saveUnder[page], CurrentAnimFrame(anim)^,
+  415  1  224 --   backPort^.portBits)
+  416  1  225 -2   END;
+  417  1  226 --   flipRequest := TRUE;
+  418  1  227 --   WITH player DO
+  419  1  228 2-   BEGIN
+  420  1  229 --   h := MV_X_ONLY;
+  421  1  230 --   MoveActor(motion, h);
+  422  1  231 --   IF BAND(h, MV_X_AT_MAX) <> 0 THEN
+  423  1  232 --   biathl19 := TRUE;
+  424  1  233 --   IF ev.biathlon.sectionType <> BT_SHOOTING_RANGE THEN
+  425  1  234 --   IF GroundHeightAt(motion) THEN
+  426  1  235 --   IF ev.biathlon.sectionType = BT_UPHILL THEN
+  427  1  236 3-   BEGIN
+  428  1  237 --   biathl16(BT_UPHILL);
+  429  1  238 --   SetAnimation(anim, 1, animSet, spriteSet)
+  430  1  239 -3   END;
+  431  1  240 --   h := MV_Y_ONLY;
+  432  1  241 --   MoveActor(motion, h)
+  433  1  242 -2   END;
+  434  1  243 --   ev.biathlon.pulse32 := ev.biathlon.pulse32 - 1;
+  435  1  244 --   IF ev.biathlon.pulse32 < 1920 THEN
+  436  1  245 --   ev.biathlon.pulse32 := 1920;
+  437  1  246 --   IF tick >= ev.biathlon.nextBeatTick THEN
+  438  1  247 2-   BEGIN
+  439  1  248 --   ev.biathlon.nextBeatTick := tick + 115200 DIV ev.biathlon.pulse32;
+  440  1  249 --   WITH heart.anim DO
+  441  1  250 3-   BEGIN
+  442  1  251 --   cursor := 0;
+  443  1  252 --   nextTick := tick + 15
+  444  1  253 -3   END;
+  445  1  254 --   IF ev.biathlon.sectionType = BT_SHOOTING_RANGE THEN
+  446  1  255 3-   BEGIN
+  447  1  256 --   PlaySound(SND400_HEARTBEAT);
+  448  1  257 --   player.motion.y.pos.all := 0
+  449  1  258 -3   END
+  450  1  259 -2   END;
+  451  1  260 --   IF ev.biathlon.sectionType <> BT_SHOOTING_RANGE THEN
+  452  1  261 --   WITH player, anim, aser^^ DO
+  453  1  262 2-   BEGIN
+  454  1  263 --   IF BAND(flags, $80) <> 0 THEN
+  455  1  264 --   step := 2
+  456  1  265 --   ELSE
+  457  1  266 --   step := 1;
+  458  1  267 --   IF cursor + step < last THEN
+  459  1  268 --   IF data[cursor + step] < 0 THEN
+  460  1  269 3-   BEGIN
+  461  1  270 --   ev.biathlon.pushPower := ev.biathlon.pushPower + ev.biathlon.pushInc;
+  462  1  271 --   IF ev.biathlon.pushPower > ev.biathlon.pushCap THEN
+  463  1  272 --   ev.biathlon.pushPower := ev.biathlon.pushCap
+  464  1  273 -3   END
+  465  1  274 -2   END
+  466  1  275 -1   END
+  467  1  276 -0 A END;
+  468  1  277 -- A PROCEDURE biathl14;
+  469  1  278 0- A BEGIN
+  470  1  279 --   ev.biathlon.pulse32 := 1920;
+  471  1  280 --   ev.biathlon.nextBeatTick := 0;
+  472  1  281 --   ev.biathlon.shotsLeft := 20;
+  473  1  282 --   ev.biathlon.misses := 0;
+  474  1  283 --   ev.biathlon.hits := 0
+  475  1  284 -0 A END;
+  476  1  285 -- A PROCEDURE biathl12;
+  477  1  286 --   VAR
+  478  1  287 --   picName: Str255;
+  479  1  288 --   savedVel: LongInt;
+  480  1  289 --   i: INTEGER;
+  481  1  290 --   unused: ARRAY [0..15] OF INTEGER;
+  482  1  291 0- A BEGIN
+  483  1  292 --   IF ev.biathlon.screenIndex = 0 THEN
+  484  1  293 --   biathl14
+  485  1  294 --   ELSE
+  486  1  295 1-   BEGIN
+  487  1  296 --   RestoreSpriteBackgrounds(player.saveUnder[1]);
+  488  1  297 --   RestoreSpriteBackgrounds(player.saveUnder[0])
+  489  1  298 -1   END;
+  490  1  299 --   ev.biathlon.sectionType :=
+  491  1  300 --   ev.biathlon.sect^^.section[ev.biathlon.screenIndex];
+  492  1  301 1-   CASE ev.biathlon.sectionType OF
+  493  1  302 --   BT_FLAT: picName := 'Bflat.pic';
+  494  1  303 --   BT_UPHILL: picName := 'Bup.pic';
+  495  1  304 --   BT_DOWNHILL: picName := 'Bdown.pic';
+  496  1  305 --   BT_SHOOTING_RANGE: picName := 'Bshoot.pic'
+  497  1  306 -1   END;
+  498  1  307 --   LoadPicFile(picName);
+  499  1  308 --   IF ev.biathlon.screenIndex = ev.biathlon.sect^^.lastIndex THEN
+  500  1  309 1-   BEGIN
+  501  1  310 --   drawspr1(183, 333, player.saveUnder[1], GetSpriteFrame(spriteSet, 23)^,
+  502  1  311 --   altPort.portBits);
+  503  1  312 --   player.saveUnder[1]^ := -1;
+  504  1  313 --   CopyAltPageToScreen
+  505  1  314 -1   END;
+  506  1  315 --   savedVel := player.motion.x.vel.all;
+  507  1  316 --   IF ev.biathlon.sectionType = BT_UPHILL THEN
+  508  1  317 1-   BEGIN
+  509  1  318 --   InitActor(401, 400, 0);
+  510  1  319 --   biathl16(BT_FLAT);
+  511  1  320 --   player.motion.y.pos.int := 254
+  512  1  321 -1   END
+  513  1  322 --   ELSE
+  514  1  323 1-   BEGIN
+  515  1  324 --   InitActor(ev.biathlon.sectionType + 400, ev.biathlon.sectionType + 400,
+  516  1  325 --   ev.biathlon.sectionType);
+  517  1  326 --   biathl16(ev.biathlon.sectionType)
+  518  1  327 -1   END;
+  519  1  328 --   SetAnimation(ev.biathlon.heart.anim, 4, animSet, spriteSet);
+  520  1  329 --   FOR i := 0 TO 1 DO
+  521  1  330 --   ev.biathlon.heart.save[i].colsMinus1 := -1;
+  522  1  331 --   IF ev.biathlon.screenIndex <> 0 THEN
+  523  1  332 --   player.motion.x.vel.all := savedVel;
+  524  1  333 --   biathlo4;
+  525  1  334 --   FlushEvents(everyEvent, 0);
+  526  1  335 --   ResetMouseStick;
+  527  1  336 --   IF ev.biathlon.sectionType = BT_SHOOTING_RANGE THEN
+  528  1  337 1-   BEGIN
+  529  1  338 --   ev.biathlon.rangeShots := 0;
+  530  1  339 --   FOR i := 0 TO 4 DO
+  531  1  340 --   ev.biathlon.targetsUp[i] := TRUE;
+  532  1  341 --   SetCrsrPin(savedCrsrPin);
+  533  1  342 --   SetMousePos(248, 40)
+  534  1  343 -1   END;
+  535  1  344 --   IF ev.biathlon.screenIndex = 0 THEN
+  536  1  345 1-   BEGIN
+  537  1  346 --   IF biathl19(TickCount) THEN ;
+  538  1  347 --   WaitForStart
+  539  1  348 -1   END
+  540  1  349 -0 A END;
+  541  1  350 -- A PROCEDURE biathl18;
+  542  1  351 --   VAR
+  543  1  352 --   step: INTEGER;
+  544  1  353 --   boost: LongInt;
+  545  1  354 0- A BEGIN
+  546  1  355 --   ev.biathlon.pulse32 := ev.biathlon.pulse32 + BSR(4480 - ev.biathlon.pulse32, 5);
+  547  1  356 --   IF ev.biathlon.sectionType <> BT_SHOOTING_RANGE THEN
+  548  1  357 --   WITH player DO WITH anim, aser^^ DO
+  549  1  358 1-   BEGIN
+  550  1  359 --   IF BAND(flags, $80) <> 0 THEN
+  551  1  360 --   step := 2
+  552  1  361 --   ELSE
+  553  1  362 --   step := 1;
+  554  1  363 --   cursor := cursor + step;
+  555  1  364 --   IF cursor > last THEN
+  556  1  365 --   cursor := 0;
+  557  1  366 --   IF data[cursor] < 0 THEN
+  558  1  367 2-   BEGIN
+  559  1  368 --   cursor := cursor + 1;
+  560  1  369 --   boost := ev.biathlon.pushPower;
+  561  1  370 --   boost := BAND(boost, 65535);
+  562  1  371 --   player.motion.x.vel.all := player.motion.x.vel.all + boost;
+  563  1  372 --   PlaySound(snd400_1)
+  564  1  373 -2   END;
+  565  1  374 --   IF cursor > last THEN
+  566  1  375 --   cursor := 0;
+  567  1  376 --   ev.biathlon.pushPower := 0
+  568  1  377 -1   END
+  569  1  378 -0 A END;
+  570  1  379 -- A PROCEDURE biathl17;
+  571  1  380 --   VAR
+  572  1  381 --   clockCount: INTEGER;
+  573  1  382 --   done: BOOLEAN;
+  574  1  383 --   now: LongInt;
+  575  1  384 --   unused: INTEGER;
+  576  1  385 0- A BEGIN
+  577  1  386 --   clockCount := 0;
+  578  1  387 1-   REPEAT
+  579  1  388 --   now := TickCount;
+  580  1  389 --   done := eventDone;
+  581  1  390 --   IF GetOSEvent(EVMASK_MOUSE_DOWN, theEvent) THEN
+  582  1  391 --   IF ev.biathlon.sectionType = BT_SHOOTING_RANGE THEN
+  583  1  392 --   done := biathl10;
+  584  1  393 --   IF NOT done THEN
+  585  1  394 2-   BEGIN
+  586  1  395 --   done := biathl19(now);
+  587  1  396 --   WITH player.motion DO
+  588  1  397 3-   BEGIN
+  589  1  398 --   StepAnimation(player.anim, now);
+  590  1  399 --   StepAnimation(ev.biathlon.heart.anim, now);
+  591  1  400 --   IF x.pos.int > 380 THEN
+  592  1  401 --   IF ev.biathlon.screenIndex = ev.biathlon.sect^^.lastIndex THEN
+  593  1  402 --   done := TRUE
+  594  1  403 -3   END;
+  595  1  404 --   IF now >= nextFrameTick THEN
+  596  1  405 --   WITH players[curPlayer].score DO
+  597  1  406 3-   BEGIN
+  598  1  407 --   nextFrameTick := nextFrameTick + 6;
+  599  1  408 --   tenths := tenths + 1;
+  600  1  409 --   IF tenths > 9 THEN
+  601  1  410 4-   BEGIN
+  602  1  411 --   tenths := 0;
+  603  1  412 --   secs := secs + 1;
+  604  1  413 --   IF secs > 59 THEN
+  605  1  414 5-   BEGIN
+  606  1  415 --   secs := secs - 60;
+  607  1  416 --   mins := mins + 1
+  608  1  417 -5   END;
+  609  1  418 --   IF ev.biathlon.sectionType <> BT_SHOOTING_RANGE THEN
+  610  1  419 --   biathlo9
+  611  1  420 -4   END;
+  612  1  421 --   biathlo3;
+  613  1  422 --   clockCount := clockCount + 1;
+  614  1  423 --   IF clockCount >= 8 THEN
+  615  1  424 4-   BEGIN
+  616  1  425 --   clockCount := 0;
+  617  1  426 --   biathlo7
+  618  1  427 -4   END
+  619  1  428 -3   END
+  620  1  429 -2   END;
+  621  1  430 --   IF ev.biathlon.sectionType = BT_SHOOTING_RANGE THEN
+  622  1  431 2-   BEGIN
+  623  1  432 --   now := ORD4(ev.biathlon.pulse32) * ev.biathlon.pulse32;
+  624  1  433 --   player.motion.y.vel.all := BSR(now, 7) + BSR(now, 8) + BSR(now, 9)
+  625  1  434 -2   END
+  626  1  435 --   ELSE IF ReadMouseStick <> STICK_NONE THEN
+  627  1  436 --   biathl18
+  628  1  437 -1   UNTIL eventDone OR done
+  629  1  438 -0 A END;
+  630  1  439 -- A PROCEDURE biathl15;
+  631  1  440 --   VAR
+  632  1  441 --   dist: INTEGER;
+  633  1  442 --   unused: INTEGER;
+  634  1  443 --   score: LongWords;
+  635  1  444 --   box: Rect;
+  636  1  445 0- A BEGIN
+  637  1  446 --   flipRequest := FALSE;
+  638  1  447 --   ShowMainPage;
+  639  1  448 --   IF eventDone THEN
+  640  1  449 --   EXIT(biathl15);
+  641  1  450 --   SetPort(@screenPort);
+  642  1  451 --   SetRect(box, 36, 50, 230, 150);
+  643  1  452 --   InsetRect(box, -4, -4);
+  644  1  453 --   FillRect(box, white);
+  645  1  454 --   FrameRect(box);
+  646  1  455 --   InsetRect(box, 2, 2);
+  647  1  456 --   PenSize(2, 2);
+  648  1  457 --   FrameRect(box);
+  649  1  458 --   PenSize(1, 1);
+  650  1  459 --   score.all := 0;
+  651  1  460 --   MoveTo(75, 73);
+  652  1  461 --   DrawString('Biathlon Score');
+  653  1  462 --   score.lo := dist;
+  654  1  463 --   MoveTo(46, 98);
+  655  1  464 --   DrawString('Total Time:');
+  656  1  465 --   MoveTo(170, 98);
+  657  1  466 --   DrawString(FormatScore(players[curPlayer].score, ST_BIATHLON));
+  658  1  467 --   score.tenths := ev.biathlon.misses;
+  659  1  468 --   MoveTo(46, 118);
+  660  1  469 --   DrawString(FormatScore(score, st_fina1));
+  661  1  470 --   DrawString(' Missed x 5');
+  662  1  471 --   MoveTo(182, 118);
+  663  1  472 --   score.lo := ev.biathlon.misses * 50;
+  664  1  473 --   DrawString(FormatScore(score, ST_SKI_JUMP));
+  665  1  474 --   MoveTo(150, 123);
+  666  1  475 --   LineTo(220, 123);
+  667  1  476 --   WITH players[curPlayer].score DO
+  668  1  477 --   WHILE ev.biathlon.misses > 0 DO
+  669  1  478 1-   BEGIN
+  670  1  479 --   secs := secs + 5;
+  671  1  480 --   ev.biathlon.misses := ev.biathlon.misses - 1;
+  672  1  481 --   IF secs > 59 THEN
+  673  1  482 2-   BEGIN
+  674  1  483 --   secs := secs - 60;
+  675  1  484 --   mins := mins + 1
+  676  1  485 -2   END
+  677  1  486 -1   END;
+  678  1  487 --   MoveTo(46, 143);
+  679  1  488 --   DrawString('Total');
+  680  1  489 --   MoveTo(170, 143);
+  681  1  490 --   DrawString(FormatScore(players[curPlayer].score, ST_BIATHLON))
+  682  1  491 -0 A END;
+  683  1  492 -- A PROCEDURE biathl13;
+  684  1  493 0- A BEGIN
+  685  1  494 --   eventDone := FALSE;
+  686  1  495 1-   REPEAT
+  687  1  496 --   BeginTurn;
+  688  1  497 --   ev.biathlon.screenIndex := 0;
+  689  1  498 2-   REPEAT
+  690  1  499 --   biathl12;
+  691  1  500 --   nextFrameTick := TickCount + 6;
+  692  1  501 --   biathl17;
+  693  1  502 --   ReleaseLIMT;
+  694  1  503 --   ev.biathlon.screenIndex := ev.biathlon.screenIndex + 1
+  695  1  504 -2   UNTIL eventDone OR (ev.biathlon.screenIndex > ev.biathlon.sect^^.lastIndex);
+  696  1  505 --   biathl15;
+  697  1  506 --   EndOfTurn
+  698  1  507 -1   UNTIL eventDone;
+  699  1  508 --   biathlo2
+  700  1  509 -0 A END;
+  701  1  510 --   
+  702     192 --   END.
+  703     193 --   
+  704     194 --   
+  705     195 --   
+  706     196 --   
+
+Elapsed time: 27.939 seconds.
+
+Compilation complete - no errors found.  706 lines.

@@ -1,0 +1,606 @@
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      21:30:48 11-Dec-87 
+
+    1       1 --   {$D-}
+    2       2 --   {$R-}
+    3       3 --   {$X-}
+    4       4 --   UNIT Bobsled;
+    5       5 --   INTERFACE
+    6       6 --   CONST
+    7       7 --   ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+    8       8 --   ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+    9       9 --   ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+   10      10 --   ST_FINAL = 14;
+   11      11 --   everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+   12      12 --   TYPE
+   13      13 --   SignedByte = -128..127;
+   14      14 --   Ptr = ^SignedByte;
+   15      15 --   Handle = ^Ptr;
+   16      16 --   ProcPtr = Ptr;
+   17      17 --   Size = LongInt;
+   18      18 --   Str255 = STRING[255];
+   19      19 --   Str19 = STRING[19];
+   20      20 --   Str3 = STRING[3];
+   21      21 --   ResType = PACKED ARRAY [1..4] OF CHAR;
+   22      22 --   Pattern = PACKED ARRAY [0..7] OF 0..255;
+   23      23 --   Point = RECORD v, h: INTEGER END;
+   24      24 --   Rect = RECORD top, left, bottom, right: INTEGER END;
+   25      25 --   BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+   26      26 --   Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+   27      27 --   RgnPtr = ^Region;
+   28      28 --   RgnHandle = ^RgnPtr;
+   29      29 --   GrafPort = RECORD
+   30      30 --   device: INTEGER; portBits: BitMap; portRect: Rect;
+   31      31 --   visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+   32      32 --   pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+   33      33 --   txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+   34      34 --   fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+   35      35 --   picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+   36      36 --   END;
+   37      37 --   GrafPtr = ^GrafPort;
+   38      38 --   WindowPtr = GrafPtr;
+   39      39 --   DialogPtr = WindowPtr;
+   40      40 --   Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+   41      41 --   EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+   42      42 --   modifiers: INTEGER END;
+   43      43 --   StateID = 0..14;
+   44      44 --   StateSet = SET OF 0..15;
+   45      45 --   LongWords = RECORD CASE INTEGER OF
+   46      46 --   0: (all: LongInt);
+   47      47 --   1: (hi, lo: INTEGER);
+   48      48 --   2: (b0, b1, b2, b3: -128..127);
+   49      49 --   3: (c0, mins, secs, tenths: -128..127)
+   50      50 --   END;
+   51      51 --   PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+   52      52 --   flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+   53      53 --   ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+   54      54 --   ResPtr = ^ResRec;
+   55      55 --   ResList = ^ResPtr;
+   56      56 --   SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+   57      57 --   SpatPtr = ^SpatFrame;
+   58      58 --   SpatHandle = ^SpatPtr;
+   59      59 --   SpriteSavePtr = Ptr;
+   60      60 --   Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+   61      61 --   VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+   62      62 --   Motion = RECORD x, y: VeinAxis END;
+   63      63 --   MotionPtr = ^Motion;
+   64      64 --   MotionHandle = ^MotionPtr;
+   65      65 --   ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+   66      66 --   data: ARRAY [0..0] OF -128..127 END;
+   67      67 --   ASerPtr = ^ASerSeries;
+   68      68 --   ASerHandle = ^ASerPtr;
+   69      69 --   AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+   70      70 --   spin: ResList END;
+   71      71 --   GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+   72      72 --   anim: AnimState END;
+   73      73 --   SpinHandle = ResList;
+   74      74 --   TrakSegment = RECORD partType, count: -128..127 END;
+   75      75 --   TrakList = ARRAY [0..25] OF TrakSegment; TrakPtr = ^TrakList; TrakHandle = ^TrakPtr;
+   76      76 --   PartFrame = RECORD picA, picB, severity, unused: -128..127 END;
+   77      77 --   PartList = ARRAY [0..9] OF PartFrame; PartPtr = ^PartList; PartHandle = ^PartPtr;
+   78      78 --   SledPos = RECORD dx, dy, frame, steerGain: -128..127 END;
+   79      79 --   SledTable = RECORD centreIdx, maxIdx: INTEGER; pos: ARRAY [0..32] OF SledPos END;
+   80      80 --   SledPtr = ^SledTable; SledHandle = ^SledPtr;
+   81      81 --   BobsledVars = RECORD trak: TrakHandle; parts: ARRAY [0..4] OF PartHandle;
+   82      82 --   chuteSpritesA, chutesp1: SpinHandle; markerSave, speedIconSave: ARRAY [0..1] OF Ptr;
+   83      83 --   sled: SledHandle; sledIndex, rimTicks: INTEGER; crashSide: 0..2;
+   84      84 --   onFinishStraight, inCurve, runOver: BOOLEAN END;
+   85      85 --   EventVars = RECORD CASE INTEGER OF 13: (bobsled: BobsledVars) END;
+   86      86 --   SpriteRectRec = RECORD colsMinus1, rowsMinus1, patternRow: INTEGER; screenAddr: Ptr END;
+   87      87 --   VAR
+   88      88 --   players: ARRAY [1..8] OF PlayerRec;
+   89      89 --   attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+   90      90 --   pendingStates: StateSet;
+   91      91 --   compMode: 0..2;
+   92      92 --   showResults, competing, eventDone: BOOLEAN;
+   93      93 --   gameState, lastEvent: StateID;
+   94      94 --   curDialog: DialogPtr;
+   95      95 --   overlayRefNum: INTEGER;
+   96      96 --   frameUnpackBuf: SpatPtr;
+   97      97 --   player: GameObject;
+   98      98 --   sndTable: Handle;
+   99      99 --   animSet, spriteSet: ResList;
+  100     100 --   savedCrsrPin: Rect;
+  101     101 --   screenPort, altPort: GrafPort;
+  102     102 --   quitFlag: BOOLEAN;
+  103     103 --   watchCursor: Cursor;
+  104     104 --   theEvent: EventRecord;
+  105     105 --   shownPage: BOOLEAN;
+  106     106 --   flipRequest: BOOLEAN;
+  107     107 --   gray, black: Pattern;
+  108     108 --   ev: EventVars;
+  109     109 --   nextFrameTick: LongInt;
+  110     110 --   frontPort, backPort: GrafPtr;
+  111     111 --   white: Pattern;
+  112     112 --   PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+  113     113 --   PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+  114     114 --   PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+  115     115 --   PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+  116     116 --   PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+  117     117 --   PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+  118     118 --   PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+  119     119 --   PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+  120     120 --   PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+  121     121 --   PROCEDURE DrawString(s: Str255); INLINE $A884;
+  122     122 --   PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+  123     123 --   maskRgn: RgnHandle); INLINE $A8EC;
+  124     124 --   FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+  125     125 --   PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+  126     126 --   PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+  127     127 --   PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+  128     128 --   PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+  129     129 --   PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+  130     130 --   PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+  131     131 --   PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+  132     132 --   PROCEDURE InitCursor; INLINE $A850;
+  133     133 --   PROCEDURE HideCursor; INLINE $A852;
+  134     134 --   PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+  135     135 --   FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+  136     136 --   INLINE $A97C;
+  137     137 --   PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+  138     138 --   PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+  139     139 --   FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+  140     140 --   FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+  141     141 --   FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+  142     142 --   PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+  143     143 --   PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+  144     144 --   PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+  145     145 --   PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+  146     146 --   FUNCTION TickCount: LongInt; INLINE $A975;
+  147     147 --   PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+  148     148 --   PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+  149     149 --   IMPLEMENTATION
+  150     150 --   CONST OVL_BOBSLED = 502; ovl_bob1 = 500;
+  151     151 --   BP_FINISH = 0; BP_STRAIGHT = 1; bp_stra1 = 2; bp_curv1 = 3; BP_CURVE_NEG = 4;
+  152     152 --   BC_NONE = 0; BC_AT_MAX_INDEX = 1; BC_AT_INDEX_0 = 2;
+  153     153 --   snd502_1 = 1; SND502_STRAIGHT_RUN = 2; SND502_CRASH = 3;
+  154     154 --   cmdKey = $100; charCodeMask = $FF;
+  155     155 -- A PROCEDURE LoadLIMT(id, startIndex: INTEGER); EXTERNAL;
+  156     156 -- A PROCEDURE OpenEventOverlay(baseID: INTEGER; bigLists: BOOLEAN; s: Str255); EXTERNAL;
+  157     157 -- A PROCEDURE CloseEventOverlay(baseID: INTEGER); EXTERNAL;
+  158     158 -- A FUNCTION LoadSpriteSet(id: INTEGER): ResList; EXTERNAL;
+  159     159 -- A FUNCTION GetDetachedResource(theType: ResType; theID: INTEGER): Handle; EXTERNAL;
+  160     160 -- A FUNCTION sprites1(list: ResList; i: INTEGER): INTEGER; EXTERNAL;
+  161     161 -- A FUNCTION NewPtrGapFirst(logicalSize: Size): Ptr; EXTERNAL;
+  162     162 -- A PROCEDURE SetDeskPattern(VAR pat: Pattern); EXTERNAL;
+  163     163 -- A PROCEDURE DisposeSpriteSet(list: ResList); EXTERNAL;
+  164     164 -- A PROCEDURE DisposHandleAnyZone(h: Handle); EXTERNAL;
+  165     165 -- A PROCEDURE DisposPtrAnyZone(p: Ptr); EXTERNAL;
+  166     166 -- A PROCEDURE DrawScore(value: LongInt; kind: SignedByte; h, v: INTEGER); EXTERNAL;
+  167     167 -- A PROCEDURE FillPatternBlock(area: Ptr); EXTERNAL;
+  168     168 -- A PROCEDURE DrawSprite(v, h: INTEGER; area: Ptr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+  169     169 -- A PROCEDURE drawspr1(v, h: INTEGER; save: SpriteSavePtr; frame: Ptr; VAR bits: BitMap); EXTERNAL;
+  170     170 -- A FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle; EXTERNAL;
+  171     171 -- A FUNCTION Random: INTEGER; INLINE $A861;
+  172     172 -- A FUNCTION Button: BOOLEAN; INLINE $A974;
+  173     173 -- A PROCEDURE GetPort(VAR port: GrafPtr); INLINE $A874;
+  174     174 -- A PROCEDURE GetMouse(VAR pt: Point); INLINE $A972;
+  175     175 -- A PROCEDURE GetVEIN(VAR m: Motion; id: INTEGER); EXTERNAL;
+  176     176 -- A PROCEDURE MoveActor(VAR m: Motion; VAR flags: INTEGER); EXTERNAL;
+  177     177 -- A PROCEDURE ResetMouseStick; EXTERNAL;
+  178     178 -- A PROCEDURE PinMouseAroundCenter(dh, dv: INTEGER); EXTERNAL;
+  179     179 -- A FUNCTION GetOSEvent(mask: INTEGER; VAR theEvent: EventRecord): BOOLEAN; EXTERNAL;
+  180     180 -- A PROCEDURE LoadPicFile(name: Str255); EXTERNAL;
+  181     181 -- A PROCEDURE PlaySound(n: INTEGER); EXTERNAL;
+  182     182 -- A PROCEDURE StopSound; EXTERNAL;
+  183     183 -- A PROCEDURE BeginTurn; EXTERNAL;
+  184     184 -- A PROCEDURE EndOfTurn; EXTERNAL;
+  185     185 -- A PROCEDURE WaitForStart; EXTERNAL;
+  186     186 --   {$I g1.text}
+  187  1    1 -- A PROCEDURE MiniMapResetPath; EXTERNAL;
+  188  1    2 -- A PROCEDURE MiniMapStartSegment(steps, curved: INTEGER); EXTERNAL;
+  189  1    3 -- A PROCEDURE MiniMapPlotAndStep; EXTERNAL;
+  190  1    4 --   {$SC+}
+  191  1    5 -- A PROCEDURE BobsledInit;
+  192  1    6 --   VAR
+  193  1    7 --   size, page: INTEGER;
+  194  1    8 --   part: -128..127;
+  195  1    9 0- A BEGIN
+  196  1   10 --   UnloadSeg(@LoadLIMT);
+  197  1   11 --   OpenEventOverlay(OVL_BOBSLED, TRUE, 'BobSled');
+  198  1   12 --   ev.bobsled.chuteSpritesA := LoadSpriteSet(501);
+  199  1   13 --   ev.bobsled.chutesp1 := spriteSet;
+  200  1   14 --   spriteSet := LoadSpriteSet(500);
+  201  1   15 --   FOR part := 0 TO 4 DO
+  202  1   16 --   ev.bobsled.parts[part] := PartHandle(GetDetachedResource('Part', part + 500));
+  203  1   17 --   ev.bobsled.trak := TrakHandle(GetDetachedResource('Trak', 500));
+  204  1   18 --   ev.bobsled.sled := SledHandle(GetDetachedResource('Sled', 500));
+  205  1   19 --   size := sprites1(ev.bobsled.chuteSpritesA, 20);
+  206  1   20 --   FOR page := 0 TO 1 DO
+  207  1   21 1-   BEGIN
+  208  1   22 --   ev.bobsled.markerSave[page] := NewPtrGapFirst(size);
+  209  1   23 --   size := 10;
+  210  1   24 --   ev.bobsled.speedIconSave[page] := NewPtrGapFirst(size)
+  211  1   25 -1   END;
+  212  1   26 --   SetDeskPattern(black);
+  213  1   27 --   UnloadSeg(@OpenEventOverlay)
+  214  1   28 -0 A END;
+  215  1   29 -- A PROCEDURE BobsledCleanup;
+  216  1   30 --   VAR
+  217  1   31 --   part: -128..127;
+  218  1   32 --   page: INTEGER;
+  219  1   33 0- A BEGIN
+  220  1   34 --   CloseEventOverlay(ovl_bob1);
+  221  1   35 --   DisposeSpriteSet(ev.bobsled.chuteSpritesA);
+  222  1   36 --   DisposeSpriteSet(ev.bobsled.chutesp1);
+  223  1   37 --   FOR part := 0 TO 4 DO
+  224  1   38 --   DisposHandleAnyZone(Handle(ev.bobsled.parts[part]));
+  225  1   39 --   DisposHandleAnyZone(Handle(ev.bobsled.trak));
+  226  1   40 --   DisposHandleAnyZone(Handle(ev.bobsled.sled));
+  227  1   41 --   FOR page := 0 TO 1 DO
+  228  1   42 1-   BEGIN
+  229  1   43 --   DisposPtrAnyZone(ev.bobsled.markerSave[page]);
+  230  1   44 --   DisposPtrAnyZone(ev.bobsled.speedIconSave[page])
+  231  1   45 -1   END;
+  232  1   46 --   SetDeskPattern(gray)
+  233  1   47 -0 A END;
+  234  1   48 -- A PROCEDURE bobsled1;
+  235  1   49 --   VAR
+  236  1   50 --   timeRect: Rect;
+  237  1   51 0- A BEGIN
+  238  1   52 --   SetPort(backPort);
+  239  1   53 --   SetRect(timeRect, 376, 210, 431, 219);
+  240  1   54 --   FillRect(timeRect, white);
+  241  1   55 --   DrawScore(players[curPlayer].score.all, ST_BOBSLED, 376, 219);
+  242  1   56 --   WITH backPort^ DO
+  243  1   57 --   CopyBits(portBits, frontPort^.portBits, timeRect, timeRect, srcCopy, NIL)
+  244  1   58 -0 A END;
+  245  1   59 -- A PROCEDURE BobsledDrawFrame(picA, picB, markerX: INTEGER);
+  246  1   60 --   VAR
+  247  1   61 --   h: INTEGER;
+  248  1   62 --   idx: INTEGER;
+  249  1   63 --   page: INTEGER;
+  250  1   64 --   savedPort: GrafPtr;
+  251  1   65 --   unused1: ARRAY [0..3] OF INTEGER;
+  252  1   66 --   scratch: SpriteRectRec;
+  253  1   67 --   onRim: BOOLEAN;
+  254  1   68 --   v: INTEGER;
+  255  1   69 --   unused2: INTEGER;
+  256  1   70 --   sledFrame: INTEGER;
+  257  1   71 --   unused3: INTEGER;
+  258  1   72 0- A BEGIN
+  259  1   73 --   WITH ev.bobsled.sled^^ DO
+  260  1   74 1-   BEGIN
+  261  1   75 --   idx := player.motion.y.pos.int + centreIdx;
+  262  1   76 --   onRim := FALSE;
+  263  1   77 --   IF idx <= 0 THEN
+  264  1   78 2-   BEGIN
+  265  1   79 --   idx := 0; onRim := TRUE
+  266  1   80 -2   END;
+  267  1   81 --   IF idx >= maxIdx THEN
+  268  1   82 2-   BEGIN
+  269  1   83 --   idx := maxIdx; onRim := TRUE
+  270  1   84 -2   END;
+  271  1   85 --   IF onRim AND (ev.bobsled.crashSide = BC_NONE) THEN
+  272  1   86 2-   BEGIN
+  273  1   87 --   ev.bobsled.rimTicks := ev.bobsled.rimTicks + 1;
+  274  1   88 --   IF ev.bobsled.rimTicks > 4 THEN
+  275  1   89 3-   BEGIN
+  276  1   90 --   PlaySound(SND502_CRASH);
+  277  1   91 --   player.motion.x.vmin.all := 0;
+  278  1   92 --   IF idx = 0 THEN
+  279  1   93 --   ev.bobsled.crashSide := BC_AT_INDEX_0
+  280  1   94 --   ELSE
+  281  1   95 --   ev.bobsled.crashSide := BC_AT_MAX_INDEX
+  282  1   96 -3   END
+  283  1   97 -2   END
+  284  1   98 --   ELSE
+  285  1   99 --   ev.bobsled.rimTicks := 0;
+  286  1  100 --   IF ev.bobsled.crashSide <> BC_NONE THEN
+  287  1  101 --   idx := centreIdx;
+  288  1  102 --   ev.bobsled.sledIndex := idx;
+  289  1  103 --   WITH pos[idx] DO
+  290  1  104 2-   BEGIN
+  291  1  105 --   sledFrame := frame;
+  292  1  106 --   h := dx + 401;
+  293  1  107 --   v := dy + 114
+  294  1  108 -2   END
+  295  1  109 -1   END;
+  296  1  110 --   IF ev.bobsled.crashSide <> BC_NONE THEN
+  297  1  111 1-   BEGIN
+  298  1  112 --   sledFrame := ev.bobsled.crashSide + 8;
+  299  1  113 --   h := h + BAND(Random, 3) - 2;
+  300  1  114 --   v := v - BAND(BSR(player.motion.x.vel.all, 12), Random)
+  301  1  115 -1   END;
+  302  1  116 --   IF flipRequest THEN
+  303  1  117 --   EXIT(BobsledDrawFrame);
+  304  1  118 --   GetPort(savedPort);
+  305  1  119 --   IF shownPage THEN
+  306  1  120 1-   BEGIN
+  307  1  121 --   backPort := @screenPort; frontPort := @altPort; page := 0
+  308  1  122 -1   END
+  309  1  123 --   ELSE
+  310  1  124 1-   BEGIN
+  311  1  125 --   backPort := @altPort; frontPort := @screenPort; page := 1
+  312  1  126 -1   END;
+  313  1  127 --   SetPort(backPort);
+  314  1  128 --   FillPatternBlock(ev.bobsled.speedIconSave[page]);
+  315  1  129 --   FillPatternBlock(ev.bobsled.markerSave[page]);
+  316  1  130 --   WITH backPort^ DO
+  317  1  131 1-   BEGIN
+  318  1  132 --   DrawSprite(57, 319, @scratch, GetSpriteFrame(ev.bobsled.chuteSpritesA, picA)^,
+  319  1  133 --   portBits);
+  320  1  134 --   DrawSprite(97, 351, @scratch, GetSpriteFrame(ev.bobsled.chutesp1, picB)^,
+  321  1  135 --   portBits);
+  322  1  136 --   WITH player DO
+  323  1  137 2-   BEGIN
+  324  1  138 --   drawspr1(v, h, saveUnder[page], GetSpriteFrame(spriteSet, sledFrame)^,
+  325  1  139 --   portBits);
+  326  1  140 --   h := BSR(motion.x.vel.all, 7);
+  327  1  141 --   h := h * 3;
+  328  1  142 --   h := 430 - BSR(h, 3)
+  329  1  143 -2   END;
+  330  1  144 --   DrawSprite(235, h, ev.bobsled.speedIconSave[page], GetSpriteFrame(spriteSet, 11)^,
+  331  1  145 --   portBits);
+  332  1  146 --   DrawSprite(165, markerX + 400, ev.bobsled.markerSave[page],
+  333  1  147 --   GetSpriteFrame(ev.bobsled.chuteSpritesA, 20)^, portBits)
+  334  1  148 -1   END;
+  335  1  149 --   flipRequest := TRUE;
+  336  1  150 --   SetPort(savedPort)
+  337  1  151 -0 A END;
+  338  1  152 -- A PROCEDURE bobsle11;
+  339  1  153 --   VAR
+  340  1  154 --   clockTick: LongInt;
+  341  1  155 --   now: LongInt;
+  342  1  156 --   frameIdx: INTEGER;
+  343  1  157 --   curPart: -128..127;
+  344  1  158 --   segIndex: INTEGER;
+  345  1  159 --   loopEnd: INTEGER;
+  346  1  160 --   loopStart: INTEGER;
+  347  1  161 --   loops: INTEGER;
+  348  1  162 --   lastFrame: INTEGER;
+  349  1  163 --   curPicB: INTEGER;
+  350  1  164 --   curPicA: INTEGER;
+  351  1  165 --   curSeverity: INTEGER;
+  352  1  166 --   curSpare: INTEGER;
+  353  1  167 --   steer: INTEGER;
+  354  1  168 -- B PROCEDURE BobsledReadInput;
+  355  1  169 --   VAR
+  356  1  170 --   centri: LongInt;
+  357  1  171 --   steerTerm: LongInt;
+  358  1  172 --   dev: INTEGER;
+  359  1  173 --   force: LongInt;
+  360  1  174 --   n: INTEGER;
+  361  1  175 --   offCentre: INTEGER;
+  362  1  176 0- B BEGIN
+  363  1  177 --   n := ev.bobsled.sled^^.centreIdx + 6 * curSeverity;
+  364  1  178 --   dev := ev.bobsled.sledIndex - n;
+  365  1  179 --   IF dev < 0 THEN dev := -dev;
+  366  1  180 --   IF dev > 8 THEN dev := 8;
+  367  1  181 --   IF curSeverity = 0 THEN
+  368  1  182 --   dev := dev + dev;
+  369  1  183 --   force := 384;
+  370  1  184 --   IF Button THEN force := -32;
+  371  1  185 --   IF ev.bobsled.crashSide <> BC_NONE THEN
+  372  1  186 --   player.motion.x.accel.all := -192
+  373  1  187 --   ELSE
+  374  1  188 --   player.motion.x.accel.all :=
+  375  1  189 --   force - BSR(dev * 144, 2) * BSR(player.motion.x.vel.all, 13);
+  376  1  190 --   n := steer;
+  377  1  191 --   IF n < 0 THEN n := -n;
+  378  1  192 --   steerTerm := ev.bobsled.sled^^.pos[n].steerGain;
+  379  1  193 --   IF steer < 0 THEN steerTerm := -steerTerm;
+  380  1  194 --   offCentre := ev.bobsled.sled^^.centreIdx - ev.bobsled.sledIndex;
+  381  1  195 --   force := 0;
+  382  1  196 --   IF offCentre > 2 THEN force := $10000;
+  383  1  197 --   IF offCentre < -2 THEN force := -$10000;
+  384  1  198 --   IF offCentre = -1 THEN force := -BSR($10000, 1);
+  385  1  199 --   IF offCentre = 1 THEN force := BSR($10000, 1);
+  386  1  200 --   n := curSeverity * 3;
+  387  1  201 --   centri := player.motion.x.vel.all * n;
+  388  1  202 --   IF curSeverity = 0 THEN n := 3 ELSE n := 2;
+  389  1  203 --   steerTerm := steerTerm * BSR(player.motion.x.vel.all, n);
+  390  1  204 --   IF ev.bobsled.onFinishStraight THEN
+  391  1  205 --   player.motion.y.vel.all := BSL(force, 1)
+  392  1  206 --   ELSE
+  393  1  207 --   player.motion.y.vel.all := force + steerTerm + centri
+  394  1  208 -0 B END;
+  395  1  209 -- B PROCEDURE BobsledLoadSegment;
+  396  1  210 --   VAR
+  397  1  211 --   steps, curved: INTEGER;
+  398  1  212 0- B BEGIN
+  399  1  213 --   WITH ev.bobsled.trak^^[segIndex] DO
+  400  1  214 1-   BEGIN
+  401  1  215 --   curPart := partType;
+  402  1  216 --   loops := count
+  403  1  217 -1   END;
+  404  1  218 --   curved := 0;
+  405  1  219 --   frameIdx := 0;
+  406  1  220 --   loopStart := 0;
+  407  1  221 --   loopEnd := 20;
+  408  1  222 1-   CASE curPart OF
+  409  1  223 --   BP_FINISH:
+  410  1  224 2-   BEGIN
+  411  1  225 --   lastFrame := 7;
+  412  1  226 --   ev.bobsled.onFinishStraight := TRUE
+  413  1  227 -2   END;
+  414  1  228 --   bp_stra1:
+  415  1  229 --   lastFrame := 7;
+  416  1  230 --   BP_STRAIGHT:
+  417  1  231 2-   BEGIN
+  418  1  232 --   loopStart := 0; loopEnd := 3; lastFrame := 3
+  419  1  233 -2   END;
+  420  1  234 --   bp_curv1, BP_CURVE_NEG:
+  421  1  235 2-   BEGIN
+  422  1  236 --   loopStart := 5; loopEnd := 8; lastFrame := 9;
+  423  1  237 --   curved := 1
+  424  1  238 -2   END
+  425  1  239 -1   END;
+  426  1  240 --   steps := lastFrame + 1 + (loops - 1) * (loopEnd - loopStart + 1);
+  427  1  241 --   MiniMapStartSegment(steps, curved);
+  428  1  242 --   IF ev.bobsled.crashSide = BC_NONE THEN
+  429  1  243 1-   BEGIN
+  430  1  244 --   IF curved = 1 THEN
+  431  1  245 2-   BEGIN
+  432  1  246 --   PlaySound(snd502_1);
+  433  1  247 --   ev.bobsled.inCurve := TRUE
+  434  1  248 -2   END;
+  435  1  249 --   IF ev.bobsled.inCurve AND (curved = 0) THEN
+  436  1  250 2-   BEGIN
+  437  1  251 --   PlaySound(SND502_STRAIGHT_RUN);
+  438  1  252 --   ev.bobsled.inCurve := FALSE
+  439  1  253 -2   END
+  440  1  254 -1   END
+  441  1  255 -0 B END;
+  442  1  256 -- B PROCEDURE BobsledTrackSection;
+  443  1  257 --   VAR
+  444  1  258 --   page: INTEGER;
+  445  1  259 0- B BEGIN
+  446  1  260 --   ev.bobsled.inCurve := FALSE;
+  447  1  261 --   GetVEIN(player.motion, 500);
+  448  1  262 --   FOR page := 0 TO 1 DO
+  449  1  263 1-   BEGIN
+  450  1  264 --   player.saveUnder[page]^ := -1;
+  451  1  265 --   ev.bobsled.markerSave[page]^ := -1;
+  452  1  266 --   ev.bobsled.speedIconSave[page]^ := -1
+  453  1  267 -1   END;
+  454  1  268 --   segIndex := 0;
+  455  1  269 --   frameIdx := 0;
+  456  1  270 --   curPart := BP_STRAIGHT;
+  457  1  271 --   curPicA := 0;
+  458  1  272 --   curPicB := 0;
+  459  1  273 --   ev.bobsled.rimTicks := 0;
+  460  1  274 --   ev.bobsled.crashSide := BC_NONE;
+  461  1  275 --   curSeverity := 0;
+  462  1  276 --   ev.bobsled.onFinishStraight := FALSE;
+  463  1  277 --   MiniMapResetPath;
+  464  1  278 --   BobsledLoadSegment;
+  465  1  279 --   MiniMapPlotAndStep;
+  466  1  280 --   bobsled1
+  467  1  281 -0 B END;
+  468  1  282 -- B PROCEDURE BobsledNextSegment;
+  469  1  283 0- B BEGIN
+  470  1  284 --   segIndex := segIndex + 1;
+  471  1  285 --   BobsledLoadSegment
+  472  1  286 -0 B END;
+  473  1  287 -- B PROCEDURE BobsledAdvanceFrame;
+  474  1  288 0- B BEGIN
+  475  1  289 --   IF (frameIdx = loopEnd) AND (loops > 0) THEN
+  476  1  290 1-   BEGIN
+  477  1  291 --   frameIdx := loopStart;
+  478  1  292 --   loops := loops - 1
+  479  1  293 -1   END
+  480  1  294 --   ELSE
+  481  1  295 --   frameIdx := frameIdx + 1;
+  482  1  296 --   IF (frameIdx = loopStart) AND (loops = 0) THEN
+  483  1  297 --   frameIdx := loopEnd + 1;
+  484  1  298 --   IF frameIdx > lastFrame THEN
+  485  1  299 --   IF curPart <> BP_FINISH THEN
+  486  1  300 --   BobsledNextSegment
+  487  1  301 --   ELSE
+  488  1  302 1-   BEGIN
+  489  1  303 --   ev.bobsled.runOver := TRUE;
+  490  1  304 --   EXIT(BobsledAdvanceFrame)
+  491  1  305 -1   END;
+  492  1  306 --   WITH ev.bobsled.parts[curPart]^^[frameIdx] DO
+  493  1  307 1-   BEGIN
+  494  1  308 --   curPicA := picA;
+  495  1  309 --   curPicB := picB;
+  496  1  310 --   curSpare := unused;
+  497  1  311 --   curSeverity := severity
+  498  1  312 -1   END;
+  499  1  313 --   MiniMapPlotAndStep
+  500  1  314 -0 B END;
+  501  1  315 -- B PROCEDURE BobsledPlayRun;
+  502  1  316 --   LABEL 1;
+  503  1  317 --   VAR
+  504  1  318 --   clockChanged: BOOLEAN;
+  505  1  319 --   oldX: INTEGER;
+  506  1  320 --   moveFlags: INTEGER;
+  507  1  321 --   mouse: Point;
+  508  1  322 --   oldY: INTEGER;
+  509  1  323 0- B BEGIN
+  510  1  324 --   now := TickCount;
+  511  1  325 --   IF now < nextFrameTick THEN
+  512  1  326 --   EXIT(BobsledPlayRun);
+  513  1  327 --   GetMouse(mouse);
+  514  1  328 --   steer := mouse.h - 256;
+  515  1  329 --   BobsledDrawFrame(curPicA, curPicB, steer * 2);
+  516  1  330 --   now := TickCount;
+  517  1  331 --   clockChanged := FALSE;
+  518  1  332 --   WHILE clockTick < now DO
+  519  1  333 1-   BEGIN
+  520  1  334 --   WITH players[curPlayer].score DO
+  521  1  335 2-   BEGIN
+  522  1  336 --   tenths := tenths + 1;
+  523  1  337 --   clockChanged := TRUE;
+  524  1  338 --   IF tenths > 9 THEN
+  525  1  339 3-   BEGIN
+  526  1  340 --   tenths := 0;
+  527  1  341 --   secs := secs + 1;
+  528  1  342 --   IF secs > 59 THEN
+  529  1  343 4-   BEGIN
+  530  1  344 --   secs := secs - 60;
+  531  1  345 --   mins := mins + 1
+  532  1  346 -4   END
+  533  1  347 -3   END
+  534  1  348 -2   END;
+  535  1  349 --   clockTick := clockTick + 6
+  536  1  350 -1   END;
+  537  1  351 --   IF ev.bobsled.crashSide <> BC_NONE THEN
+  538  1  352 --   players[curPlayer].score.all := $00633B00;
+  539  1  353 --   IF clockChanged THEN
+  540  1  354 --   bobsled1;
+  541  1  355 --   BobsledReadInput;
+  542  1  356 --   WHILE nextFrameTick < now DO
+  543  1  357 --   WITH player, motion DO
+  544  1  358 1-   BEGIN
+  545  1  359 --   nextFrameTick := nextFrameTick + 1;
+  546  1  360 --   moveFlags := 0;
+  547  1  361 --   oldX := x.pos.int;
+  548  1  362 --   oldY := y.pos.int;
+  549  1  363 --   MoveActor(motion, moveFlags);
+  550  1  364 --   IF oldX <> x.pos.int THEN
+  551  1  365 2-   BEGIN
+  552  1  366 --   BobsledAdvanceFrame;
+  553  1  367 --   GOTO 1
+  554  1  368 -2   END
+  555  1  369 -1   END;
+  556  1  370 --   1:
+  557  1  371 --   nextFrameTick := now + 1;
+  558  1  372 --   IF player.motion.x.vel.all = 0 THEN
+  559  1  373 --   ev.bobsled.runOver := TRUE
+  560  1  374 -0 B END;
+  561  1  375 0- A BEGIN
+  562  1  376 --   ResetMouseStick;
+  563  1  377 --   BobsledTrackSection;
+  564  1  378 --   WaitForStart;
+  565  1  379 --   ResetMouseStick;
+  566  1  380 --   PinMouseAroundCenter(18, 1);
+  567  1  381 --   nextFrameTick := TickCount;
+  568  1  382 --   now := nextFrameTick;
+  569  1  383 --   clockTick := nextFrameTick + 2;
+  570  1  384 --   PlaySound(SND502_STRAIGHT_RUN);
+  571  1  385 1-   REPEAT
+  572  1  386 --   IF GetOSEvent(everyEvent, theEvent) THEN
+  573  1  387 --   IF BAND(theEvent.modifiers, cmdKey) <> 0 THEN
+  574  1  388 --   IF BAND(theEvent.message, charCodeMask) = 46 THEN
+  575  1  389 --   eventDone := TRUE;
+  576  1  390 --   ev.bobsled.runOver := eventDone;
+  577  1  391 --   BobsledPlayRun
+  578  1  392 -1   UNTIL ev.bobsled.runOver
+  579  1  393 -0 A END;
+  580  1  394 -- A PROCEDURE BobsledMain;
+  581  1  395 0- A BEGIN
+  582  1  396 --   eventDone := FALSE;
+  583  1  397 1-   REPEAT
+  584  1  398 --   LoadPicFile('BobSled.pic');
+  585  1  399 --   BeginTurn;
+  586  1  400 --   bobsle11;
+  587  1  401 --   StopSound;
+  588  1  402 --   EndOfTurn
+  589  1  403 -1   UNTIL eventDone;
+  590  1  404 --   BobsledCleanup
+  591  1  405 -0 A END;
+  592  1  406 --   
+  593  1  407 --   
+  594  1  408 --   
+  595  1  409 --   
+  596     187 --   END.
+  597     188 --   
+  598     189 --   
+  599     190 --   
+  600     191 --   
+
+Elapsed time: 22.639 seconds.
+
+Compilation complete - no errors found.  600 lines.

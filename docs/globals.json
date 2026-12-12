@@ -1,0 +1,2942 @@
+{
+ "types": {
+  "GameState": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "ST_MAIN_MENU": 0,
+    "ST_SEQUENCER": 1,
+    "ST_REGISTRATION": 2,
+    "ST_EVENT_SELECT": 3,
+    "ST_WORLD_RECORDS": 4,
+    "ST_EVENT_RESULTS": 5,
+    "ST_SOUND_VOLUME": 6,
+    "ST_OPENING_CEREMONY": 7,
+    "ST_HOT_DOG": 8,
+    "ST_BIATHLON": 9,
+    "ST_FIGURE_SKATING": 10,
+    "ST_SKI_JUMP": 11,
+    "ST_FREE_SKATING": 12,
+    "ST_BOBSLED": 13,
+    "ST_FINAL_STANDINGS": 14
+   },
+   "comment": "Game state / event number (gameState A5-508, lastEvent A5-507). 8..13 are the six events in DITL 301 button order; the same numbering is the FormatScore/DrawScore format selector (14 = medal points) and, minus 8, the World Records file index. There is no Speed Skating in the Mac version. Enter routine = SetState switch, Run routine = RunState switch."
+  },
+  "StateSet": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "SS_MAIN_MENU": 1,
+    "SS_SEQUENCER": 2,
+    "SS_REGISTRATION": 4,
+    "SS_EVENT_SELECT": 8,
+    "SS_WORLD_RECORDS": 16,
+    "SS_EVENT_RESULTS": 32,
+    "SS_SOUND_VOLUME": 64,
+    "SS_OPENING_CEREMONY": 128,
+    "SS_HOT_DOG": 256,
+    "SS_BIATHLON": 512,
+    "SS_FIGURE_SKATING": 1024,
+    "SS_SKI_JUMP": 2048,
+    "SS_FREE_SKATING": 4096,
+    "SS_BOBSLED": 8192,
+    "SS_FINAL_STANDINGS": 16384,
+    "SS_REGISTER_THEN_SELECT": 12,
+    "SS_FULL_COMPETITION": 32640
+   },
+   "comment": "Bitfield-style enum for pendingStates (A5-514), a Lisa Pascal 'set of 0..15' stored as a big-endian word: bit n = 1<<n = GameState n pending. Two composites are the literal values the code stores (=[2,3] and =[7..14]); drop them if Ghidra's OR-rendering of flag enums is preferred."
+  },
+  "EventRecIndex": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "EV_HOT_DOG": 0,
+    "EV_BIATHLON": 1,
+    "EV_FIGURE_SKATING": 2,
+    "EV_SKI_JUMP": 3,
+    "EV_FREE_SKATING": 4,
+    "EV_BOBSLED": 5
+   },
+   "comment": "Zero-based event index = GameState-8: order of RecordsFile.rec[] (World Records data fork) and of the FormatScore switch. No variable holds it directly (code always computes it from the state), so it has no application point; kept as documentation of the second numbering."
+  },
+  "DlgEventSelectItem": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "EVSEL_OK": 1,
+    "EVSEL_CANCEL": 2,
+    "EVSEL_HOT_DOG": 3,
+    "EVSEL_BIATHLON": 4,
+    "EVSEL_FIGURE_SKATING": 5,
+    "EVSEL_SKI_JUMP": 6,
+    "EVSEL_FREE_SKATING": 7,
+    "EVSEL_BOBSLED": 8,
+    "EVSEL_TITLE": 9
+   },
+   "comment": "DITL 301 'Select Event' item numbers (third event numbering: item = GameState-5)."
+  },
+  "OverlayResID": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "OVL_OPENING": 100,
+    "OVL_HOT_DOG": 300,
+    "OVL_BIATHLON": 400,
+    "OVL_BOBSLED_CLOSE": 500,
+    "OVL_BOBSLED": 502,
+    "OVL_SKATE": 600,
+    "OVL_SKI_JUMP": 700
+   },
+   "comment": "Fourth event numbering: event overlay base resource id (SPIN/ANIN/SndT/VEIN family id) passed to OpenEventOverlay/CloseEventOverlay. CloseEventOverlay forwards it to ReleaseAllVEIN 4:0x02dc, which ignores it (releases every VEIN), so the mismatched close ids are harmless: Bobsled closes with 500 (opens 502), SkateCleanup closes with 400 (copy-paste quirk, the Biathlon id)."
+  },
+  "CompMode": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "CM_ALL": 0,
+    "CM_SOME": 1,
+    "CM_ONE": 2
+   },
+   "comment": "Competition mode (compMode A5-512); practice is CM_ONE with competing=false."
+  },
+  "DialogID": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "DLG_MAIN_MENU": 300,
+    "DLG_EVENT_SELECT": 301,
+    "DLG_REGISTRATION": 302,
+    "DLG_SOUND_VOLUME": 440,
+    "DLG_RESULTS": 777,
+    "DLG_PRACTICE_AGAIN": 900
+   },
+   "comment": "DLOG resource ids opened through OpenGameDialog. 302 lives in the 'Flags' file (opened just before). DLOG 20623 / DITL 9525 (copy protection) is not opened through OpenGameDialog."
+  },
+  "DlgMainMenuItem": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "MM_TITLE": 1,
+    "MM_COMPETE_ALL": 2,
+    "MM_COMPETE_SOME": 3,
+    "MM_COMPETE_ONE": 4,
+    "MM_PRACTICE_ONE": 5,
+    "MM_WORLD_RECORDS": 6,
+    "MM_OPENING_CEREMONY": 7,
+    "MM_SOUND_VOLUME": 8,
+    "MM_QUIT": 9
+   },
+   "comment": "DITL 300 main-menu item numbers."
+  },
+  "DlgPracticeItem": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "PRAC_YES": 1,
+    "PRAC_NO": 2,
+    "PRAC_PROMPT": 3
+   },
+   "comment": "DITL 900 'Do you want to practice again?'."
+  },
+  "DlgVolumeItem": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "VOL_OK": 1,
+    "VOL_LEVEL_0": 2,
+    "VOL_LEVEL_1": 3,
+    "VOL_LEVEL_2": 4,
+    "VOL_LEVEL_3": 5,
+    "VOL_LEVEL_4": 6,
+    "VOL_LEVEL_5": 7,
+    "VOL_LEVEL_6": 8,
+    "VOL_LEVEL_7": 9,
+    "VOL_TITLE": 10
+   },
+   "comment": "DITL 440 'Set Sound Volume': radio item = volume+2."
+  },
+  "DlgFlagsItem": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "REG_DONE": 1,
+    "REG_MORE_FLAGS": 2,
+    "REG_PLAYER_LABEL": 3,
+    "REG_NAME": 4,
+    "REG_FLAG_1": 5,
+    "REG_FLAG_2": 6,
+    "REG_FLAG_3": 7,
+    "REG_FLAG_4": 8,
+    "REG_FLAG_5": 9,
+    "REG_FLAG_6": 10,
+    "REG_FLAG_7": 11,
+    "REG_FLAG_8": 12,
+    "REG_FLAG_9": 13
+   },
+   "comment": "DITL 302 (Flags file) registration dialog. Flag pictures 5..13 show PICT 301..309 or 310..318 ('More Flags'); selected Country = item + (pictBase-300) - 4."
+  },
+  "Country": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "CTRY_NONE": 0,
+    "CTRY_USA": 1,
+    "CTRY_FRA": 2,
+    "CTRY_GBR": 3,
+    "CTRY_URS": 4,
+    "CTRY_CAN": 5,
+    "CTRY_MEX": 6,
+    "CTRY_JPN": 7,
+    "CTRY_HOL": 8,
+    "CTRY_EPX": 9,
+    "CTRY_FRG": 10,
+    "CTRY_AUT": 11,
+    "CTRY_ITA": 12,
+    "CTRY_ESP": 13,
+    "CTRY_DEN": 14,
+    "CTRY_AUS": 15,
+    "CTRY_NOR": 16,
+    "CTRY_IRL": 17,
+    "CTRY_BRA": 18
+   },
+   "comment": "PlayerRec.flag: 1-based country/flag number = PICT 300+n (Flags file) and SndT 100 anthem n-1. 0 = nothing selected yet (RunRegistration selCountry init). NB globals_spec comment says 0..17, the code uses 1..18."
+  },
+  "SndAnthems": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "SND100_ANTHEM_USA": 0,
+    "SND100_ANTHEM_FRA": 1,
+    "SND100_ANTHEM_GBR": 2,
+    "SND100_ANTHEM_URS": 3,
+    "SND100_ANTHEM_CAN": 4,
+    "SND100_ANTHEM_MEX": 5,
+    "SND100_ANTHEM_JPN": 6,
+    "SND100_ANTHEM_HOL": 7,
+    "SND100_ANTHEM_EPX": 8,
+    "SND100_ANTHEM_FRG": 9,
+    "SND100_ANTHEM_AUT": 10,
+    "SND100_ANTHEM_ITA": 11,
+    "SND100_ANTHEM_ESP": 12,
+    "SND100_ANTHEM_DEN": 13,
+    "SND100_ANTHEM_AUS": 14,
+    "SND100_ANTHEM_NOR": 15,
+    "SND100_ANTHEM_IRL": 16,
+    "SND100_ANTHEM_BRA": 17,
+    "SND100_NEW_WORLD_RECORD": 18,
+    "SND100_WORLD_RECORDS_SCREEN": 19,
+    "SND100_OPENING_CEREMONY": 20,
+    "SND100_FINAL_STANDINGS": 21
+   },
+   "comment": "SndT 100 (ceremony bank, all four-tone music) entry numbers. Anthem index = Country-1 (computed at runtime, no constant). Anthems 0,1,2,4 confirmed by melody (docs/sound.md), others follow the flag order."
+  },
+  "SndHotDog": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "SND300_START_SCREEN": 0,
+    "SND300_JUDGE_BLIP": 1,
+    "SND300_STUNT_POSE_ZE": 2,
+    "SND300_BAD_RELEASE": 3,
+    "SND300_STUNT_POSE_QC": 4,
+    "SND300_STUNT_SOMERSAULT": 5,
+    "SND300_CHEER": 6,
+    "SND300_LANDING": 7,
+    "SND300_RUN_START": 8,
+    "SND300_CRASH": 9
+   },
+   "comment": "SndT 300 (Hot Dog) entries. Pose/somersault split read from the jump table at 14:0x03d4 (stunts 3,5 -> #4; 4,6 -> #2; 7,8 -> #5; the decompiler's switch shows stunt 8 -> #4, which is wrong). #6/#7/#9 are noise effects; 'cheer'/'landing'/'crash' names from context."
+  },
+  "SndBiathlon": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "SND400_START_SCREEN": 0,
+    "SND400_HEARTBEAT": 1,
+    "SND400_SHOT": 4,
+    "SND400_SKI_PUSH": 5
+   },
+   "comment": "SndT 400 (Biathlon). Entries #2 (noise burst that CALLs into #3) and #3 exist in the bank but no code plays them, so they are not listed."
+  },
+  "SndBobsled": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "SND502_START_SCREEN": 0,
+    "SND502_CURVE_RUMBLE": 1,
+    "SND502_STRAIGHT_RUN": 2,
+    "SND502_CRASH": 3
+   },
+   "comment": "SndT 502 (Bobsled). #1 and #2 are endless noise loops (#1 rises to the higher noise clock, #2 falls back to the low one)."
+  },
+  "SndSkate": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "SND600_START_SCREEN": 0,
+    "SND600_JUDGE_BLIP": 1,
+    "SND600_ROUTINE_MUSIC": 2
+   },
+   "comment": "SndT 600 (Figure Skating) and SndT 601 (Free Skating) share the layout; #0 is a bare END (silent start screen)."
+  },
+  "SndSkiJump": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "SND700_START_SCREEN": 0,
+    "SND700_IN_RUN": 1,
+    "SND700_TAKE_OFF": 2,
+    "SND700_LANDING": 3,
+    "SND700_CRASH": 4,
+    "SND700_MISSED_TAKE_OFF": 5,
+    "SND700_RESULT": 6,
+    "SND700_RESULT_LONG_JUMP": 7
+   },
+   "comment": "SndT 700 (Ski Jump). #2 is an endless wind loop (plays through the flight). #7 = beeps then cheer, for distances >= 61.6 m."
+  },
+  "SndShared": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "SND_START_SCREEN": 0,
+    "SND_JUDGE_BLIP": 1
+   },
+   "comment": "Entries every event bank agrees on: #0 start-screen loop (WaitForStart) and #1 judge-score blip (identical in SndT 300/600/601)."
+  },
+  "HotDogPhase": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "HDP_WAIT_START": 0,
+    "HDP_IN_RUN": 1,
+    "HDP_RAMP": 2,
+    "HDP_LAUNCH": 3,
+    "HDP_AIRBORNE": 4,
+    "HDP_LANDED": 5,
+    "HDP_CRASHED": 6
+   },
+   "comment": "HotDogVars.phase. 1..3 advance on each LIMT ground-segment trigger; the names of 1 and 2 (in-run / ramp) are a guess, only 3 (launch, vy=-5) and 4+ are certain."
+  },
+  "HotDogStunt": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "HDS_NONE": 0,
+    "HDS_POSE_Q": 3,
+    "HDS_POSE_Z": 4,
+    "HDS_POSE_C": 5,
+    "HDS_POSE_E": 6,
+    "HDS_SOMERSAULT_D": 7,
+    "HDS_SOMERSAULT_A": 8
+   },
+   "comment": "Hot Dog stunt id = ANIN 300 animation index started for it. 3..6 are held poses, 7..8 somersaults (stunt<7 tests). Visual names of the poses unknown, so they are named by key."
+  },
+  "HotDogRelease": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "HDR_HELD": 0,
+    "HDR_BAD_RELEASE": 1,
+    "HDR_CLEAN_RELEASE": 2,
+    "HDR_OVER_HELD": 3
+   },
+   "comment": "HotDogVars.releaseState."
+  },
+  "SkiJumpPhase": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "SJP_IN_RUN": 0,
+    "SJP_MISSED_TAKE_OFF": 1,
+    "SJP_TAKE_OFF": 2,
+    "SJP_FLIGHT": 3,
+    "SJP_LANDED": 4,
+    "SJP_CRASHED": 6
+   },
+   "comment": "SkiJumpVars.phase (schar). Phase 5 is a no-op slot in the jump table and is never set."
+  },
+  "MouseStickDir": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "STICK_NONE": 0,
+    "STICK_UP": 1,
+    "STICK_DOWN": 2,
+    "STICK_RIGHT": 3,
+    "STICK_LEFT": 4
+   },
+   "comment": "Mouse 'joystick' direction from ReadMouseStick (edge-triggered; 0 = no new direction or button down). Opposite pairs differ in bit 0 of (dir-1)."
+  },
+  "SkiJumpWobbleDir": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "WOB_UP": 0,
+    "WOB_DOWN": 1,
+    "WOB_RIGHT": 2,
+    "WOB_LEFT": 3,
+    "WOB_NONE": 4
+   },
+   "comment": "SkiJumpVars.wobbleDir = MouseStickDir-1, 4 = balanced."
+  },
+  "BiathlonTerrain": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "BT_FLAT": 0,
+    "BT_UPHILL": 1,
+    "BT_DOWNHILL": 2,
+    "BT_SHOOTING_RANGE": 3
+   },
+   "comment": "Sect 400 course section type; also BiathlonSetTerrainPush's argument. On uphill screens the push switch starts with BT_FLAT and changes to BT_UPHILL at the slope."
+  },
+  "BobsledPart": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "BP_FINISH": 0,
+    "BP_STRAIGHT": 1,
+    "BP_STRAIGHT_ALT": 2,
+    "BP_CURVE_POS": 3,
+    "BP_CURVE_NEG": 4
+   },
+   "comment": "Trak 500 part type = Part resource 500+type. BP_STRAIGHT_ALT = 8-frame straight with other scenery (bridges? guess)."
+  },
+  "BobsledCrash": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "BC_NONE": 0,
+    "BC_AT_MAX_INDEX": 1,
+    "BC_AT_INDEX_0": 2
+   },
+   "comment": "BobsledVars.crashSide: which rim the sled flew over (sledIndex clamped at maxIdx or 0). Crash sprite = 8 + crashSide."
+  },
+  "SkateDir": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "SKD_UP": 1,
+    "SKD_DOWN": 2,
+    "SKD_LEFT": 4,
+    "SKD_UP_LEFT": 5,
+    "SKD_DOWN_LEFT": 6,
+    "SKD_RIGHT": 8,
+    "SKD_UP_RIGHT": 9,
+    "SKD_DOWN_RIGHT": 10,
+    "SKD_TIME_UP": 15,
+    "SKD_PRESSED": 16,
+    "SKD_END_OF_LIST": 255
+   },
+   "comment": "Skating input: Atari-joystick direction bits (up 1, down 2, left 4, right 8) from the QWE/ASD/ZXC keys, |0x10 while pressed; 15 = pseudo-input fed after time-up; -1 (0xFF) ends a SkateTransition list. S maps to LEFT like A."
+  },
+  "SkateCategory": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "SKC_NONE": 0,
+    "SKC_SPIN_UP": 1,
+    "SKC_SPIN_DOWN": 2,
+    "SKC_JUMP_BACK_175": 3,
+    "SKC_JUMP_FWD_175": 4,
+    "SKC_JUMP_BACK_275": 5,
+    "SKC_JUMP_FWD_275": 6,
+    "SKC_SPIN_COMBO": 7
+   },
+   "comment": "Skating element category (move record b6). Spins named by the key that starts them (W camel?, X sit? - visual names are guesses); jumps by take-off direction and turns (1.75 / 2.75). 3..6 = airborne."
+  },
+  "SkatePenalty": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "SKP_NONE": 0,
+    "SKP_FALL": 1,
+    "SKP_STUMBLE": 2
+   },
+   "comment": "Skating move record b7."
+  },
+  "SkateAction": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "SKA_RESET_COUNTERS": 0,
+    "SKA_COUNT_REV": 1,
+    "SKA_ELEMENT_DONE": 2,
+    "SKA_ELEMENT_CANCEL": 3,
+    "SKA_SPIN_COMBO": 4,
+    "SKA_FINAL_POSE": 5
+   },
+   "comment": "Skating move record b8 (jump table at 7:0xe68)."
+  },
+  "ParadeStage": {
+   "kind": "enum",
+   "size": 1,
+   "values": {
+    "PAR_BEARER_RUNS_IN": 0,
+    "PAR_BEARER_STOPPED": 1,
+    "PAR_MARCHERS_ENTER": 2,
+    "PAR_ALL_MARCH": 3
+   },
+   "comment": "Opening Ceremony ParadeBuf.stage."
+  },
+  "MoveActorFlags": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "MV_Y_AT_MIN": 1,
+    "MV_Y_AT_MAX": 2,
+    "MV_YVEL_AT_MIN": 4,
+    "MV_YVEL_AT_MAX": 8,
+    "MV_X_AT_MIN": 16,
+    "MV_X_AT_MAX": 32,
+    "MV_XVEL_AT_MIN": 64,
+    "MV_XVEL_AT_MAX": 128,
+    "MV_BOUNCE_Y": 256,
+    "MV_BOUNCE_X": 512,
+    "MV_X_ONLY": 1024,
+    "MV_Y_ONLY": 2048
+   },
+   "comment": "In/out flag word of MoveActor (VAR flags: INTEGER). High byte = input options, kept on return; low byte = output, rebuilt by AddClamp shifting 2 bits per clamp (bit0 hit min, bit1 hit max) in the order Xvel, Xpos, Yvel, Ypos; X_ONLY shifts the X result up by 4 so X bits are always 0x10..0x80. BOUNCE negates the axis velocity when its position was clamped (the NEG.L blocks the decompiler drops)."
+  },
+  "EventMask": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "EVMASK_MOUSE_DOWN": 2,
+    "EVMASK_MOUSE_UP": 4,
+    "EVMASK_KEY_DOWN": 8,
+    "EVMASK_KEY_UP": 16,
+    "EVMASK_AUTO_KEY": 32,
+    "EVMASK_UPDATE": 64,
+    "EVMASK_DISK": 128,
+    "EVMASK_ACTIVATE": 256,
+    "EVMASK_NETWORK": 1024,
+    "EVMASK_DRIVER": 2048,
+    "EVMASK_EVERY": 65535
+   },
+   "comment": "Standard Macintosh event mask bits (Inside Macintosh). Values used: 0x1a (Hot Dog), 10 (WaitForStart/WaitTicksOrInput/Opening), 2 (Biathlon), 0x1e (Skating GetNextEvent), -1 (Bobsled, ReadMouseStick), SysEvtMask 0xffef = everyEvent-keyUp (EndOfTurn)."
+  },
+  "EventKind": {
+   "kind": "enum",
+   "size": 2,
+   "values": {
+    "EVT_NULL": 0,
+    "EVT_MOUSE_DOWN": 1,
+    "EVT_MOUSE_UP": 2,
+    "EVT_KEY_DOWN": 3,
+    "EVT_KEY_UP": 4,
+    "EVT_AUTO_KEY": 5,
+    "EVT_UPDATE": 6,
+    "EVT_DISK": 7,
+    "EVT_ACTIVATE": 8,
+    "EVT_NETWORK": 10,
+    "EVT_DRIVER": 11
+   },
+   "comment": "Standard Macintosh EventRecord.what codes."
+  },
+  "QDGlobals": {
+   "kind": "struct",
+   "size": 130,
+   "fields": [
+    [
+     0,
+     "long",
+     "randSeed"
+    ],
+    [
+     4,
+     "BitMap",
+     "screenBits"
+    ],
+    [
+     18,
+     "Cursor",
+     "arrow"
+    ],
+    [
+     86,
+     "Pattern",
+     "dkGray"
+    ],
+    [
+     94,
+     "Pattern",
+     "ltGray"
+    ],
+    [
+     102,
+     "Pattern",
+     "gray"
+    ],
+    [
+     110,
+     "Pattern",
+     "black"
+    ],
+    [
+     118,
+     "Pattern",
+     "white"
+    ],
+    [
+     126,
+     "GrafPtr",
+     "thePort"
+    ]
+   ],
+   "comment": "QuickDraw globals, InitGraf(@thePort) with thePort at A5-946"
+  },
+  "VeinAxis": {
+   "kind": "struct",
+   "size": 28,
+   "fields": [
+    [
+     0,
+     "Fixed",
+     "accel",
+     "added to vel every Move"
+    ],
+    [
+     4,
+     "Fixed",
+     "vel",
+     "clamped to [vmin,vmax]"
+    ],
+    [
+     8,
+     "Fixed",
+     "vmin"
+    ],
+    [
+     12,
+     "Fixed",
+     "vmax"
+    ],
+    [
+     16,
+     "Fixed",
+     "pos",
+     "high word = pixel coordinate"
+    ],
+    [
+     20,
+     "Fixed",
+     "pmin"
+    ],
+    [
+     24,
+     "Fixed",
+     "pmax"
+    ]
+   ],
+   "comment": "One axis of a VEIN motion record (16.16 fixed)"
+  },
+  "SpatFrame": {
+   "kind": "struct",
+   "size": 9,
+   "fields": [
+    [
+     0,
+     "short",
+     "hotX",
+     "added to h: drawn at h+hotX (DrawSprite 4:0x6de, DrawSpriteSaveUnder 4:0x56e)"
+    ],
+    [
+     2,
+     "short",
+     "hotY",
+     "added to v"
+    ],
+    [
+     4,
+     "ushort",
+     "widthWords",
+     "row width in words; bit 15 = PackBits-packed (GetSpriteFrame 4:0x206 tests 0x8000, UnpackSpriteFrame clears it)"
+    ],
+    [
+     6,
+     "ushort",
+     "height",
+     "rows"
+    ],
+    [
+     8,
+     "uchar[1]",
+     "data",
+     "image plane then mask plane, widthWords*2*height bytes each (two PackBits streams if packed)"
+    ]
+   ],
+   "comment": "SPat sprite frame: 8-byte header + planes; variable length"
+  },
+  "SpinRes": {
+   "kind": "struct",
+   "size": 4,
+   "fields": [
+    [
+     0,
+     "short",
+     "count",
+     "number of ids"
+    ],
+    [
+     2,
+     "short[1]",
+     "ids",
+     "SPat ids (ASer ids in an ANIN resource)"
+    ]
+   ],
+   "comment": "SPIN/ANIN resource as stored on disk (read by LoadIndexedResSet 5:0x000); variable length"
+  },
+  "SpinList": {
+   "kind": "struct",
+   "size": 6,
+   "fields": [
+    [
+     0,
+     "short",
+     "last",
+     "count-1"
+    ],
+    [
+     2,
+     "SpatFrame**[1]",
+     "frames",
+     "detached SPat handles, index = ASer frame number"
+    ]
+   ],
+   "comment": "In-memory sprite list built by LoadIndexedResSet from SPIN; variable length"
+  },
+  "ASerSeries": {
+   "kind": "struct",
+   "size": 5,
+   "fields": [
+    [
+     0,
+     "uchar",
+     "flags",
+     "0x01 fwd, 0x02 back, 0x04 wrap, 0x08 ping-pong, 0x80 (frame,ticks) pairs"
+    ],
+    [
+     1,
+     "uchar",
+     "delay",
+     "ticks per step when not in pair mode"
+    ],
+    [
+     2,
+     "short",
+     "last",
+     "index of the last data byte"
+    ],
+    [
+     4,
+     "schar[1]",
+     "data",
+     "frame index 0..127, or negative = relative jump/hold marker; pair mode: (frame, schar ticks)"
+    ]
+   ],
+   "comment": "ASer animation series (SetAnimation 6:0x3a, StepAnimation 6:0x84); variable length"
+  },
+  "AninList": {
+   "kind": "struct",
+   "size": 6,
+   "fields": [
+    [
+     0,
+     "short",
+     "last",
+     "count-1"
+    ],
+    [
+     2,
+     "ASerSeries**[1]",
+     "series",
+     "detached ASer handles, index = animIndex"
+    ]
+   ],
+   "comment": "In-memory animation list built by LoadIndexedResSet from ANIN; variable length"
+  },
+  "VeinRec": {
+   "kind": "struct",
+   "size": 56,
+   "fields": [
+    [
+     0,
+     "VeinAxis",
+     "x"
+    ],
+    [
+     28,
+     "VeinAxis",
+     "y"
+    ]
+   ],
+   "comment": "VEIN motion resource, copied verbatim (14 longs) to GameObject+0 by GetVEIN 4:0x2aa"
+  },
+  "LimtProfile": {
+   "kind": "struct",
+   "size": 4,
+   "fields": [
+    [
+     0,
+     "Point[1]",
+     "pts",
+     "polyline points (v = floor y, h = x ascending); no count, no end check"
+    ]
+   ],
+   "comment": "LIMT floor profile (SelectLIMTSegment 6:0x218, GroundHeightAt 6:0x29e); variable length"
+  },
+  "SectCourse": {
+   "kind": "struct",
+   "size": 4,
+   "fields": [
+    [
+     0,
+     "short",
+     "last",
+     "last section index (31)"
+    ],
+    [
+     2,
+     "BiathlonTerrain[1]",
+     "type",
+     "0 flat, 1 up, 2 down, 3 shooting range"
+    ]
+   ],
+   "comment": "Sect 400 Biathlon course map (BiathlonLoadSection 15:0x840); variable length"
+  },
+  "SndTBank": {
+   "kind": "struct",
+   "size": 2,
+   "fields": [
+    [
+     0,
+     "ushort[1]",
+     "entry",
+     "Play(n) uses entry[n&31]; bit 15 = music stream at (w&0x7FFF), else effect stream at w; offsets from the bank start"
+    ]
+   ],
+   "comment": "SndT sound bank: entry table followed by byte-code streams (PlaySound 3:0x4e); variable length"
+  },
+  "TrakSegment": {
+   "kind": "struct",
+   "size": 2,
+   "fields": [
+    [
+     0,
+     "BobsledPart",
+     "partType",
+     "0 finish, 1 straight, 2 alt straight, 3 curve+, 4 curve- (= Part 500+type)"
+    ],
+    [
+     1,
+     "schar",
+     "repeat",
+     "loop count"
+    ]
+   ],
+   "comment": "Trak 500 entry, 26 entries, no header (BobsledLoadSegment 8:0x66e)"
+  },
+  "PartFrame": {
+   "kind": "struct",
+   "size": 4,
+   "fields": [
+    [
+     0,
+     "schar",
+     "picA",
+     "chute piece A sprite (SPIN 501)"
+    ],
+    [
+     1,
+     "schar",
+     "picB",
+     "chute piece B sprite (SPIN 502)"
+    ],
+    [
+     2,
+     "schar",
+     "severity",
+     "curve strength -2..+2 (used by BobsledReadInput)"
+    ],
+    [
+     3,
+     "schar",
+     "unused",
+     "copied to a local, never used"
+    ]
+   ],
+   "comment": "Part 500..504 frame entry, no header (BobsledAdvanceFrame 8:0x816)"
+  },
+  "SledPos": {
+   "kind": "struct",
+   "size": 4,
+   "fields": [
+    [
+     0,
+     "schar",
+     "dx",
+     "added to h 401"
+    ],
+    [
+     1,
+     "schar",
+     "dy",
+     "added to v 114"
+    ],
+    [
+     2,
+     "schar",
+     "frame",
+     "sled roll sprite"
+    ],
+    [
+     3,
+     "schar",
+     "steerGain",
+     "steering curve, indexed by |steer|"
+    ]
+   ],
+   "comment": "Sled table entry"
+  },
+  "SledTable": {
+   "kind": "struct",
+   "size": 8,
+   "fields": [
+    [
+     0,
+     "short",
+     "centreIdx",
+     "16"
+    ],
+    [
+     2,
+     "short",
+     "maxIdx",
+     "32"
+    ],
+    [
+     4,
+     "SledPos[1]",
+     "pos",
+     "maxIdx+1 entries"
+    ]
+   ],
+   "comment": "Sled 500 lateral-position table (BobsledDrawFrame 8:0x296, BobsledReadInput 8:0x50c); variable length"
+  },
+  "WorldRecord": {
+   "kind": "struct",
+   "size": 28,
+   "fields": [
+    [
+     0,
+     "long",
+     "score",
+     "FormatScore encoding"
+    ],
+    [
+     4,
+     "uchar[20]",
+     "name",
+     "Str19, from PlayerRec.name"
+    ],
+    [
+     24,
+     "uchar[4]",
+     "country",
+     "Str3, from PlayerRec.country"
+    ]
+   ],
+   "comment": "One World Records entry"
+  },
+  "RecordsFile": {
+   "kind": "struct",
+   "size": 168,
+   "fields": [
+    [
+     0,
+     "WorldRecord[6]",
+     "rec",
+     "indexed by event state-8: HotDog, Biathlon, Figure, SkiJump, Free, Bobsled"
+    ]
+   ],
+   "comment": "World Records data fork (OpenRecordsFile 20:0x62, CloseRecordsFile 20:0x0)"
+  },
+  "SkateFrameStep": {
+   "kind": "struct",
+   "size": 2,
+   "fields": [
+    [
+     0,
+     "schar",
+     "sprite",
+     "SPIN 600 index; -1 ends the list"
+    ],
+    [
+     1,
+     "schar",
+     "ticks",
+     "duration (sign-extended, SkateAdvanceFrame 7:0xf7e)"
+    ]
+   ],
+   "comment": "Skating frame-list entry"
+  },
+  "SkateTransition": {
+   "kind": "struct",
+   "size": 8,
+   "fields": [
+    [
+     0,
+     "SkateDir",
+     "dir",
+     "input direction; -1 ends the list"
+    ],
+    [
+     1,
+     "schar",
+     "minFrame",
+     null
+    ],
+    [
+     2,
+     "schar",
+     "maxFrame",
+     "exclusive"
+    ],
+    [
+     3,
+     "schar",
+     "queueFrame",
+     "-1 immediate, else taken at this frame"
+    ],
+    [
+     4,
+     "short",
+     "target",
+     "move-record offset (SkateResolveMoveOffset)"
+    ],
+    [
+     6,
+     "schar",
+     "startFrame",
+     null
+    ],
+    [
+     7,
+     "uchar",
+     "pad",
+     null
+    ]
+   ],
+   "comment": "Skating transition entry (SkateApplyTransition 7:0xba0)"
+  },
+  "SkateMove": {
+   "kind": "struct",
+   "size": 14,
+   "fields": [
+    [
+     0,
+     "short",
+     "frameListOff",
+     "-> SkateFrameStep list (SkateResolveMoveOffset)"
+    ],
+    [
+     2,
+     "short",
+     "transListOff",
+     "-> SkateTransition list"
+    ],
+    [
+     4,
+     "uchar",
+     "vein",
+     "VEIN 600+vein if non-zero and motion idle"
+    ],
+    [
+     5,
+     "schar",
+     "targetSpeed",
+     "-> scrollSpeed"
+    ],
+    [
+     6,
+     "SkateCategory",
+     "category",
+     "element category, 0 none"
+    ],
+    [
+     7,
+     "SkatePenalty",
+     "penalty",
+     "1 fall, 2 stumble"
+    ],
+    [
+     8,
+     "SkateAction",
+     "action",
+     "0..5, jump table at 7:0xe68"
+    ],
+    [
+     9,
+     "schar",
+     "reqRevs",
+     null
+    ],
+    [
+     10,
+     "short",
+     "nextMoveOff",
+     "queued next record"
+    ],
+    [
+     12,
+     "schar",
+     "nextStartFrame",
+     "<0 calls SkateChooseJumpLanding"
+    ],
+    [
+     13,
+     "uchar",
+     "pad",
+     null
+    ]
+   ],
+   "comment": "Skating move record (SkateEnterMove 7:0xdd0)"
+  },
+  "AnimState": {
+   "kind": "struct",
+   "size": 14,
+   "fields": [
+    [
+     0,
+     "long",
+     "nextTick",
+     "TickCount of the next step"
+    ],
+    [
+     4,
+     "ASerSeries**",
+     "aser",
+     "ASer series (ANIN[animIndex])"
+    ],
+    [
+     8,
+     "uchar",
+     "cursor",
+     "index into the ASer data"
+    ],
+    [
+     9,
+     "uchar",
+     "flags",
+     "working copy of the ASer flags"
+    ],
+    [
+     10,
+     "SpinList**",
+     "spin",
+     "SPIN sprite list"
+    ]
+   ],
+   "comment": "Animation stepper state (SetAnim CODE 6:0x03a, StepAnim 6:0x084)"
+  },
+  "SpriteSaveRec": {
+   "kind": "struct",
+   "size": 10,
+   "fields": [
+    [
+     0,
+     "short",
+     "colsMinus1",
+     "words saved per row - 1; <0 = nothing to restore (DrawSpriteSaveUnder writes 0xFFFF, init code writes 0xFF to byte 0)"
+    ],
+    [
+     2,
+     "short",
+     "rowsMinus1",
+     "rows saved - 1"
+    ],
+    [
+     4,
+     "Ptr",
+     "screenAddr",
+     "screen address of the first saved word (top-left after clipping)"
+    ],
+    [
+     8,
+     "ushort[1]",
+     "saved",
+     "(colsMinus1+1)*(rowsMinus1+1) saved screen words, row by row"
+    ]
+   ],
+   "comment": "Save-under record: written by DrawSpriteSaveUnder 4:0x56e (pixels via BlitRowMaskedSave 4:0x64c), restored by RestoreSpriteBackgrounds 4:0x6aa (row stride from ScreenRow 0x106); variable length"
+  },
+  "SpriteRectRec": {
+   "kind": "struct",
+   "size": 10,
+   "fields": [
+    [
+     0,
+     "short",
+     "colsMinus1",
+     "words covered per row - 1; <0 = nothing drawn (DrawSprite writes 0xFFFF, init code 0xFF to byte 0)"
+    ],
+    [
+     2,
+     "short",
+     "rowsMinus1",
+     "rows covered - 1"
+    ],
+    [
+     4,
+     "short",
+     "patternRow",
+     "unclipped top y (v+hotY), stored before clipping; FillPatternBlock uses (patternRow+row)&7 into the pattern at 0xA3C"
+    ],
+    [
+     6,
+     "Ptr",
+     "screenAddr",
+     "screen address of the top-left covered word"
+    ]
+   ],
+   "comment": "Erase record: written by DrawSprite 4:0x6de (opaque sprite, no pixels saved), consumed by FillPatternBlock 4:0x810, which repaints the rectangle with the fill pattern"
+  },
+  "GameObject": {
+   "kind": "struct",
+   "size": 78,
+   "fields": [
+    [
+     0,
+     "VeinAxis",
+     "x",
+     "X axis; along the track in Bobsled"
+    ],
+    [
+     28,
+     "VeinAxis",
+     "y",
+     "Y axis. Figure Skating keeps its own VEIN pointer in y.accel"
+    ],
+    [
+     56,
+     "SpriteSaveRec*[2]",
+     "saveUnder",
+     "per video page: save-under record (SpriteSaveRec); Skating's player and Ski Jump's iconObject hold a SpriteRectRec here"
+    ],
+    [
+     64,
+     "AnimState",
+     "anim"
+    ]
+   ],
+   "comment": "Moving object: VEIN motion (loaded by LoadVEIN 4:0x2aa, integrated by Move 4:0x886), restore lists, animation"
+  },
+  "PasHeapBlock": {
+   "kind": "struct",
+   "size": 32,
+   "fields": [
+    [
+     0,
+     "long",
+     "l_00"
+    ],
+    [
+     12,
+     "long",
+     "l_0c"
+    ],
+    [
+     16,
+     "long",
+     "l_10"
+    ],
+    [
+     22,
+     "uchar",
+     "b_16"
+    ],
+    [
+     23,
+     "uchar",
+     "b_17"
+    ],
+    [
+     28,
+     "long",
+     "l_1c"
+    ]
+   ],
+   "comment": "Lisa Pascal runtime heap-package variables at A5-1202..A5-1171. The game's only access is the clear in %INITHEAP (1:0x065a, called from %_INIT); no code reads them, so their meaning cannot be recovered from this binary. Fields are named by offset and size"
+  },
+  "PlayerRec": {
+   "kind": "struct",
+   "size": 36,
+   "fields": [
+    [
+     0,
+     "long",
+     "bestScore",
+     "best score across attempts"
+    ],
+    [
+     4,
+     "long",
+     "score",
+     "current attempt / event result; medal points in state 14"
+    ],
+    [
+     8,
+     "uchar[20]",
+     "name",
+     "Str19"
+    ],
+    [
+     28,
+     "uchar[4]",
+     "country",
+     "Str3"
+    ],
+    [
+     32,
+     "Country",
+     "flag",
+     "country flag 1..18 (Country enum; 9 = the Epyx joke flag, 0 = none); anthem = sound flag-1, PICT flag+300"
+    ],
+    [
+     34,
+     "uchar[2]",
+     "medals",
+     "packed array[0..2] of 0..15: gold = low nibble of [0], silver = high nibble of [0], bronze = low nibble of [1]"
+    ]
+   ],
+   "comment": "Player record; players[1..8]. players starts at A5-842, Lisa Pascal's virtual origin of array[1..8] (the first real record is at A5-806); slot 0 is event scratch, see PlayerSlot0"
+  },
+  "IOParamPB": {
+   "kind": "struct",
+   "size": 50,
+   "fields": [
+    [
+     0,
+     "Ptr",
+     "qLink"
+    ],
+    [
+     4,
+     "short",
+     "qType"
+    ],
+    [
+     6,
+     "short",
+     "ioTrap"
+    ],
+    [
+     8,
+     "Ptr",
+     "ioCmdAddr"
+    ],
+    [
+     12,
+     "Ptr",
+     "ioCompletion"
+    ],
+    [
+     16,
+     "short",
+     "ioResult"
+    ],
+    [
+     18,
+     "Str255*",
+     "ioNamePtr"
+    ],
+    [
+     22,
+     "short",
+     "ioVRefNum"
+    ],
+    [
+     24,
+     "short",
+     "ioRefNum"
+    ],
+    [
+     26,
+     "schar",
+     "ioVersNum"
+    ],
+    [
+     27,
+     "schar",
+     "ioPermssn"
+    ],
+    [
+     28,
+     "Ptr",
+     "ioMisc"
+    ],
+    [
+     32,
+     "Ptr",
+     "ioBuffer"
+    ],
+    [
+     36,
+     "long",
+     "ioReqCount"
+    ],
+    [
+     40,
+     "long",
+     "ioActCount"
+    ],
+    [
+     44,
+     "short",
+     "ioPosMode"
+    ],
+    [
+     46,
+     "long",
+     "ioPosOffset"
+    ]
+   ],
+   "comment": "ioParam variant of ParamBlockRec (_Open, _Close, _Read, _Write, _Delete, _SetFPos)"
+  },
+  "FileParamPB": {
+   "kind": "struct",
+   "size": 80,
+   "fields": [
+    [
+     0,
+     "Ptr",
+     "qLink"
+    ],
+    [
+     4,
+     "short",
+     "qType"
+    ],
+    [
+     6,
+     "short",
+     "ioTrap"
+    ],
+    [
+     8,
+     "Ptr",
+     "ioCmdAddr"
+    ],
+    [
+     12,
+     "Ptr",
+     "ioCompletion"
+    ],
+    [
+     16,
+     "short",
+     "ioResult"
+    ],
+    [
+     18,
+     "Str255*",
+     "ioNamePtr"
+    ],
+    [
+     22,
+     "short",
+     "ioVRefNum"
+    ],
+    [
+     24,
+     "short",
+     "ioFRefNum"
+    ],
+    [
+     26,
+     "schar",
+     "ioFVersNum"
+    ],
+    [
+     27,
+     "schar",
+     "filler1"
+    ],
+    [
+     28,
+     "short",
+     "ioFDirIndex"
+    ],
+    [
+     30,
+     "schar",
+     "ioFlAttrib"
+    ],
+    [
+     31,
+     "schar",
+     "ioFlVersNum"
+    ],
+    [
+     32,
+     "uchar[16]",
+     "ioFlFndrInfo",
+     "FInfo: fdType, fdCreator, fdFlags, fdLocation, fdFldr"
+    ],
+    [
+     48,
+     "long",
+     "ioFlNum"
+    ],
+    [
+     52,
+     "short",
+     "ioFlStBlk"
+    ],
+    [
+     54,
+     "long",
+     "ioFlLgLen"
+    ],
+    [
+     58,
+     "long",
+     "ioFlPyLen"
+    ],
+    [
+     62,
+     "short",
+     "ioFlRStBlk"
+    ],
+    [
+     64,
+     "long",
+     "ioFlRLgLen"
+    ],
+    [
+     68,
+     "long",
+     "ioFlRPyLen"
+    ],
+    [
+     72,
+     "long",
+     "ioFlCrDat"
+    ],
+    [
+     76,
+     "long",
+     "ioFlMdDat"
+    ]
+   ],
+   "comment": "fileParam variant of ParamBlockRec (_Create, _GetFileInfo, _SetFileInfo)"
+  },
+  "VolumeParamPB": {
+   "kind": "struct",
+   "size": 64,
+   "fields": [
+    [
+     0,
+     "Ptr",
+     "qLink"
+    ],
+    [
+     4,
+     "short",
+     "qType"
+    ],
+    [
+     6,
+     "short",
+     "ioTrap"
+    ],
+    [
+     8,
+     "Ptr",
+     "ioCmdAddr"
+    ],
+    [
+     12,
+     "Ptr",
+     "ioCompletion"
+    ],
+    [
+     16,
+     "short",
+     "ioResult"
+    ],
+    [
+     18,
+     "Str255*",
+     "ioNamePtr"
+    ],
+    [
+     22,
+     "short",
+     "ioVRefNum"
+    ],
+    [
+     24,
+     "long",
+     "filler2"
+    ],
+    [
+     28,
+     "short",
+     "ioVolIndex"
+    ],
+    [
+     30,
+     "long",
+     "ioVCrDate"
+    ],
+    [
+     34,
+     "long",
+     "ioVLsBkUp"
+    ],
+    [
+     38,
+     "short",
+     "ioVAtrb"
+    ],
+    [
+     40,
+     "short",
+     "ioVNmFls"
+    ],
+    [
+     42,
+     "short",
+     "ioVDirSt"
+    ],
+    [
+     44,
+     "short",
+     "ioVBlLn"
+    ],
+    [
+     46,
+     "short",
+     "ioVNmAlBlks"
+    ],
+    [
+     48,
+     "long",
+     "ioVAlBlkSiz"
+    ],
+    [
+     52,
+     "long",
+     "ioVClpSiz"
+    ],
+    [
+     56,
+     "short",
+     "ioAlBlSt"
+    ],
+    [
+     58,
+     "long",
+     "ioVNxtFNum"
+    ],
+    [
+     62,
+     "short",
+     "ioVFrBlk"
+    ]
+   ],
+   "comment": "volumeParam variant of ParamBlockRec (_Eject, _FlushVol)"
+  },
+  "CntrlParamPB": {
+   "kind": "struct",
+   "size": 32,
+   "fields": [
+    [
+     0,
+     "Ptr",
+     "qLink"
+    ],
+    [
+     4,
+     "short",
+     "qType"
+    ],
+    [
+     6,
+     "short",
+     "ioTrap"
+    ],
+    [
+     8,
+     "Ptr",
+     "ioCmdAddr"
+    ],
+    [
+     12,
+     "Ptr",
+     "ioCompletion"
+    ],
+    [
+     16,
+     "short",
+     "ioResult"
+    ],
+    [
+     18,
+     "Str255*",
+     "ioNamePtr"
+    ],
+    [
+     22,
+     "short",
+     "ioVRefNum"
+    ],
+    [
+     24,
+     "short",
+     "ioCRefNum"
+    ],
+    [
+     26,
+     "short",
+     "csCode"
+    ],
+    [
+     28,
+     "short[2]",
+     "csParam"
+    ]
+   ],
+   "comment": "cntrlParam of the Device Manager, cut to the 32 bytes SetSoundVol allocates (_Control to the Sound Driver)"
+  },
+  "ParadeBuf": {
+   "kind": "struct",
+   "size": 498,
+   "fields": [
+    [
+     0,
+     "GameObject[6]",
+     "marchers",
+     "0..2: anim 3, VEIN 130, offset -8*i px, random vel fractions, relaunched (VEIN 130) when Move reports 0x21; drawn from stage 3. 3..5: anim 4, VEIN 137+i, anim.nextTick = now+60+rnd(32) at stage 2, drawn from stage 2. saveUnder[] -> SpriteSaveRec"
+    ],
+    [
+     468,
+     "ParadeStage",
+     "stage",
+     "0 flag bearer (player) runs in; 1 stopped, waits 120 ticks; 2 marchers 3..5 (360 ticks); 3 all six"
+    ],
+    [
+     469,
+     "uchar",
+     "pad",
+     "never accessed"
+    ],
+    [
+     470,
+     "short",
+     "jitterH",
+     "stage>=2: random -2..1 added to player h when drawn; re-rolled when the player's anim frame changes"
+    ],
+    [
+     472,
+     "short",
+     "jitterV",
+     "stage>=2: random -1..2 added to player v"
+    ],
+    [
+     474,
+     "schar[24]",
+     "strides",
+     "ManT 100 (6 longs copied): while stage<2, player.x.pos -= strides[oldCursor] on each anim frame change"
+    ]
+   ],
+   "comment": "Opening Ceremony buffer behind paradeBuf (NewHandle(0x1F2)): OpeningInit 18:0x0, OpeningCleanup 18:0x1f2, OpeningParade 18:0x246, OpeningRunParade 18:0x5a6. Stage deadlines live in register D6, not here"
+  },
+  "SndVBLTask": {
+   "kind": "struct",
+   "size": 14,
+   "fields": [
+    [
+     0,
+     "Ptr",
+     "qLink"
+    ],
+    [
+     4,
+     "short",
+     "qType",
+     "1 = vType"
+    ],
+    [
+     6,
+     "Ptr",
+     "vblAddr",
+     "SoundVBLTask 3:0x258, set by StartSoundDriver"
+    ],
+    [
+     10,
+     "short",
+     "vblCount",
+     "reset to 1 every tick by SoundVBLTask"
+    ],
+    [
+     12,
+     "short",
+     "vblPhase"
+    ]
+   ],
+   "comment": "VBLTask element, linked by hand at the head of VBLQueue (0x162)"
+  },
+  "SndWritePB": {
+   "kind": "struct",
+   "size": 48,
+   "fields": [
+    [
+     0,
+     "Ptr",
+     "qLink"
+    ],
+    [
+     4,
+     "short",
+     "qType"
+    ],
+    [
+     6,
+     "short",
+     "ioTrap"
+    ],
+    [
+     8,
+     "Ptr",
+     "ioCmdAddr"
+    ],
+    [
+     12,
+     "Ptr",
+     "ioCompletion"
+    ],
+    [
+     16,
+     "short",
+     "ioResult"
+    ],
+    [
+     18,
+     "Ptr",
+     "ioNamePtr"
+    ],
+    [
+     22,
+     "short",
+     "ioVRefNum"
+    ],
+    [
+     24,
+     "short",
+     "ioRefNum",
+     "-4 = Sound Driver"
+    ],
+    [
+     26,
+     "schar",
+     "ioVersNum"
+    ],
+    [
+     27,
+     "schar",
+     "ioPermssn"
+    ],
+    [
+     28,
+     "Ptr",
+     "ioMisc"
+    ],
+    [
+     32,
+     "Ptr",
+     "ioBuffer",
+     "-> FTSynthRec (3:0x18c)"
+    ],
+    [
+     36,
+     "long",
+     "ioReqCount",
+     "6"
+    ],
+    [
+     40,
+     "long",
+     "ioActCount"
+    ],
+    [
+     44,
+     "short",
+     "ioPosMode"
+    ],
+    [
+     46,
+     "short",
+     "ioPosOffsetHi",
+     "ioPosOffset cut short; the next record starts here"
+    ]
+   ],
+   "comment": "IOParam of the single synchronous _Write to the Sound Driver (StartSoundDriver 3:0xca)"
+  },
+  "FTSoundRec": {
+   "kind": "struct",
+   "size": 50,
+   "fields": [
+    [
+     0,
+     "short",
+     "duration",
+     "0 = silent (StopSound, end of stream); 0xFFFF while a music step plays"
+    ],
+    [
+     2,
+     "Fixed",
+     "sound1Rate"
+    ],
+    [
+     6,
+     "Fixed",
+     "sound1Phase"
+    ],
+    [
+     10,
+     "Fixed",
+     "sound2Rate"
+    ],
+    [
+     14,
+     "Fixed",
+     "sound2Phase"
+    ],
+    [
+     18,
+     "Fixed",
+     "sound3Rate"
+    ],
+    [
+     22,
+     "Fixed",
+     "sound3Phase"
+    ],
+    [
+     26,
+     "Fixed",
+     "sound4Rate",
+     "= sound3Rate"
+    ],
+    [
+     30,
+     "Fixed",
+     "sound4Phase"
+    ],
+    [
+     34,
+     "Ptr[4]",
+     "soundWave",
+     "all = soundWaveforms 3:0x460"
+    ]
+   ],
+   "comment": "Sound Driver four-tone record; rates written by SoundVBLTask from music steps (n1 n2 n3 d), zeroed when the counter reaches 2"
+  },
+  "FTSynthRec": {
+   "kind": "struct",
+   "size": 6,
+   "fields": [
+    [
+     0,
+     "short",
+     "mode",
+     "1 = ftMode"
+    ],
+    [
+     2,
+     "FTSoundRec*",
+     "sndRec",
+     "-> soundDriverState.ft"
+    ]
+   ],
+   "comment": "Four-tone synthesizer request passed to _Write"
+  },
+  "SoundDriverState": {
+   "kind": "struct",
+   "size": 118,
+   "fields": [
+    [
+     0,
+     "SndVBLTask",
+     "vbl",
+     "3:0x14e"
+    ],
+    [
+     14,
+     "SndWritePB",
+     "pb",
+     "3:0x15c"
+    ],
+    [
+     62,
+     "FTSynthRec",
+     "synth",
+     "3:0x18c"
+    ],
+    [
+     68,
+     "FTSoundRec",
+     "ft",
+     "3:0x192"
+    ]
+   ],
+   "comment": "CODE 3:0x14e..0x1c3: sound driver records (StartSoundDriver 3:0xca, StopSoundDriver 3:0x12c, StopSound 3:0x18, SoundVBLTask 3:0x258)"
+  },
+  "SoundChannel": {
+   "kind": "struct",
+   "size": 52,
+   "fields": [
+    [
+     0,
+     "SndTBank*",
+     "bank",
+     "locked SndT data (SetSoundTable 3:0x0); base of all stream offsets"
+    ],
+    [
+     4,
+     "ushort",
+     "phaseInt",
+     "wave: low byte = waveform index; noise: 16-bit LFSR (seeded 0x57A8 by op 7)"
+    ],
+    [
+     6,
+     "ushort",
+     "phaseFrac",
+     "wave: phase fraction; noise: last output sample"
+    ],
+    [
+     8,
+     "ulong",
+     "rate",
+     "current rate, 8.16 (NoteToRate 3:0x2ba, or op 1 raw word)"
+    ],
+    [
+     12,
+     "ulong",
+     "rateSlide",
+     "added to rate every tick (op 0: 24-bit; op 2 clears)"
+    ],
+    [
+     16,
+     "uchar*",
+     "wave",
+     "waveform, always soundWaveforms 3:0x460"
+    ],
+    [
+     20,
+     "uchar*",
+     "stream",
+     "current byte-code position"
+    ],
+    [
+     24,
+     "uchar",
+     "ticks",
+     "ticks left in the current step; 0xFF = idle"
+    ],
+    [
+     25,
+     "uchar",
+     "volMask",
+     "sample AND-mask (op 3; 0xFF on PlaySound of an effect)"
+    ],
+    [
+     26,
+     "schar",
+     "volSlide",
+     "added to volMask every tick (op 4)"
+    ],
+    [
+     27,
+     "schar",
+     "transpose",
+     "semitones added to the note index (op 10)"
+    ],
+    [
+     28,
+     "uchar",
+     "music",
+     "1 = four-tone music stream, 0 = effect"
+    ],
+    [
+     29,
+     "uchar[3]",
+     "pad"
+    ],
+    [
+     32,
+     "Ptr",
+     "synth",
+     "routine called every tick: SynthWaveTone 3:0x3d0, SynthNoise 3:0x41a, or romFourTone"
+    ],
+    [
+     36,
+     "Ptr",
+     "romFourTone",
+     "Sound Driver VBL routine, copied from SoundVBL.vblAddr (0x270) by StartSoundDriver"
+    ],
+    [
+     40,
+     "uchar*",
+     "callReturn",
+     "return position for op 8 CALL / op 9 RETURN (one level)"
+    ],
+    [
+     44,
+     "uchar[8]",
+     "unk_2c",
+     "never referenced"
+    ]
+   ],
+   "comment": "CODE 3:0x5c0: sound player state (A2 in the VBL engine); PlaySound 3:0x4e, StopSound 3:0x18, SoundVBLTask 3:0x258"
+  },
+  "PlayerSlot0": {
+   "kind": "struct",
+   "size": 36,
+   "fields": [
+    [
+     30,
+     "long",
+     "deadlineTick",
+     "Skating: end of performance (SkateEnterMove 7:0xf30 now+30; SkateUpdateClock 7:0x127a now+600 at time-up; tested SkatePlayRun 7:0x12b6). Ski Jump: end of flight (SkiJumpFlightView 17:0x382 now+180; tested SkiJumpFlight 17:0x764)"
+    ],
+    [
+     35,
+     "schar",
+     "frame",
+     "Skating: index into ev.skating.frameList (sprite,ticks) pairs. Ski Jump: posture level 0..4 = wobble<=14 ? 0 : (wobble-15)/28+1"
+    ]
+   ],
+   "comment": "Not a player: Lisa Pascal's virtual origin of players[1..8] (A5-842), really the tail of the event area A5-942..-807. Bytes 0..13 are overwritten by scratch sprite records (Skating A5-846, Ski Jump A5-914); bytes 0..29 are left undefined on purpose"
+  },
+  "PlayerSlot": {
+   "kind": "union",
+   "size": 36,
+   "members": [
+    [
+     "rec",
+     "PlayerRec"
+    ],
+    [
+     "tmp",
+     "PlayerSlot0"
+    ]
+   ],
+   "comment": "players[] element: rec for players 1..8; tmp for the slot-0 bytes used by Skating (CODE 7) and Ski Jump (CODE 17)"
+  },
+  "HotDogVars": {
+   "kind": "struct",
+   "size": 100,
+   "fields": [
+    [
+     0,
+     "short",
+     "points",
+     "deduction/score accumulator, clamped 0..100"
+    ],
+    [
+     2,
+     "HotDogPhase",
+     "phase",
+     "flight phase; 4 = airborne, keys active"
+    ],
+    [
+     3,
+     "bool",
+     "atMarker",
+     "the next ASer entry is the release marker (release window)"
+    ],
+    [
+     4,
+     "HotDogStunt",
+     "curStunt",
+     "stunt being performed (3..8)"
+    ],
+    [
+     5,
+     "HotDogStunt",
+     "queuedStunt",
+     "stunt queued by a key-down, starts at the end of the current animation"
+    ],
+    [
+     6,
+     "HotDogRelease",
+     "releaseState",
+     "0 key held, 1 early/late release (-14), 2 clean release, 3 set for stunt 7"
+    ],
+    [
+     8,
+     "uchar[6]",
+     "stuntCount",
+     "Pascal array[3..8]: times each stunt was started"
+    ]
+   ],
+   "comment": "Hot Dog (CODE 14) variables"
+  },
+  "BiathlonVars": {
+   "kind": "struct",
+   "size": 100,
+   "fields": [
+    [
+     0,
+     "SectCourse**",
+     "sect",
+     "Sect 400 course: int16 lastIndex, int16 section types"
+    ],
+    [
+     4,
+     "AnimState",
+     "heartAnim",
+     "second sprite at (490,294), retriggered every heartbeat (guess: heart icon)"
+    ],
+    [
+     18,
+     "SpriteRectRec[2]",
+     "heartSave",
+     "per-page DrawSprite erase record of heartAnim; colsMinus1 < 0 = empty"
+    ],
+    [
+     38,
+     "BiathlonTerrain",
+     "sectionType",
+     "0 flat, 1 up, 2 down, 3 shooting"
+    ],
+    [
+     40,
+     "short",
+     "screenIndex",
+     "current course screen 0..lastIndex"
+    ],
+    [
+     42,
+     "short",
+     "rangeShots",
+     "shots fired at the current range (leave after 5)"
+    ],
+    [
+     44,
+     "short",
+     "shotsLeft",
+     "20 at start"
+    ],
+    [
+     46,
+     "short",
+     "misses",
+     "each adds 5 s"
+    ],
+    [
+     48,
+     "short",
+     "hits",
+     null
+    ],
+    [
+     50,
+     "short",
+     "pulse32",
+     "heart rate x32 (1920 = 60 bpm)"
+    ],
+    [
+     52,
+     "long",
+     "nextBeatTick",
+     "TickCount of the next heartbeat (115200/pulse32)"
+    ],
+    [
+     56,
+     "short",
+     "pushPower",
+     "accumulated stroke power, added to velocity on the push frame"
+    ],
+    [
+     58,
+     "short",
+     "pushInc",
+     "push power gained per frame (per terrain)"
+    ],
+    [
+     60,
+     "short",
+     "pushCap",
+     "maximum push power (per terrain)"
+    ],
+    [
+     62,
+     "Rect",
+     "speedBarRect",
+     "speed bar frame (309,32,318,128)"
+    ],
+    [
+     70,
+     "Rect",
+     "scratchRect",
+     "working copy of the bar rect"
+    ],
+    [
+     78,
+     "Point",
+     "crosshair",
+     "v = mouse v + sight drift, h = mouse h"
+    ],
+    [
+     86,
+     "uchar",
+     "targetsUp",
+     "set of 0..4: standing targets, target k at h=206+17k"
+    ]
+   ],
+   "comment": "Biathlon (CODE 15) variables"
+  },
+  "SkatingVars": {
+   "kind": "struct",
+   "size": 100,
+   "fields": [
+    [
+     0,
+     "long",
+     "lastMotionTick",
+     "tick up to which the VEIN jump motion was stepped"
+    ],
+    [
+     4,
+     "long",
+     "nextClockTick",
+     "deadline for the next clock tenth (+6 ticks)"
+    ],
+    [
+     8,
+     "SkateTransition*",
+     "transPtr",
+     "cursor into the current move's 8-byte transition list"
+    ],
+    [
+     12,
+     "SkateFrameStep*",
+     "frameList",
+     "current move's (sprite, ticks) list, 0xFF-terminated"
+    ],
+    [
+     16,
+     "SkateMove*",
+     "curMove",
+     "current 14-byte move record"
+    ],
+    [
+     20,
+     "SkateMove*",
+     "nextMove",
+     "queued / next move record"
+    ],
+    [
+     24,
+     "uchar[4]",
+     "clock",
+     "countdown: +1 min, +2 sec, +3 tenths"
+    ],
+    [
+     30,
+     "schar",
+     "reqRevs",
+     "required revolutions (move rec +9)"
+    ],
+    [
+     31,
+     "schar",
+     "nextStartFrame",
+     "start frame of the queued move; <0 calls CALCJEND"
+    ],
+    [
+     32,
+     "schar",
+     "revCount",
+     "spin revolutions / jump loops counted"
+    ],
+    [
+     33,
+     "schar",
+     "targetSpeed",
+     "target scroll speed (move rec +5)"
+    ],
+    [
+     34,
+     "schar",
+     "queueFrame",
+     "frame at which the queued transition is taken; -1 none"
+    ],
+    [
+     35,
+     "uchar",
+     "falls",
+     "penalty 1"
+    ],
+    [
+     36,
+     "uchar",
+     "stumbles",
+     "penalty 2"
+    ],
+    [
+     37,
+     "SkateCategory",
+     "curCategory",
+     "category of the element in progress (1..7); 3..6 airborne jump"
+    ],
+    [
+     38,
+     "uchar",
+     "elemCount",
+     "elements started; write index into elements"
+    ],
+    [
+     39,
+     "uchar",
+     "landPressTime",
+     "air ticks at the land key press; 0 = none"
+    ],
+    [
+     40,
+     "uchar",
+     "airTicks",
+     "ticks since take-off"
+    ],
+    [
+     42,
+     "SkateCategory[40]",
+     "elements",
+     "categories of completed elements, for scoring"
+    ],
+    [
+     82,
+     "uchar[8]",
+     "landThreshold",
+     "earliest clean-landing tick per category (StuffHex)"
+    ],
+    [
+     90,
+     "SkateDir",
+     "keyCur",
+     "current key state: dir | 0x10 pressed"
+    ],
+    [
+     91,
+     "SkateDir",
+     "keyPrev",
+     "previous key state"
+    ],
+    [
+     92,
+     "schar[2]",
+     "lastSprite",
+     "sprite last drawn per video page; -1 forces redraw"
+    ],
+    [
+     94,
+     "schar",
+     "scrollSpeed",
+     "rink scroll speed px/frame"
+    ],
+    [
+     95,
+     "bool",
+     "timeUp",
+     "clock reached 0:00.0"
+    ],
+    [
+     96,
+     "uchar[4]",
+     "spriteScratch",
+     "write-only 10-byte DrawSprite record for sprite 60 (drawn at v=200, h=255 while airborne, 7:0x9be); spills 6 bytes past the end of ev into players[0]"
+    ]
+   ],
+   "comment": "Figure / Free Skating (CODE 7) variables; also uses players[0] bytes +30 (end tick) and +35 (frame index)"
+  },
+  "BobsledVars": {
+   "kind": "struct",
+   "size": 100,
+   "fields": [
+    [
+     0,
+     "TrakSegment**",
+     "trak",
+     "Trak 500: 26 x (partType, repeat)"
+    ],
+    [
+     4,
+     "PartFrame**[5]",
+     "parts",
+     "Part 500..504 frame lists, by part type"
+    ],
+    [
+     24,
+     "SpinList**",
+     "chuteSpritesA",
+     "SPIN 501: chute piece A, steering marker (sprite 20)"
+    ],
+    [
+     28,
+     "SpinList**",
+     "chuteSpritesB",
+     "SPIN 502: chute piece B"
+    ],
+    [
+     32,
+     "SpriteRectRec*[2]",
+     "markerSave",
+     "per-page DrawSprite erase record of the steering marker"
+    ],
+    [
+     40,
+     "SpriteRectRec*[2]",
+     "speedIconSave",
+     "per-page DrawSprite erase record of the speedometer sled icon (NewPtrGapFirst(10))"
+    ],
+    [
+     48,
+     "SledTable**",
+     "sled",
+     "Sled 500: (centreIdx, maxIdx) + 33 x (dx, dy, frame, steerGain)"
+    ],
+    [
+     52,
+     "short",
+     "sledIndex",
+     "lateral chute index 0..32"
+    ],
+    [
+     54,
+     "short",
+     "rimTicks",
+     "consecutive ticks on the rim; >4 crashes"
+    ],
+    [
+     56,
+     "BobsledCrash",
+     "crashSide",
+     "0 none, 2 crashed at index 0, 1 at max index"
+    ],
+    [
+     57,
+     "bool",
+     "onFinishStraight",
+     "finish part reached: steering/centrifugal off"
+    ],
+    [
+     58,
+     "bool",
+     "inCurve",
+     "current part is a curve (enter/exit sounds)"
+    ],
+    [
+     59,
+     "bool",
+     "runOver",
+     "run finished or aborted"
+    ]
+   ],
+   "comment": "Bobsled (CODE 16 setup + CODE 8 run) variables"
+  },
+  "SkiJumpVars": {
+   "kind": "struct",
+   "size": 100,
+   "fields": [
+    [
+     0,
+     "long",
+     "hudNextTick",
+     "next distance-HUD refresh (now+10)"
+    ],
+    [
+     4,
+     "long",
+     "flightMoveTick",
+     "landing tick -10; skier Move() frozen in phase 3 until then"
+    ],
+    [
+     8,
+     "long",
+     "distAccum",
+     "flight distance accumulator; D = (dist>>8)/26 tenths of a metre"
+    ],
+    [
+     12,
+     "short",
+     "flightSpeed",
+     "8.8 fixed, starts 60.0"
+    ],
+    [
+     14,
+     "uchar",
+     "screen",
+     "0 in-run (SkiJump.pic), 1 flight close-up (SkiJump2.pic)"
+    ],
+    [
+     15,
+     "SkiJumpPhase",
+     "phase",
+     "0 in-run, 1 missed, 2 take-off, 3 flight, 4 landed, 6 crash"
+    ],
+    [
+     16,
+     "SkiJumpWobbleDir",
+     "wobbleDir",
+     "0..3 up/down/right/left, 4 balanced"
+    ],
+    [
+     17,
+     "bool",
+     "attemptDone",
+     "ends the attempt's frame loop"
+    ],
+    [
+     18,
+     "schar",
+     "wobbleAmount",
+     "0..124, +1 per frame, corrected by the mouse"
+    ],
+    [
+     19,
+     "schar",
+     "wobblePenalty",
+     "worst level-1 of the current wobble"
+    ],
+    [
+     20,
+     "schar",
+     "style",
+     "style points 0..20"
+    ],
+    [
+     21,
+     "MouseStickDir",
+     "stickDir",
+     "mouse-stick direction this frame"
+    ],
+    [
+     22,
+     "MouseStickDir",
+     "latchedDir",
+     "latched correction direction 0..4; HUD icon 49+dir"
+    ],
+    [
+     23,
+     "bool",
+     "floorSegChanged",
+     "Floor() entered a new LIMT segment"
+    ],
+    [
+     24,
+     "bool",
+     "onFloor",
+     "Move() Y hit pmax (ground)"
+    ],
+    [
+     26,
+     "bool[2]",
+     "iconDirty",
+     "per-page redraw flag of the posture icon"
+    ],
+    [
+     28,
+     "uchar[72]",
+     "hudSaveBuf",
+     "write-only save-under target, never restored: sprite 48 (SPat 1000, 16x39, v=256 h=352, 17:0x140) needs 86 bytes and spills 14 bytes past ev into players[0]; also the 10-byte DrawSprite record at 17:0x1bc"
+    ]
+   ],
+   "comment": "Ski Jump (CODE 17) variables; also uses players[0] +30 (landing deadline tick) and +35 (posture level)"
+  },
+  "EventVars": {
+   "kind": "union",
+   "members": [
+    [
+     "hotdog",
+     "HotDogVars"
+    ],
+    [
+     "biathlon",
+     "BiathlonVars"
+    ],
+    [
+     "skating",
+     "SkatingVars"
+    ],
+    [
+     "bobsled",
+     "BobsledVars"
+    ],
+    [
+     "skijump",
+     "SkiJumpVars"
+    ]
+   ],
+   "comment": "Event-private area A5-942..A5-843, reused by each event segment"
+  }
+ },
+ "globals": [
+  [
+   -1202,
+   "PasHeapBlock",
+   "pasHeapVars",
+   "Lisa Pascal heap-package variables: only cleared by %INITHEAP (1:0x065a), never read by the game"
+  ],
+  [
+   -1169,
+   "MouseStickDir",
+   "lastStickDir",
+   "last mouse-stick direction reported (CODE 10, edge-triggered)"
+  ],
+  [
+   -1168,
+   "Point",
+   "limtCurPt",
+   "LIMT floor polyline: current point"
+  ],
+  [
+   -1164,
+   "Point",
+   "limtNextPt",
+   "LIMT floor polyline: next point"
+  ],
+  [
+   -1160,
+   "short",
+   "limtSegIndex",
+   "LIMT segment index"
+  ],
+  [
+   -1158,
+   "LimtProfile**",
+   "limtHandle",
+   "current LIMT resource"
+  ],
+  [
+   -1154,
+   "ParadeBuf**",
+   "paradeBuf",
+   "Opening Ceremony parade buffer (NewHandle(0x1F2))"
+  ],
+  [
+   -1150,
+   "uchar",
+   "shownPage",
+   "bit 0: video page shown, toggled by the flip VBL"
+  ],
+  [
+   -1149,
+   "bool",
+   "flipRequest",
+   "set by the frame loop, cleared by the flip VBL"
+  ],
+  [
+   -1072,
+   "QDGlobals",
+   "qd",
+   "QuickDraw globals"
+  ],
+  [
+   -942,
+   "EventVars",
+   "ev",
+   "event-private variables (union, one variant per event)"
+  ],
+  [
+   -842,
+   "PlayerSlot[9]",
+   "players",
+   "player table: players[i].rec for i = 1..numPlayers; players[0] is Lisa Pascal's virtual array origin, used as event scratch (players[0].tmp)"
+  ],
+  [
+   -518,
+   "uchar",
+   "attempt",
+   "current attempt"
+  ],
+  [
+   -517,
+   "uchar",
+   "attemptsPerEvent",
+   "3 for Hot Dog/Ski Jump/Bobsled, else 1"
+  ],
+  [
+   -516,
+   "uchar",
+   "curPlayer",
+   null
+  ],
+  [
+   -515,
+   "uchar",
+   "numPlayers",
+   null
+  ],
+  [
+   -514,
+   "StateSet",
+   "pendingStates",
+   "Pascal set of 0..15: states still to run"
+  ],
+  [
+   -512,
+   "CompMode",
+   "compMode",
+   "0 ALL, 1 SOME, 2 ONE"
+  ],
+  [
+   -511,
+   "bool",
+   "showResults",
+   "sequencer runs state 5 next"
+  ],
+  [
+   -510,
+   "bool",
+   "competing",
+   "compete (true) / practice (false)"
+  ],
+  [
+   -509,
+   "bool",
+   "eventDone",
+   "event finished or aborted (Cmd-.)"
+  ],
+  [
+   -508,
+   "GameState",
+   "gameState",
+   "current state 0..14"
+  ],
+  [
+   -507,
+   "GameState",
+   "lastEvent",
+   "last event state (results, records)"
+  ],
+  [
+   -506,
+   "DialogPtr",
+   "curDialog",
+   null
+  ],
+  [
+   -502,
+   "short",
+   "recordsRefNum",
+   "World Records file refNum"
+  ],
+  [
+   -500,
+   "short",
+   "overlayRefNum",
+   "event overlay resource file refNum"
+  ],
+  [
+   -498,
+   "SpatFrame*",
+   "frameUnpackBuf",
+   "sprite-frame unpack buffer (max*2+20 bytes)"
+  ],
+  [
+   -494,
+   "GameObject",
+   "iconObject",
+   "second object; Ski Jump posture icon (saveUnder + anim only)"
+  ],
+  [
+   -416,
+   "GameObject",
+   "player",
+   "main actor: VEIN motion, restore lists, animation"
+  ],
+  [
+   -338,
+   "long",
+   "nextFrameTick",
+   "event clock / next-frame tick"
+  ],
+  [
+   -334,
+   "SndTBank**",
+   "sndTable",
+   "current SndT handle"
+  ],
+  [
+   -330,
+   "AninList**",
+   "animSet",
+   "ANIN/ASer list"
+  ],
+  [
+   -326,
+   "SpinList**",
+   "spriteSet",
+   "SPIN/SPat list"
+  ],
+  [
+   -322,
+   "Rect",
+   "savedCrsrPin",
+   "saved CrsrPin rect"
+  ],
+  [
+   -314,
+   "GrafPort",
+   "screenPort",
+   "main video page"
+  ],
+  [
+   -206,
+   "GrafPort",
+   "altPort",
+   "alternate video page (ScrnBase xor 0x8000)"
+  ],
+  [
+   -98,
+   "GrafPtr",
+   "backPort",
+   "page being drawn"
+  ],
+  [
+   -94,
+   "GrafPtr",
+   "frontPort",
+   "page shown"
+  ],
+  [
+   -89,
+   "bool",
+   "quitFlag",
+   "main loop ends when set"
+  ],
+  [
+   -88,
+   "Cursor",
+   "watchCursor",
+   "CURS 4"
+  ],
+  [
+   -20,
+   "EventRecord",
+   "theEvent",
+   null
+  ],
+  [
+   -4,
+   "long",
+   "maxMemResult",
+   "MaxMem result at startup"
+  ]
+ ]
+}

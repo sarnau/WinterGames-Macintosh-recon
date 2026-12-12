@@ -1,0 +1,753 @@
+{
+  "volume": "LP2.Libraries",
+  "created": "1986-08-12T06:49:02",
+  "last_backup": "1986-08-19T16:43:19",
+  "num_files": 39,
+  "alloc_blocks": 391,
+  "alloc_block_size": 1024,
+  "free_blocks": 113,
+  "next_file_num": 107,
+  "files": [
+    {
+      "name": "DeskTop",
+      "file_num": 1,
+      "locked": false,
+      "type": "FNDR",
+      "creator": "ERIK",
+      "finder_flags": "0x4000",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 0,
+      "data_len": 0,
+      "rsrc_len": 4735,
+      "data_start": 0,
+      "rsrc_start": 2,
+      "created": "1986-08-12T06:49:06",
+      "modified": "1986-08-19T16:43:19"
+    },
+    {
+      "name": "ABPasCalls",
+      "file_num": 25,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        0
+      ],
+      "folder": 3301,
+      "data_len": 0,
+      "rsrc_len": 1730,
+      "data_start": 0,
+      "rsrc_start": 3,
+      "created": "1986-08-06T17:28:42",
+      "modified": "1986-08-06T17:28:43"
+    },
+    {
+      "name": "AppleTalk",
+      "file_num": 26,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 3301,
+      "data_len": 7359,
+      "rsrc_len": 348,
+      "data_start": 6,
+      "rsrc_start": 5,
+      "created": "1985-01-09T16:36:32",
+      "modified": "1986-08-10T17:38:15"
+    },
+    {
+      "name": "FixMath",
+      "file_num": 27,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        64
+      ],
+      "folder": 3301,
+      "data_len": 4466,
+      "rsrc_len": 348,
+      "data_start": 15,
+      "rsrc_start": 14,
+      "created": "1985-05-07T03:09:59",
+      "modified": "1986-08-10T18:35:31"
+    },
+    {
+      "name": "FixMathLib",
+      "file_num": 28,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        64
+      ],
+      "folder": 3301,
+      "data_len": 0,
+      "rsrc_len": 1126,
+      "data_start": 0,
+      "rsrc_start": 20,
+      "created": "1986-08-05T00:03:47",
+      "modified": "1986-08-05T00:03:48"
+    },
+    {
+      "name": "Graf3D",
+      "file_num": 29,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        128
+      ],
+      "folder": 3301,
+      "data_len": 2777,
+      "rsrc_len": 348,
+      "data_start": 23,
+      "rsrc_start": 22,
+      "created": "1985-05-07T03:09:41",
+      "modified": "1986-08-10T17:44:14"
+    },
+    {
+      "name": "Graf3DLib",
+      "file_num": 30,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        128
+      ],
+      "folder": 3301,
+      "data_len": 0,
+      "rsrc_len": 3334,
+      "data_start": 0,
+      "rsrc_start": 26,
+      "created": "1986-08-05T00:04:08",
+      "modified": "1986-08-05T00:04:08"
+    },
+    {
+      "name": "MacPrint",
+      "file_num": 31,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        192
+      ],
+      "folder": 3301,
+      "data_len": 6137,
+      "rsrc_len": 348,
+      "data_start": 31,
+      "rsrc_start": 30,
+      "created": "1986-06-13T12:32:34",
+      "modified": "1986-08-10T17:45:25"
+    },
+    {
+      "name": "PrLink",
+      "file_num": 32,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        192
+      ],
+      "folder": 3301,
+      "data_len": 0,
+      "rsrc_len": 2026,
+      "data_start": 0,
+      "rsrc_start": 37,
+      "created": "1986-08-05T00:04:23",
+      "modified": "1986-08-05T00:04:24"
+    },
+    {
+      "name": "SANE",
+      "file_num": 33,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        256
+      ],
+      "folder": 3301,
+      "data_len": 9668,
+      "rsrc_len": 348,
+      "data_start": 40,
+      "rsrc_start": 39,
+      "created": "1985-01-16T12:18:02",
+      "modified": "1986-08-10T20:41:34"
+    },
+    {
+      "name": "SANELib",
+      "file_num": 34,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        256
+      ],
+      "folder": 3301,
+      "data_len": 0,
+      "rsrc_len": 2546,
+      "data_start": 0,
+      "rsrc_start": 50,
+      "created": "1986-06-14T15:03:57",
+      "modified": "1986-06-14T15:03:57"
+    },
+    {
+      "name": "Speech",
+      "file_num": 35,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        320
+      ],
+      "folder": 3301,
+      "data_len": 1985,
+      "rsrc_len": 348,
+      "data_start": 54,
+      "rsrc_start": 53,
+      "created": "1983-01-01T05:06:25",
+      "modified": "1986-08-10T18:28:59"
+    },
+    {
+      "name": "SpeechLib",
+      "file_num": 36,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        320
+      ],
+      "folder": 3301,
+      "data_len": 0,
+      "rsrc_len": 1192,
+      "data_start": 0,
+      "rsrc_start": 56,
+      "created": "1986-06-12T16:05:13",
+      "modified": "1986-06-12T16:05:13"
+    },
+    {
+      "name": "(DA) FileInternals.Lib",
+      "file_num": 38,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        0
+      ],
+      "folder": 20201,
+      "data_len": 0,
+      "rsrc_len": 764,
+      "data_start": 0,
+      "rsrc_start": 77,
+      "created": "1986-08-03T15:22:03",
+      "modified": "1986-08-03T15:22:04"
+    },
+    {
+      "name": "(DA) Goto.Lib",
+      "file_num": 39,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        128
+      ],
+      "folder": 20201,
+      "data_len": 0,
+      "rsrc_len": 488,
+      "data_start": 0,
+      "rsrc_start": 78,
+      "created": "1986-08-03T15:22:16",
+      "modified": "1986-08-03T15:22:17"
+    },
+    {
+      "name": "(DA) Note.Lib",
+      "file_num": 40,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        128
+      ],
+      "folder": 20201,
+      "data_len": 0,
+      "rsrc_len": 606,
+      "data_start": 0,
+      "rsrc_start": 79,
+      "created": "1986-08-03T15:22:32",
+      "modified": "1986-08-03T15:22:33"
+    },
+    {
+      "name": "Bullseye",
+      "file_num": 45,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        0
+      ],
+      "folder": 0,
+      "data_len": 244,
+      "rsrc_len": 0,
+      "data_start": 136,
+      "rsrc_start": 0,
+      "created": "1986-07-10T15:55:07",
+      "modified": "1986-07-17T09:06:15"
+    },
+    {
+      "name": "Init Unit",
+      "file_num": 47,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 7263,
+      "data_len": 2509,
+      "rsrc_len": 0,
+      "data_start": 152,
+      "rsrc_start": 0,
+      "created": "1986-07-09T15:13:09",
+      "modified": "1986-08-12T06:01:42"
+    },
+    {
+      "name": "MacTraps",
+      "file_num": 72,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        64
+      ],
+      "folder": 0,
+      "data_len": 0,
+      "rsrc_len": 12172,
+      "data_start": 0,
+      "rsrc_start": 101,
+      "created": "1986-08-03T16:57:02",
+      "modified": "1986-08-03T16:57:06"
+    },
+    {
+      "name": "Change Font",
+      "file_num": 82,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        192
+      ],
+      "folder": 5813,
+      "data_len": 7791,
+      "rsrc_len": 0,
+      "data_start": 116,
+      "rsrc_start": 0,
+      "created": "1986-03-18T16:45:21",
+      "modified": "1986-08-10T16:20:23"
+    },
+    {
+      "name": "MiniPaint Globals",
+      "file_num": 48,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        64
+      ],
+      "folder": 7263,
+      "data_len": 1414,
+      "rsrc_len": 0,
+      "data_start": 155,
+      "rsrc_start": 0,
+      "created": "1986-07-09T15:23:45",
+      "modified": "1986-07-17T23:10:53"
+    },
+    {
+      "name": "Paint Icons",
+      "file_num": 50,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        0
+      ],
+      "folder": 7263,
+      "data_len": 0,
+      "rsrc_len": 2022,
+      "data_start": 0,
+      "rsrc_start": 162,
+      "created": "1986-07-09T11:04:34",
+      "modified": "1986-07-11T00:21:14"
+    },
+    {
+      "name": "Editor Globals",
+      "file_num": 83,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        0
+      ],
+      "folder": 5813,
+      "data_len": 2681,
+      "rsrc_len": 0,
+      "data_start": 170,
+      "rsrc_start": 0,
+      "created": "1986-03-31T21:35:35",
+      "modified": "1986-08-10T16:14:11"
+    },
+    {
+      "name": "Editor Main",
+      "file_num": 85,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 5813,
+      "data_len": 998,
+      "rsrc_len": 0,
+      "data_start": 177,
+      "rsrc_start": 0,
+      "created": "1986-03-13T13:24:06",
+      "modified": "1986-08-10T16:33:06"
+    },
+    {
+      "name": "MiniPaint Project",
+      "file_num": 92,
+      "locked": false,
+      "type": "QPRJ",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        -64
+      ],
+      "folder": 7263,
+      "data_len": 0,
+      "rsrc_len": 5206,
+      "data_start": 0,
+      "rsrc_start": 216,
+      "created": "1986-08-12T07:52:14",
+      "modified": "1986-08-12T15:42:00"
+    },
+    {
+      "name": "Editor Utilities",
+      "file_num": 88,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        128
+      ],
+      "folder": 5813,
+      "data_len": 22397,
+      "rsrc_len": 0,
+      "data_start": 253,
+      "rsrc_start": 0,
+      "created": "1986-04-29T17:54:43",
+      "modified": "1986-08-10T16:25:50"
+    },
+    {
+      "name": "Editor.RSRC",
+      "file_num": 89,
+      "locked": false,
+      "type": "\u0000\u0000\u0000\u0000",
+      "creator": "\u0000\u0000\u0000\u0000",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        256
+      ],
+      "folder": 5813,
+      "data_len": 0,
+      "rsrc_len": 1500,
+      "data_start": 0,
+      "rsrc_start": 275,
+      "created": "1986-03-13T10:50:45",
+      "modified": "1986-08-10T16:07:44"
+    },
+    {
+      "name": "Show Edit",
+      "file_num": 90,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        64
+      ],
+      "folder": 5813,
+      "data_len": 5029,
+      "rsrc_len": 0,
+      "data_start": 277,
+      "rsrc_start": 0,
+      "created": "1986-03-15T11:19:04",
+      "modified": "1986-08-10T16:18:11"
+    },
+    {
+      "name": "Editor Project",
+      "file_num": 93,
+      "locked": false,
+      "type": "QPRJ",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        256
+      ],
+      "folder": 5813,
+      "data_len": 0,
+      "rsrc_len": 5638,
+      "data_start": 0,
+      "rsrc_start": 222,
+      "created": "1986-08-12T07:53:43",
+      "modified": "1986-08-12T15:40:59"
+    },
+    {
+      "name": "DA PasLib",
+      "file_num": 102,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        256
+      ],
+      "folder": 20201,
+      "data_len": 0,
+      "rsrc_len": 11142,
+      "data_start": 0,
+      "rsrc_start": 124,
+      "created": "1986-08-12T14:44:02",
+      "modified": "1986-08-12T14:44:11"
+    },
+    {
+      "name": "Drawing Unit",
+      "file_num": 104,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        64
+      ],
+      "folder": 7263,
+      "data_len": 7541,
+      "rsrc_len": 0,
+      "data_start": 228,
+      "rsrc_start": 0,
+      "created": "1986-08-19T13:02:07",
+      "modified": "1986-08-19T14:11:09"
+    },
+    {
+      "name": "Editor TopLevel",
+      "file_num": 106,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        128
+      ],
+      "folder": 5813,
+      "data_len": 32702,
+      "rsrc_len": 0,
+      "data_start": 182,
+      "rsrc_start": 0,
+      "created": "1986-04-28T18:09:22",
+      "modified": "1986-08-19T16:13:13"
+    },
+    {
+      "name": "SERD",
+      "file_num": 68,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        128
+      ],
+      "folder": 25754,
+      "data_len": 0,
+      "rsrc_len": 5632,
+      "data_start": 0,
+      "rsrc_start": 301,
+      "created": "1986-06-17T15:28:11",
+      "modified": "1986-06-17T15:28:14"
+    },
+    {
+      "name": "ABPackage",
+      "file_num": 69,
+      "locked": false,
+      "type": "????",
+      "creator": "????",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        64
+      ],
+      "folder": 25754,
+      "data_len": 0,
+      "rsrc_len": 6144,
+      "data_start": 0,
+      "rsrc_start": 307,
+      "created": "1986-06-17T15:34:48",
+      "modified": "1986-06-17T15:34:51"
+    },
+    {
+      "name": "MacinTalk",
+      "file_num": 70,
+      "locked": false,
+      "type": "ZSYS",
+      "creator": "MACS",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 25754,
+      "data_len": 0,
+      "rsrc_len": 28552,
+      "data_start": 0,
+      "rsrc_start": 313,
+      "created": "1983-01-01T09:13:04",
+      "modified": "1985-06-03T03:35:02"
+    },
+    {
+      "name": "MacPasLib",
+      "file_num": 99,
+      "locked": false,
+      "type": "QPLB",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 0,
+      "data_len": 0,
+      "rsrc_len": 20842,
+      "data_start": 0,
+      "rsrc_start": 80,
+      "created": "1986-08-12T14:30:56",
+      "modified": "1986-08-12T14:31:02"
+    },
+    {
+      "name": "Small PasLib Project",
+      "file_num": 100,
+      "locked": false,
+      "type": "QPRJ",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        0
+      ],
+      "folder": 20201,
+      "data_len": 0,
+      "rsrc_len": 18628,
+      "data_start": 0,
+      "rsrc_start": 58,
+      "created": "1986-08-11T21:20:48",
+      "modified": "1986-08-12T14:29:26"
+    },
+    {
+      "name": "MiniPaint Main",
+      "file_num": 103,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        64,
+        -64
+      ],
+      "folder": 7263,
+      "data_len": 4989,
+      "rsrc_len": 0,
+      "data_start": 137,
+      "rsrc_start": 0,
+      "created": "1986-07-09T15:23:00",
+      "modified": "1986-08-19T15:08:49"
+    },
+    {
+      "name": "Editor Init",
+      "file_num": 105,
+      "locked": false,
+      "type": "TEXT",
+      "creator": "PJMM",
+      "finder_flags": "0x100",
+      "icon_pos": [
+        0,
+        64
+      ],
+      "folder": 5813,
+      "data_len": 4059,
+      "rsrc_len": 0,
+      "data_start": 178,
+      "rsrc_start": 0,
+      "created": "1986-04-17T11:56:13",
+      "modified": "1986-08-19T16:11:29"
+    }
+  ]
+}

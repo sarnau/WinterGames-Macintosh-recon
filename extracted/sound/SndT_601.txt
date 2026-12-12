@@ -1,0 +1,445 @@
+SndT 601  (880 bytes)
+
+Entry table (3 entries):
+  #0  000a  EFFECT @000a
+  #1  0006  EFFECT @0006
+  #2  0318  EFFECT @0318
+
+Entry #0: EFFECT (single voice, game VBL synth)
+  000a: ff              END
+
+Entry #1: EFFECT (single voice, game VBL synth)
+  0006: 6b 01           NOTE B8(7901.1Hz)     dur=1
+  0008: 7b 01           NOTE B9(15802.1Hz)    dur=1
+  000a: ff              END
+
+Entry #2: EFFECT (single voice, game VBL synth)
+  0318: 8a 00           TRANSPOSE +0 semitones
+  031a: 88 00 02 7a     CALL  027a
+  031e: 88 00 02 40     CALL  0240
+  0322: 88 00 02 40     CALL  0240
+  0326: 8a 03           TRANSPOSE +3 semitones
+  0328: 88 00 02 40     CALL  0240
+  032c: 88 00 02 40     CALL  0240
+  0330: 8a 00           TRANSPOSE +0 semitones
+  0332: 88 00 02 40     CALL  0240
+  0336: 88 00 02 40     CALL  0240
+  033a: 88 00 01 48     CALL  0148
+  033e: 88 00 00 ec     CALL  00ec
+  0342: 88 00 00 ec     CALL  00ec
+  0346: 88 00 02 7a     CALL  027a
+  034a: 88 00 02 40     CALL  0240
+  034e: 88 00 02 40     CALL  0240
+  0352: 8a 03           TRANSPOSE +3 semitones
+  0354: 88 00 02 40     CALL  0240
+  0358: 88 00 02 40     CALL  0240
+  035c: 8a 00           TRANSPOSE +0 semitones
+  035e: 88 00 02 40     CALL  0240
+  0362: 88 00 02 40     CALL  0240
+  0366: 88 00 01 48     CALL  0148
+  036a: 88 00 00 0c     CALL  000c
+  036e: ff              END
+
+Subroutine @000c:
+  000c: 83 8f           MASK  = 0x8f
+  000e: 22 0a           NOTE D4(293.6Hz)      dur=10
+  0010: 83 5f           MASK  = 0x5f
+  0012: 22 0a           NOTE D4(293.6Hz)      dur=10
+  0014: 83 cf           MASK  = 0xcf
+  0016: 22 0a           NOTE D4(293.6Hz)      dur=10
+  0018: 83 5f           MASK  = 0x5f
+  001a: 22 0a           NOTE D4(293.6Hz)      dur=10
+  001c: 83 8f           MASK  = 0x8f
+  001e: 22 0a           NOTE D4(293.6Hz)      dur=10
+  0020: 83 5f           MASK  = 0x5f
+  0022: 22 0a           NOTE D4(293.6Hz)      dur=10
+  0024: 83 cf           MASK  = 0xcf
+  0026: 22 0a           NOTE D4(293.6Hz)      dur=10
+  0028: 83 5f           MASK  = 0x5f
+  002a: 22 0a           NOTE D4(293.6Hz)      dur=10
+  002c: 83 cf           MASK  = 0xcf
+  002e: 22 0a           NOTE D4(293.6Hz)      dur=10
+  0030: 83 5f           MASK  = 0x5f
+  0032: 22 0a           NOTE D4(293.6Hz)      dur=10
+  0034: 83 cf           MASK  = 0xcf
+  0036: 20 0a           NOTE C4(261.6Hz)      dur=10
+  0038: 1b 0a           NOTE B3(246.9Hz)      dur=10
+  003a: 19 14           NOTE A3(220.0Hz)      dur=20
+  003c: 17 14           NOTE G3(196.0Hz)      dur=20
+  003e: 22 28           NOTE D4(293.6Hz)      dur=40
+  0040: 20 0a           NOTE C4(261.6Hz)      dur=10
+  0042: 1b 0a           NOTE B3(246.9Hz)      dur=10
+  0044: 19 0a           NOTE A3(220.0Hz)      dur=10
+  0046: 17 0a           NOTE G3(196.0Hz)      dur=10
+  0048: 83 8f           MASK  = 0x8f
+  004a: 15 0a           NOTE F3(174.6Hz)      dur=10
+  004c: 83 ff           MASK  = 0xff
+  004e: 15 0a           NOTE F3(174.6Hz)      dur=10
+  0050: 83 7f           MASK  = 0x7f
+  0052: 15 0a           NOTE F3(174.6Hz)      dur=10
+  0054: 83 ff           MASK  = 0xff
+  0056: 15 0a           NOTE F3(174.6Hz)      dur=10
+  0058: 83 8f           MASK  = 0x8f
+  005a: 15 0a           NOTE F3(174.6Hz)      dur=10
+  005c: 83 ff           MASK  = 0xff
+  005e: 15 0a           NOTE F3(174.6Hz)      dur=10
+  0060: 83 7f           MASK  = 0x7f
+  0062: 15 0a           NOTE F3(174.6Hz)      dur=10
+  0064: 83 7f           MASK  = 0x7f
+  0066: 15 0a           NOTE F3(174.6Hz)      dur=10
+  0068: 0c 28           NOTE rest             dur=40
+  006a: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  006c: 07 0a           NOTE G2(98.0Hz)       dur=10
+  006e: 09 0a           NOTE A2(110.0Hz)      dur=10
+  0070: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  0072: 10 0a           NOTE C3(130.8Hz)      dur=10
+  0074: 09 0a           NOTE A2(110.0Hz)      dur=10
+  0076: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  0078: 10 0a           NOTE C3(130.8Hz)      dur=10
+  007a: 12 0a           NOTE D3(146.8Hz)      dur=10
+  007c: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  007e: 10 0a           NOTE C3(130.8Hz)      dur=10
+  0080: 12 0a           NOTE D3(146.8Hz)      dur=10
+  0082: 14 0a           NOTE E3(164.8Hz)      dur=10
+  0084: 10 0a           NOTE C3(130.8Hz)      dur=10
+  0086: 12 0a           NOTE D3(146.8Hz)      dur=10
+  0088: 14 0a           NOTE E3(164.8Hz)      dur=10
+  008a: 16 0a           NOTE F#3(185.0Hz)     dur=10
+  008c: 12 0a           NOTE D3(146.8Hz)      dur=10
+  008e: 14 0a           NOTE E3(164.8Hz)      dur=10
+  0090: 16 0a           NOTE F#3(185.0Hz)     dur=10
+  0092: 17 0a           NOTE G3(196.0Hz)      dur=10
+  0094: 19 0a           NOTE A3(220.0Hz)      dur=10
+  0096: 1b 0a           NOTE B3(246.9Hz)      dur=10
+  0098: 20 0a           NOTE C4(261.6Hz)      dur=10
+  009a: 22 14           NOTE D4(293.6Hz)      dur=20
+  009c: 24 0a           NOTE E4(329.6Hz)      dur=10
+  009e: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  00a0: 27 32           NOTE G4(391.9Hz)      dur=50
+  00a2: 0c 0a           NOTE rest             dur=10
+  00a4: 27 05           NOTE G4(391.9Hz)      dur=5
+  00a6: 0c 05           NOTE rest             dur=5
+  00a8: 27 05           NOTE G4(391.9Hz)      dur=5
+  00aa: 0c 05           NOTE rest             dur=5
+  00ac: 27 0a           NOTE G4(391.9Hz)      dur=10
+  00ae: 0c 0a           NOTE rest             dur=10
+  00b0: 27 0a           NOTE G4(391.9Hz)      dur=10
+  00b2: 0c 0a           NOTE rest             dur=10
+  00b4: 27 05           NOTE G4(391.9Hz)      dur=5
+  00b6: 0c 05           NOTE rest             dur=5
+  00b8: 27 05           NOTE G4(391.9Hz)      dur=5
+  00ba: 0c 05           NOTE rest             dur=5
+  00bc: 27 05           NOTE G4(391.9Hz)      dur=5
+  00be: 0c 05           NOTE rest             dur=5
+  00c0: 27 05           NOTE G4(391.9Hz)      dur=5
+  00c2: 0c 05           NOTE rest             dur=5
+  00c4: 27 14           NOTE G4(391.9Hz)      dur=20
+  00c6: 0c 14           NOTE rest             dur=20
+  00c8: 07 05           NOTE G2(98.0Hz)       dur=5
+  00ca: 0c 05           NOTE rest             dur=5
+  00cc: 07 05           NOTE G2(98.0Hz)       dur=5
+  00ce: 0c 05           NOTE rest             dur=5
+  00d0: 07 05           NOTE G2(98.0Hz)       dur=5
+  00d2: 0c 05           NOTE rest             dur=5
+  00d4: 07 05           NOTE G2(98.0Hz)       dur=5
+  00d6: 0c 05           NOTE rest             dur=5
+  00d8: 07 a0           NOTE G2(98.0Hz)       dur=160
+  00da: 0c 14           NOTE rest             dur=20
+  00dc: 83 cf           MASK  = 0xcf
+  00de: 17 0a           NOTE G3(196.0Hz)      dur=10
+  00e0: 22 0a           NOTE D4(293.6Hz)      dur=10
+  00e2: 27 0a           NOTE G4(391.9Hz)      dur=10
+  00e4: 83 ff           MASK  = 0xff
+  00e6: 32 0a           NOTE D5(587.2Hz)      dur=10
+  00e8: 47 14           NOTE G6(1567.8Hz)     dur=20
+  00ea: 89              RETURN
+
+Subroutine @00ec:
+  00ec: 83 ff           MASK  = 0xff
+  00ee: 80 ff f5 00     SLIDE  -2816 (/65536 per tick, 8.16 rate units)
+  00f2: 87 00           SYNTH WAVE
+  00f4: 83 ff           MASK  = 0xff
+  00f6: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  00f8: 0c 0a           NOTE rest             dur=10
+  00fa: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  00fc: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  00fe: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  0100: 83 50           MASK  = 0x50
+  0102: 84 fc           MASKDELTA -4 per tick
+  0104: 81 18 00 0a     RAWRATE 0x1800 dur=10  (tone 8.15 Hz / noise clock 2086 Hz)
+  0108: 84 00           MASKDELTA +0 per tick
+  010a: 0c 14           NOTE rest             dur=20
+  010c: 84 fc           MASKDELTA -4 per tick
+  010e: 81 18 00 0a     RAWRATE 0x1800 dur=10  (tone 8.15 Hz / noise clock 2086 Hz)
+  0112: 87 00           SYNTH WAVE
+  0114: 83 ff           MASK  = 0xff
+  0116: 84 00           MASKDELTA +0 per tick
+  0118: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  011a: 0c 0a           NOTE rest             dur=10
+  011c: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  011e: 0c 0a           NOTE rest             dur=10
+  0120: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  0122: 83 50           MASK  = 0x50
+  0124: 84 fc           MASKDELTA -4 per tick
+  0126: 81 18 00 0a     RAWRATE 0x1800 dur=10  (tone 8.15 Hz / noise clock 2086 Hz)
+  012a: 87 00           SYNTH WAVE
+  012c: 83 ff           MASK  = 0xff
+  012e: 84 00           MASKDELTA +0 per tick
+  0130: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  0132: 87 01           SYNTH NOISE (LFSR seed 0x57a8)
+  0134: 83 50           MASK  = 0x50
+  0136: 84 fc           MASKDELTA -4 per tick
+  0138: 81 18 00 0a     RAWRATE 0x1800 dur=10  (tone 8.15 Hz / noise clock 2086 Hz)
+  013c: 87 00           SYNTH WAVE
+  013e: 83 ff           MASK  = 0xff
+  0140: 84 00           MASKDELTA +0 per tick
+  0142: 0a 0a           NOTE A#2(116.5Hz)     dur=10
+  0144: 82 00           SLIDE OFF
+  0146: 89              RETURN
+
+Subroutine @0148:
+  0148: 83 8f           MASK  = 0x8f
+  014a: 27 0a           NOTE G4(391.9Hz)      dur=10
+  014c: 83 ff           MASK  = 0xff
+  014e: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0150: 83 7f           MASK  = 0x7f
+  0152: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0154: 83 5f           MASK  = 0x5f
+  0156: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0158: 83 8f           MASK  = 0x8f
+  015a: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  015c: 83 ff           MASK  = 0xff
+  015e: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  0160: 83 7f           MASK  = 0x7f
+  0162: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  0164: 83 5f           MASK  = 0x5f
+  0166: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  0168: 83 8f           MASK  = 0x8f
+  016a: 24 0a           NOTE E4(329.6Hz)      dur=10
+  016c: 83 ff           MASK  = 0xff
+  016e: 24 0a           NOTE E4(329.6Hz)      dur=10
+  0170: 83 7f           MASK  = 0x7f
+  0172: 24 0a           NOTE E4(329.6Hz)      dur=10
+  0174: 83 5f           MASK  = 0x5f
+  0176: 24 0a           NOTE E4(329.6Hz)      dur=10
+  0178: 83 8f           MASK  = 0x8f
+  017a: 27 0a           NOTE G4(391.9Hz)      dur=10
+  017c: 83 ff           MASK  = 0xff
+  017e: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0180: 83 7f           MASK  = 0x7f
+  0182: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0184: 83 5f           MASK  = 0x5f
+  0186: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0188: 83 8f           MASK  = 0x8f
+  018a: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  018c: 83 ff           MASK  = 0xff
+  018e: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  0190: 83 8f           MASK  = 0x8f
+  0192: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0194: 83 ff           MASK  = 0xff
+  0196: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0198: 83 7f           MASK  = 0x7f
+  019a: 27 0a           NOTE G4(391.9Hz)      dur=10
+  019c: 83 5f           MASK  = 0x5f
+  019e: 27 0a           NOTE G4(391.9Hz)      dur=10
+  01a0: 83 8f           MASK  = 0x8f
+  01a2: 24 0a           NOTE E4(329.6Hz)      dur=10
+  01a4: 83 ff           MASK  = 0xff
+  01a6: 24 0a           NOTE E4(329.6Hz)      dur=10
+  01a8: 83 7f           MASK  = 0x7f
+  01aa: 24 0a           NOTE E4(329.6Hz)      dur=10
+  01ac: 83 df           MASK  = 0xdf
+  01ae: 24 05           NOTE E4(329.6Hz)      dur=5
+  01b0: 0c 05           NOTE rest             dur=5
+  01b2: 24 05           NOTE E4(329.6Hz)      dur=5
+  01b4: 0c 05           NOTE rest             dur=5
+  01b6: 24 05           NOTE E4(329.6Hz)      dur=5
+  01b8: 0c 05           NOTE rest             dur=5
+  01ba: 24 05           NOTE E4(329.6Hz)      dur=5
+  01bc: 0c 05           NOTE rest             dur=5
+  01be: 24 05           NOTE E4(329.6Hz)      dur=5
+  01c0: 0c 05           NOTE rest             dur=5
+  01c2: 27 0a           NOTE G4(391.9Hz)      dur=10
+  01c4: 0c 0a           NOTE rest             dur=10
+  01c6: 83 8f           MASK  = 0x8f
+  01c8: 27 0a           NOTE G4(391.9Hz)      dur=10
+  01ca: 83 ff           MASK  = 0xff
+  01cc: 27 0a           NOTE G4(391.9Hz)      dur=10
+  01ce: 83 7f           MASK  = 0x7f
+  01d0: 27 0a           NOTE G4(391.9Hz)      dur=10
+  01d2: 83 5f           MASK  = 0x5f
+  01d4: 27 0a           NOTE G4(391.9Hz)      dur=10
+  01d6: 83 8f           MASK  = 0x8f
+  01d8: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  01da: 83 ff           MASK  = 0xff
+  01dc: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  01de: 83 7f           MASK  = 0x7f
+  01e0: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  01e2: 83 5f           MASK  = 0x5f
+  01e4: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  01e6: 83 8f           MASK  = 0x8f
+  01e8: 24 0a           NOTE E4(329.6Hz)      dur=10
+  01ea: 83 ff           MASK  = 0xff
+  01ec: 24 0a           NOTE E4(329.6Hz)      dur=10
+  01ee: 83 7f           MASK  = 0x7f
+  01f0: 24 0a           NOTE E4(329.6Hz)      dur=10
+  01f2: 83 5f           MASK  = 0x5f
+  01f4: 24 0a           NOTE E4(329.6Hz)      dur=10
+  01f6: 83 8f           MASK  = 0x8f
+  01f8: 27 0a           NOTE G4(391.9Hz)      dur=10
+  01fa: 83 ff           MASK  = 0xff
+  01fc: 27 0a           NOTE G4(391.9Hz)      dur=10
+  01fe: 83 7f           MASK  = 0x7f
+  0200: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0202: 83 5f           MASK  = 0x5f
+  0204: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0206: 83 8f           MASK  = 0x8f
+  0208: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  020a: 83 ff           MASK  = 0xff
+  020c: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  020e: 83 8f           MASK  = 0x8f
+  0210: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0212: 83 ff           MASK  = 0xff
+  0214: 27 0a           NOTE G4(391.9Hz)      dur=10
+  0216: 83 7f           MASK  = 0x7f
+  0218: 27 0a           NOTE G4(391.9Hz)      dur=10
+  021a: 83 5f           MASK  = 0x5f
+  021c: 27 0a           NOTE G4(391.9Hz)      dur=10
+  021e: 83 8f           MASK  = 0x8f
+  0220: 29 0a           NOTE A4(439.9Hz)      dur=10
+  0222: 83 ff           MASK  = 0xff
+  0224: 29 0a           NOTE A4(439.9Hz)      dur=10
+  0226: 83 7f           MASK  = 0x7f
+  0228: 29 0a           NOTE A4(439.9Hz)      dur=10
+  022a: 83 5f           MASK  = 0x5f
+  022c: 29 0a           NOTE A4(439.9Hz)      dur=10
+  022e: 83 8f           MASK  = 0x8f
+  0230: 29 0a           NOTE A4(439.9Hz)      dur=10
+  0232: 83 ff           MASK  = 0xff
+  0234: 29 0a           NOTE A4(439.9Hz)      dur=10
+  0236: 83 7f           MASK  = 0x7f
+  0238: 29 0a           NOTE A4(439.9Hz)      dur=10
+  023a: 29 05           NOTE A4(439.9Hz)      dur=5
+  023c: 0c 05           NOTE rest             dur=5
+  023e: 89              RETURN
+
+Subroutine @0240:
+  0240: 83 af           MASK  = 0xaf
+  0242: 17 28           NOTE G3(196.0Hz)      dur=40
+  0244: 22 50           NOTE D4(293.6Hz)      dur=80
+  0246: 20 14           NOTE C4(261.6Hz)      dur=20
+  0248: 22 14           NOTE D4(293.6Hz)      dur=20
+  024a: 24 1e           NOTE E4(329.6Hz)      dur=30
+  024c: 26 0a           NOTE F#4(369.9Hz)     dur=10
+  024e: 22 28           NOTE D4(293.6Hz)      dur=40
+  0250: 83 8f           MASK  = 0x8f
+  0252: 07 0a           NOTE G2(98.0Hz)       dur=10
+  0254: 83 3f           MASK  = 0x3f
+  0256: 07 0a           NOTE G2(98.0Hz)       dur=10
+  0258: 83 7f           MASK  = 0x7f
+  025a: 07 0a           NOTE G2(98.0Hz)       dur=10
+  025c: 83 5f           MASK  = 0x5f
+  025e: 07 0a           NOTE G2(98.0Hz)       dur=10
+  0260: 83 8f           MASK  = 0x8f
+  0262: 10 05           NOTE C3(130.8Hz)      dur=5
+  0264: 0c 05           NOTE rest             dur=5
+  0266: 83 3f           MASK  = 0x3f
+  0268: 10 05           NOTE C3(130.8Hz)      dur=5
+  026a: 0c 05           NOTE rest             dur=5
+  026c: 83 7f           MASK  = 0x7f
+  026e: 12 05           NOTE D3(146.8Hz)      dur=5
+  0270: 0c 05           NOTE rest             dur=5
+  0272: 83 5f           MASK  = 0x5f
+  0274: 12 05           NOTE D3(146.8Hz)      dur=5
+  0276: 0c 05           NOTE rest             dur=5
+  0278: 89              RETURN
+
+Subroutine @027a:
+  027a: 83 8f           MASK  = 0x8f
+  027c: 06 0a           NOTE F#2(92.5Hz)      dur=10
+  027e: 83 3f           MASK  = 0x3f
+  0280: 07 0a           NOTE G2(98.0Hz)       dur=10
+  0282: 83 7f           MASK  = 0x7f
+  0284: 07 0a           NOTE G2(98.0Hz)       dur=10
+  0286: 83 5f           MASK  = 0x5f
+  0288: 07 0a           NOTE G2(98.0Hz)       dur=10
+  028a: 83 8f           MASK  = 0x8f
+  028c: 07 05           NOTE G2(98.0Hz)       dur=5
+  028e: 0c 05           NOTE rest             dur=5
+  0290: 83 3f           MASK  = 0x3f
+  0292: 07 0a           NOTE G2(98.0Hz)       dur=10
+  0294: 83 7f           MASK  = 0x7f
+  0296: 07 05           NOTE G2(98.0Hz)       dur=5
+  0298: 0c 05           NOTE rest             dur=5
+  029a: 83 5f           MASK  = 0x5f
+  029c: 07 0a           NOTE G2(98.0Hz)       dur=10
+  029e: 83 8f           MASK  = 0x8f
+  02a0: 06 0a           NOTE F#2(92.5Hz)      dur=10
+  02a2: 83 3f           MASK  = 0x3f
+  02a4: 07 0a           NOTE G2(98.0Hz)       dur=10
+  02a6: 83 7f           MASK  = 0x7f
+  02a8: 07 0a           NOTE G2(98.0Hz)       dur=10
+  02aa: 83 5f           MASK  = 0x5f
+  02ac: 07 0a           NOTE G2(98.0Hz)       dur=10
+  02ae: 83 8f           MASK  = 0x8f
+  02b0: 07 05           NOTE G2(98.0Hz)       dur=5
+  02b2: 0c 05           NOTE rest             dur=5
+  02b4: 83 3f           MASK  = 0x3f
+  02b6: 07 05           NOTE G2(98.0Hz)       dur=5
+  02b8: 0c 05           NOTE rest             dur=5
+  02ba: 83 7f           MASK  = 0x7f
+  02bc: 07 05           NOTE G2(98.0Hz)       dur=5
+  02be: 0c 05           NOTE rest             dur=5
+  02c0: 83 5f           MASK  = 0x5f
+  02c2: 07 05           NOTE G2(98.0Hz)       dur=5
+  02c4: 0c 05           NOTE rest             dur=5
+  02c6: 83 8f           MASK  = 0x8f
+  02c8: 10 0a           NOTE C3(130.8Hz)      dur=10
+  02ca: 83 3f           MASK  = 0x3f
+  02cc: 10 0a           NOTE C3(130.8Hz)      dur=10
+  02ce: 83 7f           MASK  = 0x7f
+  02d0: 10 0a           NOTE C3(130.8Hz)      dur=10
+  02d2: 83 5f           MASK  = 0x5f
+  02d4: 10 0a           NOTE C3(130.8Hz)      dur=10
+  02d6: 83 8f           MASK  = 0x8f
+  02d8: 07 05           NOTE G2(98.0Hz)       dur=5
+  02da: 0c 05           NOTE rest             dur=5
+  02dc: 83 3f           MASK  = 0x3f
+  02de: 07 05           NOTE G2(98.0Hz)       dur=5
+  02e0: 0c 05           NOTE rest             dur=5
+  02e2: 83 7f           MASK  = 0x7f
+  02e4: 07 05           NOTE G2(98.0Hz)       dur=5
+  02e6: 0c 05           NOTE rest             dur=5
+  02e8: 83 5f           MASK  = 0x5f
+  02ea: 07 05           NOTE G2(98.0Hz)       dur=5
+  02ec: 0c 05           NOTE rest             dur=5
+  02ee: 83 8f           MASK  = 0x8f
+  02f0: 07 0a           NOTE G2(98.0Hz)       dur=10
+  02f2: 83 3f           MASK  = 0x3f
+  02f4: 07 0a           NOTE G2(98.0Hz)       dur=10
+  02f6: 83 7f           MASK  = 0x7f
+  02f8: 07 0a           NOTE G2(98.0Hz)       dur=10
+  02fa: 83 5f           MASK  = 0x5f
+  02fc: 07 0a           NOTE G2(98.0Hz)       dur=10
+  02fe: 83 8f           MASK  = 0x8f
+  0300: 10 05           NOTE C3(130.8Hz)      dur=5
+  0302: 0c 05           NOTE rest             dur=5
+  0304: 83 3f           MASK  = 0x3f
+  0306: 10 05           NOTE C3(130.8Hz)      dur=5
+  0308: 0c 05           NOTE rest             dur=5
+  030a: 83 7f           MASK  = 0x7f
+  030c: 12 05           NOTE D3(146.8Hz)      dur=5
+  030e: 0c 05           NOTE rest             dur=5
+  0310: 83 5f           MASK  = 0x5f
+  0312: 12 05           NOTE D3(146.8Hz)      dur=5
+  0314: 0c 05           NOTE rest             dur=5
+  0316: 89              RETURN
+
+Bytes not reached from any entry:
+  000b-000b: 00
+  00eb-00eb: 00
+  0147-0147: 00
+  023f-023f: 00
+  0279-0279: 00
+  0317-0317: 00
+  036f-036f: 00

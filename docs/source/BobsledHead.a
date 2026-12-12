@@ -1,0 +1,139 @@
+; =============================================================================================
+;  Winter Games (Epyx, Macintosh, 1985) - the assembly head of CODE 8 (Bobsled)
+;
+;  A RECONSTRUCTION, not the original source. CODE 8 starts with 406 bytes that were not
+;  compiled from Pascal: the mini-map's state, three routines that move the dot along the
+;  track map, and the path they follow. The routines use MOVEM.W, DIVS and MULS, keep
+;  their state PC-relative and write to the screen directly; the Pascal code that follows
+;  (Bobsled.pas, from 0x196) declares them EXTERNAL. The mini-map is described in
+;  docs/events.md ("Mini-map").
+;
+;  Generated from the code bytes by tools/reasm.py (spec tools/reasm_specs/code8.json) and
+;  then named and commented. Assembled with `m68k-elf-as --mri` it gives the bytes
+;  0x000-0x195 of extracted/ghidra/CODE_8.bin back byte for byte (`reasm.py ... --verify`).
+;
+;  Coordinates are in 1/128 pixel: x >> 7, y >> 7 is the dot's pixel.
+;
+;  What is original, because the bytes fix it: every instruction and its encoding, the data
+;  and the order of everything. What is ours: the labels (the data names are Ghidra's), the comments and the layout.
+;
+;  Low memory used: ScrnBase $824. 0(A5) is QuickDraw's thePort pointer.
+; =============================================================================================
+
+
+; The mini-map's state (20 bytes; the MiniMapVars struct in Ghidra, field names from there)
+miniMapVars      DC.L    $00000000              ; pathPtr: the next entry in miniMapPath
+                 DC.W    $0000,$0000,$0000,$0000 ; x, y, then dx, dy: the step (straight) or the centre (curve)
+                 DC.W    $0000,$0000            ; unused
+                 DC.W    $0000                  ; curveFactor: the angular step
+                 DC.B    $00                    ; curved <> 0
+                 DC.B    $00                    ; pad
+
+; PROCEDURE MiniMapResetPath: the path pointer back to the start of the table
+MiniMapResetPath LEA       miniMapPath(PC),A0   ; A0 := @miniMapPath
+                 LEA       miniMapVars(PC),A1
+                 MOVE.L    A0,(A1)              ; path pointer := A0
+                 RTS
+
+; PROCEDURE MiniMapStartSegment(steps, curved: INTEGER): read the next path entry.
+; A straight entry (x0, y0, x1, y1) gives the dot (x0, y0) and the step (x1-x0, y1-y0)/steps;
+; the path pointer advances by 4 only, so x1, y1 are the next entry's start. A curve entry
+; (x0, y0, centre hi/lo, turn) is 8 bytes: its third word holds the centre's offsets from
+; (x0, y0) in pixels as two signed bytes, and the fourth the angular step.
+MiniMapStartSegment
+                 MOVEA.L   (SP)+,A0             ; pop the return address
+                 MOVEM.W   (SP)+,D0-D1          ; D0 = curved, D1 = steps
+                 MOVE.L    A0,-(SP)
+                 MOVEM.L   D3-D7,-(SP)
+                 LEA       miniMapVars(PC),A1   ; A1 = @miniMapVars
+                 MOVEA.L   (A1),A0
+                 MOVE.B    D0,18(A1)            ; miniMapVars.curved := curved
+                 BNE.S     StartCurve
+                 MOVEM.W   (A0),D4-D7           ; straight: x0, y0, x1, y1
+                 SUB.W     D4,D6                ; dx := (x1 - x0) / steps
+                 EXT.L     D6
+                 DIVS.W    D1,D6
+                 SUB.W     D5,D7                ; dy := (y1 - y0) / steps
+                 EXT.L     D7
+                 DIVS.W    D1,D7
+                 ADDQ.W    #4,A0                ; the end point starts the next entry
+                 BRA.S     StoreSegment
+StartCurve       MOVEM.W   (A0),D4-D7           ; curve: x0, y0, centre, turn
+                 ADDQ.W    #8,A0
+                 MOVE.W    D7,16(A1)            ; miniMapVars.curveFactor := turn
+                 MOVE.W    D6,D7                ; centre x := x0 + hi byte * 128: the byte is the offset in pixels
+                 ASR.W     #1,D6
+                 ANDI.W    #-128,D6
+                 ADD.W     D4,D6
+                 LSL.W     #8,D7                ; centre y := y0 + lo byte * 128
+                 ASR.W     #1,D7
+                 ANDI.W    #-128,D7
+                 ADD.W     D5,D7
+StoreSegment     MOVEM.W   D4-D7,4(A1)          ; x, y, and the step or the centre
+                 MOVE.L    A0,(A1)              ; path pointer := next entry
+                 MOVEM.L   (SP)+,D3-D7
+                 RTS
+
+; PROCEDURE MiniMapPlotAndStep: XOR the dot into both screen pages, then advance it one step
+MiniMapPlotAndStep
+                 MOVEM.L   D3-D7,-(SP)
+                 LEA       miniMapVars(PC),A1   ; A1 = @miniMapVars
+                 MOVEM.W   4(A1),D0-D1          ; x, y
+                 MOVEQ     #7,D2                ; to pixels: >> 7
+                 LSR.W     D2,D0
+                 LSR.W     D2,D1
+                 MOVEA.L   (A5),A0              ; A0 := thePort (0(A5) points to it)
+                 MOVEA.L   (A0),A0
+                 MULU.W    6(A0),D1             ; * portBits.rowBytes (portBits is at +2)
+                 MOVE.W    D0,D2                ; bit := x MOD 8
+                 ANDI.W    #7,D2
+                 LSR.W     #3,D0                ; byte := x DIV 8
+                 EXT.L     D0
+                 ADD.L     D0,D1
+                 MOVE.B    #$80,D0              ; the pixel's mask
+                 LSR.B     D2,D0
+                 MOVE.B    D0,D2
+                 MOVEA.L   $824.W,A0            ; ScrnBase: the main page
+                 ADDA.W    D1,A0
+                 EOR.B     D0,(A0)              ; XOR the dot
+                 MOVE.L    $824.W,D0            ; the alternate page: ScrnBase with bit 15 flipped
+                 BCHG      #15,D0
+                 MOVEA.L   D0,A0
+                 ADDA.W    D1,A0
+                 EOR.B     D2,(A0)
+                 MOVEM.W   4(A1),D4-D7          ; x, y, dx, dy (or centre)
+                 TST.B     18(A1)               ; a curve?
+                 BNE.S     StepCurve
+                 MOVE.W    D4,D0                ; straight: x += dx, y += dy
+                 MOVE.W    D5,D1
+                 ADD.W     D6,D4
+                 ADD.W     D7,D5
+                 MOVEM.W   D4-D7,4(A1)
+                 BRA.S     PlotDone
+StepCurve        MOVE.W    16(A1),D3            ; curve (Minsky): x += (cy - y) * turn >> 7, then y += (x - cx) * turn >> 7
+                 MOVEQ     #7,D0
+                 SUB.W     D5,D7
+                 MULS.W    D3,D7
+                 LSR.L     D0,D7
+                 ADD.W     D7,D4
+                 MOVE.W    D4,D7
+                 SUB.W     D6,D7
+                 MULS.W    D3,D7
+                 LSR.L     D0,D7
+                 ADD.W     D7,D5
+                 MOVEM.W   D4-D5,4(A1)
+PlotDone         MOVEM.L   (SP)+,D3-D7
+                 RTS
+
+; The path: 76 words in 1/128 pixel, read by MiniMapStartSegment one segment at a time
+miniMapPath      DC.W    $4F00,$9F80,$3A80,$8B00,$09F9,$0010,$3B00,$8280
+                 DC.W    $3F80,$8000,$F5F4,$FFF3,$3C80,$7180,$3980,$7080
+                 DC.W    $FEFA,$0024,$3680,$6F00,$2880,$6080,$E428,$FFF8
+                 DC.W    $1C00,$5C80,$00FC,$0020,$1C00,$5800,$3500,$5800
+                 DC.W    $00F7,$FFEE,$3500,$4E80,$2C80,$4E00,$00F7,$0015
+                 DC.W    $2F00,$4400,$4D80,$4400,$5880,$4400,$7180,$4400
+                 DC.W    $FFEF,$FFF1,$6A00,$3580,$EDED,$0010,$6280,$3980
+                 DC.W    $5700,$3880,$00F1,$0010,$5080,$3400,$4480,$2300
+                 DC.W    $3E80,$1A80,$3480,$0B80,$1306,$000C,$4400,$0580
+                 DC.W    $5E00,$1D00,$7180,$2D00
+                 END

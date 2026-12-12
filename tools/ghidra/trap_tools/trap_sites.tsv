@@ -1,0 +1,461 @@
+00010020	A86E	Main	0001001e=move.l A0,-(SP) || 0001001a=lea (-0x3b2,A5),A0 || 00010016=jsr 0x00010130 ;FLOW
+00010024	A975	Main	00010022=clr.l -(SP) || 00010020=_InitGraf || 0001001e=move.l A0,-(SP) || 0001001a=lea (-0x3b2,A5),A0 || 00010016=jsr 0x00010130 ;FLOW
+00010034	A8FE	Main	00010030=move.l D0,(-0x430,A5) || 0001002e=eor.l D1,D0 || 00010028=move.l #0x1d872b41,D1 || 00010026=move.l (SP)+,D0 || 00010024=_TickCount || 00010022=clr.l -(SP)
+0001003e	A032	Main	0001003c=move.l (SP)+,D0 || 0001003a=clr.w -(SP) || 00010036=move.w #-0x1,-(SP) || 00010034=_InitFonts || 00010030=move.l D0,(-0x430,A5) || 0001002e=eor.l D1,D0
+00010040	A912	Main	0001003e=_FlushEvents || 0001003c=move.l (SP)+,D0 || 0001003a=clr.w -(SP) || 00010036=move.w #-0x1,-(SP) || 00010034=_InitFonts || 00010030=move.l D0,(-0x430,A5)
+00010042	A930	Main	00010040=_InitWindows || 0001003e=_FlushEvents || 0001003c=move.l (SP)+,D0 || 0001003a=clr.w -(SP) || 00010036=move.w #-0x1,-(SP) || 00010034=_InitFonts
+00010046	A97B	Main	00010044=clr.l -(SP) || 00010042=_InitMenus || 00010040=_InitWindows || 0001003e=_FlushEvents || 0001003c=move.l (SP)+,D0 || 0001003a=clr.w -(SP)
+00010048	A9CC	Main	00010046=_InitDialogs || 00010044=clr.l -(SP) || 00010042=_InitMenus || 00010040=_InitWindows || 0001003e=_FlushEvents || 0001003c=move.l (SP)+,D0
+0001005c	A9F1	Main	0001005a=move.l A0,-(SP) || 00010056=lea (0x15a,A5),A0 || 00010052=jsr (0x15a,A5) ;FLOW
+000100a0	A850	Main	0001009c=jsr (0x1fa,A5) ;FLOW
+000100a6	A851	Main	000100a2=pea (-0x58,A5) || 000100a0=_InitCursor || 0001009c=jsr (0x1fa,A5) ;FLOW
+000100ce	A04C	CompactMem	000100cc=move.l (SP)+,D0 || 000100ca=movea.l (SP)+,A1 || 000100c8=rts ;FLOW
+000100e4	A11D	MaxMem	000100e2=movea.l (SP)+,A1 || 000100e0=bra.b 0x000100d8 ;FLOW
+000100f6	A122	NewHandle	000100f4=move.l (SP)+,D0 || 000100f2=movea.l (SP)+,A1 || 000100ee=jmp 0x000100d4 ;FLOW
+00010102	A023	DisposHandle	00010100=movea.l (SP)+,A0 || 000100fe=movea.l (SP)+,A1 || 000100fa=jmp 0x000100d6 ;FLOW
+0001010c	A029	HLock	0001010a=movea.l (SP)+,A0 || 00010108=movea.l (SP)+,A1 || 00010104=jmp 0x000100d6 ;FLOW
+00010116	A02A	HUnlock	00010114=movea.l (SP)+,A0 || 00010112=movea.l (SP)+,A1 || 0001010e=jmp 0x000100d6 ;FLOW
+00010120	A049	HPurge	0001011e=movea.l (SP)+,A0 || 0001011c=movea.l (SP)+,A1 || 00010118=jmp 0x000100d6 ;FLOW
+0001012a	A04A	HNoPurge	00010128=movea.l (SP)+,A0 || 00010126=movea.l (SP)+,A1 || 00010122=jmp 0x000100d6 ;FLOW
+00010130	A036	MoreMasters	0001012c=jmp 0x000100d6 ;FLOW
+0001013e	A02E	BlockMove	0001013c=movea.l (SP)+,A0 || 0001013a=movea.l (SP)+,A1 || 00010138=move.l (SP)+,D0 || 00010136=move.l (SP)+,D1 || 00010132=jmp 0x000100d8 ;FLOW
+0001014e	A03B	Delay	0001014c=move.l D0,-(SP) || 0001014a=movea.l (SP)+,A0 || 00010148=movea.l (SP)+,A1 || 00010146=move.l (SP)+,D0 || 00010142=jmp 0x000100d6 ;FLOW
+0001017e	A000	FSOpen	0001017a=clr.l (0x1c,A0) || 00010176=clr.b (0x1b,A0) || 00010172=clr.b (0x1a,A0) || 0001016c=move.w (0xc,A6),(0x16,A0) || 00010166=move.l (0xe,A6),(0x12,A0) || 00010162=lea (-0x32,A6),A0
+000101a6	A001	FSClose	000101a0=move.w (0x8,A6),(0x18,A0) || 0001019c=lea (-0x32,A6),A0 || 00010198=link.w A6,-0x32 || 00010196=jmp (A0) ;FLOW
+000101e2	A002	FSWrite	000101e0=bne.b 0x000101e6 ;FLOW
+000101e6	A003	FSWrite	000101e4=bra.b 0x000101e8 ;FLOW
+0001021c	A00C	GetFInfo	00010218=clr.w (0x1c,A0) || 00010214=clr.b (0x1a,A0) || 0001020e=move.w (0xc,A6),(0x16,A0) || 00010208=move.l (0xe,A6),(0x12,A0) || 00010204=lea (-0x50,A6),A0 || 00010200=link.w A6,-0x50
+0001022e	A02E	GetFInfo	0001022a=move.w #0x10,D0w || 00010226=movea.l (0x8,A6),A1 || 00010222=lea (0x20,A0),A0 || 0001021e=move.w D0w,(0x12,A6) || 0001021c=MacTrap #0xa00c || 00010218=clr.w (0x1c,A0)
+00010250	A017	Eject	0001024a=move.l (0xa,A6),(0x12,A0) || 00010244=move.w (0x8,A6),(0x16,A0) || 00010240=lea (-0x40,A6),A0 || 0001023c=link.w A6,-0x40 || 0001023a=jmp (A1) ;FLOW
+00010272	A013	FlushVol	0001026c=move.l (0xa,A6),(0x12,A0) || 00010266=move.w (0x8,A6),(0x16,A0) || 00010262=lea (-0x40,A6),A0 || 0001025e=link.w A6,-0x40 || 0001025c=jmp (A1) ;FLOW
+00010298	A008	Create	00010294=clr.b (0x1a,A0) || 0001028e=move.w (0x10,A6),(0x16,A0) || 00010288=move.l (0x12,A6),(0x12,A0) || 00010284=lea (-0x50,A6),A0 || 00010280=link.w A6,-0x50 || 0001027e=jmp (A1) ;FLOW
+000102a2	A00C	Create	0001029e=clr.w (0x1c,A0) || 0001029c=bne.b 0x000102b4 ;FLOW
+000102b2	A00D	Create	000102ae=move.l (0xc,A6),(A1) || 000102aa=move.l (0x8,A6),(A1)+ || 000102a6=lea (0x20,A0),A1 || 000102a4=move.l A0,D0 || 000102a2=MacTrap #0xa00c || 0001029e=clr.w (0x1c,A0)
+000102dc	A009	FSDelete	000102d8=clr.b (0x1a,A0) || 000102d2=move.w (0x8,A6),(0x16,A0) || 000102cc=move.l (0xa,A6),(0x12,A0) || 000102c8=lea (-0x32,A6),A0 || 000102c4=link.w A6,-0x32 || 000102c2=jmp (A1) ;FLOW
+00010304	A044	SetFPos	000102fe=move.l (0x8,A6),(0x2e,A0) || 000102f8=move.w (0xc,A6),(0x2c,A0) || 000102f2=move.w (0xe,A6),(0x18,A0) || 000102ee=lea (-0x32,A6),A0 || 000102ea=link.w A6,-0x32 || 000102e8=jmp (A1) ;FLOW
+0001031a	A030	OSEventAvail	00010318=move.l A1,-(SP) || 00010316=move.w (SP)+,D0w || 00010314=movea.l (SP)+,A0 || 00010312=movea.l (SP)+,A1 || 00010310=jmp (A1) ;FLOW
+00010336	A031	GetOSEvent	00010334=move.l A1,-(SP) || 00010332=move.w (SP)+,D0w || 00010330=movea.l (SP)+,A0 || 0001032e=movea.l (SP)+,A1 || 0001032c=rts ;FLOW
+0001036e	A204	SetSoundVol	0001036a=move.w D0w,(0x1c,A0) || 00010364=move.w #0x2,(0x1a,A0) || 0001035e=move.w #-0x4,(0x18,A0) || 0001035a=lea (-0x20,A6),A0 || 00010356=link.w A6,-0x20 || 00010354=move.l A0,-(SP)
+000103dc	A9EE	NumToString	000103da=clr.w -(SP) || 000103d6=move.l (0x8,SP),D0 || 000103d2=movea.l (0x4,SP),A0 || 000103d0=jmp (A0) ;FLOW
+000106bc	A013	EnsureAltScreen	000106ba=bra.b 0x000106be ;FLOW
+000106d0	A024	EnsureAltScreen	000106ce=moveq 0x4,D0 || 000106ca=movea.l (0x00000aec).w,A0 || 000106c4=bclr.b #0x7,(0x00000261).w || 000106c2=bne.b 0x000106ae ;FLOW
+000106e8	A9F2	EnsureAltScreen	000106e6=move.l A2,-(A0) || 000106e2=lea (0x910).w,A2 || 000106e0=move.w D7w,-(A0) || 000106de=clr.w -(A0) || 000106da=lea (0x942).w,A0 || 000106d6=clr.l (0x00000000).w
+000106f8	A034	InstallFlipVBL	000106f4=lea (0x66,PC),A0 || 000106f2=bne.b 0x000106fc ;FLOW
+00010798	A02E	GetPicBytesProc	00010794=move.l D2,(0x00000a78).w || 00010792=add.l D0,D2 || 00010790=move.l A0,D2 || 0001078e=ext.l D0 || 0001078a=move.w (0x4,SP),D0w || 00010786=movea.l (0x6,SP),A1
+000107a8	A975	WaitTicksOrInput	000107a6=clr.l -(SP) || 000107a2=link.w A6,-0x6 || 000107a0=jmp (A0) ;FLOW
+000107b8	A975	WaitTicksOrInput	000107b6=clr.l -(SP) || 000107b2=move.l D0,(-0x6,A6) || 000107b0=add.l (SP)+,D0 || 000107ae=ext.l D0 || 000107aa=move.w (0x8,A6),D0w || 000107a8=_TickCount
+000107f6	A032	WaitTicksOrInput	000107f4=move.l (SP)+,D0 || 000107f2=clr.w -(SP) || 000107ee=move.w #-0x1,-(SP) || 000107ec=beq.b 0x000107f8 ;FLOW
+00010854	A873	LoadPicFile	00010852=move.l A0,-(SP) || 0001084e=lea (-0xce,A5),A0 || 0001084a=jsr (0x18a,A5) ;FLOW
+0001085a	A8EA	LoadPicFile	00010856=pea (-0x13c,A6) || 00010854=_SetPort || 00010852=move.l A0,-(SP) || 0001084e=lea (-0xce,A5),A0 || 0001084a=jsr (0x18a,A5) ;FLOW
+000108b2	A852	LoadPicFile	000108aa=move.l #0x5580,(-0x108,A6) || 000108a6=move.l (-0x138,A5),(A3) || 000108a0=movea.l #0xa78,A3 || 0001089e=move.l (A1)+,(A0)+ || 0001089c=move.l (A1)+,(A0)+ || 00010898=lea (-0xbe,A5),A1
+000108d4	A8F6	LoadPicFile	000108d0=pea (-0xbe,A5) || 000108ce=move.l A4,-(SP) || 000108ca=move.l A0,(-0x66,A5) || 000108c6=lea (-0x13c,A6),A0 || 000108c4=move.w (SP)+,D7w || 000108c0=jsr 0x000101b4 ;FLOW
+00010910	A873	ClearBothPages	0001090e=move.l A0,-(SP) || 0001090a=lea (-0x13a,A5),A0 || 00010908=move.l (A0)+,(A1)+ || 00010906=move.l (A0)+,(A1)+ || 00010902=lea (-0x8,A6),A1 || 000108fe=movea.l (0x8,A6),A0
+00010916	A87C	ClearBothPages	00010912=pea (-0x8,A6) || 00010910=_SetPort || 0001090e=move.l A0,-(SP) || 0001090a=lea (-0x13a,A5),A0 || 00010908=move.l (A0)+,(A1)+ || 00010906=move.l (A0)+,(A1)+
+0001091c	A8A3	ClearBothPages	00010918=pea (-0x12a,A5) || 00010916=MacTrap #0xa87c || 00010912=pea (-0x8,A6) || 00010910=_SetPort || 0001090e=move.l A0,-(SP) || 0001090a=lea (-0x13a,A5),A0
+00010924	A873	ClearBothPages	00010922=move.l A0,-(SP) || 0001091e=lea (-0xce,A5),A0 || 0001091c=_EraseRect || 00010918=pea (-0x12a,A5) || 00010916=MacTrap #0xa87c || 00010912=pea (-0x8,A6)
+0001092a	A87C	ClearBothPages	00010926=pea (-0x8,A6) || 00010924=_SetPort || 00010922=move.l A0,-(SP) || 0001091e=lea (-0xce,A5),A0 || 0001091c=_EraseRect || 00010918=pea (-0x12a,A5)
+00010930	A8A3	ClearBothPages	0001092c=pea (-0xbe,A5) || 0001092a=MacTrap #0xa87c || 00010926=pea (-0x8,A6) || 00010924=_SetPort || 00010922=move.l A0,-(SP) || 0001091e=lea (-0xce,A5),A0
+0002001e	A86F	SETUPINT	0002001c=move.l A0,-(SP) || 00020018=lea (-0x13a,A5),A0 || 00020014=move.l A0,(-0x62,A5) || 00020010=lea (-0xce,A5),A0 || 0002000c=move.l A0,(-0x5e,A5) || 00020008=lea (-0x13a,A5),A0
+00020026	A86F	SETUPINT	00020024=move.l A0,-(SP) || 00020020=lea (-0xce,A5),A0 || 0002001e=_OpenPort || 0002001c=move.l A0,-(SP) || 00020018=lea (-0x13a,A5),A0 || 00020014=move.l A0,(-0x62,A5)
+00020064	A9B9	Setup	00020060=move.w #0x4,-(SP) || 0002005e=clr.l -(SP) || 0002005a=clr.w (-0x202,A5) || 00020056=jsr (0xaa,A5) ;FLOW
+00020078	A9A3	Setup	00020076=move.l A4,-(SP) || 00020074=bgt.b 0x00020070 ;FLOW
+0002007e	A851	Setup	0002007a=pea (-0x58,A5) || 00020078=_ReleaseResource || 00020076=move.l A4,-(SP) || 00020074=bgt.b 0x00020070 ;FLOW
+0002008c	A9A0	Setup	0002008a=clr.w -(SP) || 00020086=move.l (0x3e,PC),-(SP) || 00020084=clr.l -(SP) || 00020080=jsr 0x00020000 ;FLOW
+000200aa	A853	Setup	000200a6=jsr (0x42,A5) ;FLOW
+000200f8	A86D	ResetWMgrPort	000200f4=move.l (0x000009de).w,-(SP) || 000200e8=rts ;FLOW
+00020106	A8DF	ResetWMgrPort	00020102=pea (0x10,A0) || 000200fe=movea.l (0x000009de).w,A0 || 000200fa=move.l (0x000009ee).w,-(SP) || 000200f8=MacTrap #0xa86d || 000200f4=move.l (0x000009de).w,-(SP) || 000200e8=rts ;FLOW
+00030004	A029	SetSoundTable	00030000=movea.l (0x4,SP),A0 || 00020108=rts ;FLOW
+00030116	A003	StartSoundDriver	00030112=move.l A1,(0x20,A0) || 0003010e=lea (0x4c,PC),A0 || 0003010a=move.l A0,(0x2,A1) || 00030106=lea (0x84,PC),A1 || 00030102=move.l A1,(0x2e,A0) || 000300fe=move.l A1,(0x2a,A0)
+00030130	A034	StopSoundDriver	0003012c=lea (0x20,PC),A0 || 0003012a=rts ;FLOW
+00030144	A006	StopSoundDriver	00030142=lea (SP),A0 || 0003013c=move.w #-0x4,(0x18,SP) || 00030138=clr.l (0xc,SP) || 00030132=suba.l #0x32,SP || 00030130=MacTrap #0xa034 || 0003012c=lea (0x20,PC),A0
+00040058	A019	InitGapZone	00040054=move.l D0,(0x4,A0) || 0004004e=addi.l #0x2a80,D0 || 0004004c=move.l D0,(A0) || 00040048=move.l D0,(0x00000a7c).w || 00040044=bchg.l #0xf,D0 || 0004003e=addi.l #0x5580,D0
+00040064	A01B	InitGapZone	00040060=movea.l (0x000002aa).w,A0 || 0004005c=jmp 0x0004011e ;FLOW
+00040066	A11D	InitGapZone	00040064=MacTrap #0xa01b || 00040060=movea.l (0x000002aa).w,A0 || 0004005c=jmp 0x0004011e ;FLOW
+0004007c	A01B	NewHandleGapFirst	00040078=movea.l (0x00000a7c).w,A0 || 00040068=rts ;FLOW
+00040086	A01B	NewHandleGapFirst	00040082=movea.l (0x000002aa).w,A0 || 00040080=beq.b 0x00040090 ;FLOW
+00040098	A01B	NewHandleGapFirst	00040094=movea.l (0x000002aa).w,A0 || 00040090=move.l A0,(0x8,SP) || 0004008c=jmp 0x0004011e ;FLOW
+000400a4	A122	NewHandleGapFirstAlloc	000400a0=move.l (0x8,SP),D0 || 0004009e=jmp (A0) ;FLOW
+000400ac	A01B	NewPtrGapFirst	000400a8=movea.l (0x00000a7c).w,A0 || 000400a6=rts ;FLOW
+000400b6	A01B	NewPtrGapFirst	000400b2=movea.l (0x000002aa).w,A0 || 000400b0=beq.b 0x000400ca ;FLOW
+000400c0	A01B	NewPtrGapFirst	000400bc=movea.l (0x000002a6).w,A0 || 000400ba=beq.b 0x000400ca ;FLOW
+000400d2	A01B	NewPtrGapFirst	000400ce=movea.l (0x000002aa).w,A0 || 000400ca=move.l A0,(0x8,SP) || 000400c6=jmp 0x0004011e ;FLOW
+000400de	A11E	NewPtrGapFirstAlloc	000400da=move.l (0x8,SP),D0 || 000400d8=jmp (A0) ;FLOW
+000400e6	A126	DisposHandleAnyZone	000400e2=movea.l (0x4,SP),A0 || 000400e0=rts ;FLOW
+000400ea	A01B	DisposHandleAnyZone	000400e8=bne.b 0x000400fa ;FLOW
+000400f2	A023	DisposHandleAnyZone	000400ee=movea.l (0x4,SP),A0 || 000400ec=bne.b 0x000400fa ;FLOW
+000400f8	A01B	DisposHandleAnyZone	000400f4=movea.l (0x000002aa).w,A0 || 000400f2=MacTrap #0xa023 || 000400ee=movea.l (0x4,SP),A0 || 000400ec=bne.b 0x000400fa ;FLOW
+00040104	A148	DisposPtrAnyZone	00040100=movea.l (0x4,SP),A0 || 000400fe=jmp (A0) ;FLOW
+00040108	A01B	DisposPtrAnyZone	00040106=bne.b 0x00040118 ;FLOW
+00040110	A01F	DisposPtrAnyZone	0004010c=movea.l (0x4,SP),A0 || 0004010a=bne.b 0x00040118 ;FLOW
+00040116	A01B	DisposPtrAnyZone	00040112=movea.l (0x000002aa).w,A0 || 00040110=_DisposPtr || 0004010c=movea.l (0x4,SP),A0 || 0004010a=bne.b 0x00040118 ;FLOW
+0004012c	A9C9	MemFullDeath	00040128=move.w #-0x6c,D0w || 00040122=bset.b #0x6,(0x1e00,A0) || 0004011e=movea.l (0x000001d4).w,A0 || 0004011c=jmp (A0) ;FLOW
+00040134	A01B	GetDetachedResource	00040130=movea.l (0x00000a7c).w,A0 || 0004012e=bra.b 0x0004012e ;FLOW
+0004013e	A01B	GetDetachedResource	0004013a=movea.l (0x000002aa).w,A0 || 00040138=beq.b 0x00040148 ;FLOW
+0004014e	A992	GetDetachedResource	0004014c=move.l A0,-(SP) || 00040148=move.l A0,(0xa,SP) || 00040144=jmp 0x0004011e ;FLOW
+00040154	A01B	GetDetachedResource	00040150=movea.l (0x000002aa).w,A0 || 0004014e=MacTrap #0xa992 || 0004014c=move.l A0,-(SP) || 00040148=move.l A0,(0xa,SP) || 00040144=jmp 0x0004011e ;FLOW
+00040168	A9A0	GetDetachedResourceLoad	00040164=move.w (0x10,SP),-(SP) || 00040160=move.l (0xe,SP),-(SP) || 0004015e=clr.l -(SP) || 0004015c=jmp (A0) ;FLOW
+000401da	A8D0	UnpackSpriteFrame	000401d8=move.w D7w,-(SP) || 000401d4=pea (-0x8,A6) || 000401d0=pea (-0xc,A6) || 000401cc=move.l A0,(-0x8,A6) || 000401ca=addq.l #0x8,A0 || 000401c6=movea.l (-0x1f2,A5),A0
+000401e6	A8D0	UnpackSpriteFrame	000401e4=move.w D7w,-(SP) || 000401e0=pea (-0x8,A6) || 000401dc=pea (-0xc,A6) || 000401da=MacTrap #0xa8d0 || 000401d8=move.w D7w,-(SP) || 000401d4=pea (-0x8,A6)
+000402b8	A9A0	GetVEIN	000402b4=move.w (0x8,A6),-(SP) || 000402b0=move.l (0x26,PC),-(SP) || 000402ae=clr.l -(SP) || 000402aa=link.w A6,-0x4 || 000402a8=rts ;FLOW
+000402e6	A99B	ReleaseAllVEIN	000402e4=clr.w -(SP) || 000402e0=movem.l {  A4 D7 D6},-(SP) || 000402dc=link.w A6,-0xa || 000402d6=jmp (A0) ;FLOW
+000402ee	A99C	ReleaseAllVEIN	000402ea=move.l (0x3e,PC),-(SP) || 000402e8=clr.w -(SP) || 000402e6=MacTrap #0xa99b || 000402e4=clr.w -(SP) || 000402e0=movem.l {  A4 D7 D6},-(SP) || 000402dc=link.w A6,-0xa
+00040302	A99D	ReleaseAllVEIN	00040300=move.w D7w,-(SP) || 000402fc=move.l (0x2c,PC),-(SP) || 000402fa=clr.l -(SP) || 000402f8=bra.b 0x00040312 ;FLOW
+0004030c	A9A3	ReleaseAllVEIN	0004030a=move.l A4,-(SP) || 00040308=beq.b 0x0004030e ;FLOW
+0004031c	A99B	ReleaseAllVEIN	00040318=move.b #0x1,-(SP) || 00040316=ble.b 0x000402fa ;FLOW
+0004055c	A893	DrawScore	00040558=move.w (0x8,A6),-(SP) || 00040554=move.w (0xa,A6),-(SP) || 00040552=bgt.b 0x0004054e ;FLOW
+00040562	A884	DrawScore	0004055e=pea (-0x100,A6) || 0004055c=_MoveTo || 00040558=move.w (0x8,A6),-(SP) || 00040554=move.w (0xa,A6),-(SP) || 00040552=bgt.b 0x0004054e ;FLOW
+00040928	A873	OpenGameDialog	00040926=move.l A0,-(SP) || 00040922=lea (-0x13a,A5),A0 || 0004091e=jsr 0x0004085a ;FLOW
+00040934	A87C	OpenGameDialog	00040930=pea (-0x3ca,A5) || 0004092e=beq.b 0x0004093c ;FLOW
+0004093a	A8A3	OpenGameDialog	00040936=pea (-0x12a,A5) || 00040934=MacTrap #0xa87c || 00040930=pea (-0x3ca,A5) || 0004092e=beq.b 0x0004093c ;FLOW
+00040948	A97C	OpenGameDialog	00040946=move.l D0,-(SP) || 00040944=moveq -0x1,D0 || 00040942=clr.l -(SP) || 0004093e=move.w (0xa,A6),-(SP) || 0004093c=clr.l -(SP) || 0004093a=_EraseRect
+0004094e	A850	OpenGameDialog	0004094a=move.l (SP)+,(-0x1fa,A5) || 00040948=_GetNewDialog || 00040946=move.l D0,-(SP) || 00040944=moveq -0x1,D0 || 00040942=clr.l -(SP) || 0004093e=move.w (0xa,A6),-(SP)
+00040978	A032	EndOfTurn	00040976=move.l (SP)+,D0 || 00040974=clr.w -(SP) || 00040970=move.w #-0x1,-(SP) || 0004096c=move.w (SP)+,(0x00000144).w || 00040968=move.w #-0x11,-(SP) || 00040962=move.b (-0x1fc,A5),(-0x1fb,A5)
+00040a04	A991	EndOfTurn	00040a00=pea (-0x2,A6) || 000409fe=clr.l -(SP) || 000409fa=jsr 0x0004090e ;FLOW
+00040a0a	A983	EndOfTurn	00040a06=move.l (-0x1fa,A5),-(SP) || 00040a04=_ModalDialog || 00040a00=pea (-0x2,A6) || 000409fe=clr.l -(SP) || 000409fa=jsr 0x0004090e ;FLOW
+00040a0c	A852	EndOfTurn	00040a0a=_DisposDialog || 00040a06=move.l (-0x1fa,A5),-(SP) || 00040a04=_ModalDialog || 00040a00=pea (-0x2,A6) || 000409fe=clr.l -(SP) || 000409fa=jsr 0x0004090e ;FLOW
+00040a56	A032	SetState	00040a54=move.l (SP)+,D0 || 00040a52=clr.w -(SP) || 00040a4e=move.w #-0x1,-(SP) || 00040a4a=clr.b (-0x204,A5) || 00040a46=link.w A6,-0x8 || 00040a44=rts ;FLOW
+00040a5c	A851	SetState	00040a58=pea (-0x58,A5) || 00040a56=_FlushEvents || 00040a54=move.l (SP)+,D0 || 00040a52=clr.w -(SP) || 00040a4e=move.w #-0x1,-(SP) || 00040a4a=clr.b (-0x204,A5)
+00040a68	A873	SetState	00040a66=move.l A0,-(SP) || 00040a62=lea (-0x13a,A5),A0 || 00040a5e=jsr 0x0004002a ;FLOW
+00040afa	A9F1	SetState	00040af8=move.l A0,-(SP) || 00040af4=lea (0x34a,A5),A0 || 00040af0=jsr (0x34a,A5) ;FLOW
+00040b20	A991	RunMainMenu	00040b1c=pea (-0x2,A6) || 00040b1a=clr.l -(SP) || 00040b16=link.w A6,-0x2 || 00040b14=jmp (A0) ;FLOW
+00040b2e	A983	RunMainMenu	00040b2a=move.l (-0x1fa,A5),-(SP) || 00040b28=beq.b 0x00040b1a ;FLOW
+00040c44	A9F1	RunState	00040c42=move.l A0,-(SP) || 00040c3e=lea (0x282,A5),A0 || 00040c3a=link.w A6,0x0 || 00040c38=rts ;FLOW
+00040cd6	A9F1	RunState	00040cd4=move.l A0,-(SP) || 00040cd0=lea (0x35a,A5),A0 || 00040ccc=jsr (0x342,A5) ;FLOW
+00040cde	A9F1	RunState	00040cdc=move.l A0,-(SP) || 00040cd8=lea (0x2d2,A5),A0 || 00040cd6=_UnloadSeg || 00040cd4=move.l A0,-(SP) || 00040cd0=lea (0x35a,A5),A0 || 00040ccc=jsr (0x342,A5) ;FLOW
+00040ce6	A9F1	RunState	00040ce4=move.l A0,-(SP) || 00040ce0=lea (0x342,A5),A0 || 00040cde=_UnloadSeg || 00040cdc=move.l A0,-(SP) || 00040cd8=lea (0x2d2,A5),A0 || 00040cd6=_UnloadSeg
+00040cee	A9F1	RunState	00040cec=move.l A0,-(SP) || 00040ce8=lea (0x332,A5),A0 || 00040ce6=_UnloadSeg || 00040ce4=move.l A0,-(SP) || 00040ce0=lea (0x342,A5),A0 || 00040cde=_UnloadSeg
+00040cf6	A9F1	RunState	00040cf4=move.l A0,-(SP) || 00040cf0=lea (0x2da,A5),A0 || 00040cee=_UnloadSeg || 00040cec=move.l A0,-(SP) || 00040ce8=lea (0x332,A5),A0 || 00040ce6=_UnloadSeg
+00040cfe	A9F1	RunState	00040cfc=move.l A0,-(SP) || 00040cf8=lea (0x302,A5),A0 || 00040cf6=_UnloadSeg || 00040cf4=move.l A0,-(SP) || 00040cf0=lea (0x2da,A5),A0 || 00040cee=_UnloadSeg
+00040d06	A9F1	RunState	00040d04=move.l A0,-(SP) || 00040d00=lea (0x36a,A5),A0 || 00040cfe=_UnloadSeg || 00040cfc=move.l A0,-(SP) || 00040cf8=lea (0x302,A5),A0 || 00040cf6=_UnloadSeg
+00040d0e	A9F1	RunState	00040d0c=move.l A0,-(SP) || 00040d08=lea (0x3aa,A5),A0 || 00040d06=_UnloadSeg || 00040d04=move.l A0,-(SP) || 00040d00=lea (0x36a,A5),A0 || 00040cfe=_UnloadSeg
+00040d16	A9F1	RunState	00040d14=move.l A0,-(SP) || 00040d10=lea (0x37a,A5),A0 || 00040d0e=_UnloadSeg || 00040d0c=move.l A0,-(SP) || 00040d08=lea (0x3aa,A5),A0 || 00040d06=_UnloadSeg
+00040d1e	A9F1	RunState	00040d1c=move.l A0,-(SP) || 00040d18=lea (0x3ba,A5),A0 || 00040d16=_UnloadSeg || 00040d14=move.l A0,-(SP) || 00040d10=lea (0x37a,A5),A0 || 00040d0e=_UnloadSeg
+00040d26	A9F1	RunState	00040d24=move.l A0,-(SP) || 00040d20=lea (0x322,A5),A0 || 00040d1e=_UnloadSeg || 00040d1c=move.l A0,-(SP) || 00040d18=lea (0x3ba,A5),A0 || 00040d16=_UnloadSeg
+00040d2e	A9F1	RunState	00040d2c=move.l A0,-(SP) || 00040d28=lea (0x292,A5),A0 || 00040d26=_UnloadSeg || 00040d24=move.l A0,-(SP) || 00040d20=lea (0x322,A5),A0 || 00040d1e=_UnloadSeg
+00040db8	A99A	CloseEventOverlay	00040db4=move.w (-0x1f4,A5),-(SP) || 00040db0=jsr 0x00040100 ;FLOW
+00040dc0	A873	CloseEventOverlay	00040dbe=move.l A0,-(SP) || 00040dba=lea (-0x13a,A5),A0 || 00040db8=MacTrap #0xa99a || 00040db4=move.w (-0x1f4,A5),-(SP) || 00040db0=jsr 0x00040100 ;FLOW
+00040dd2	A87B	CloseEventOverlay	00040dce=pea (-0xa,A6) || 00040dcc=move.l (A1)+,(A0)+ || 00040dca=move.l (A1)+,(A0)+ || 00040dc6=lea (-0x12a,A5),A1 || 00040dc2=lea (-0xa,A6),A0 || 00040dc0=_SetPort
+00040dda	A873	CloseEventOverlay	00040dd8=move.l A0,-(SP) || 00040dd4=lea (-0xce,A5),A0 || 00040dd2=_ClipRect || 00040dce=pea (-0xa,A6) || 00040dcc=move.l (A1)+,(A0)+ || 00040dca=move.l (A1)+,(A0)+
+00040de0	A87B	CloseEventOverlay	00040ddc=pea (-0xa,A6) || 00040dda=_SetPort || 00040dd8=move.l A0,-(SP) || 00040dd4=lea (-0xce,A5),A0 || 00040dd2=_ClipRect || 00040dce=pea (-0xa,A6)
+00040ec8	A873	BeginTurn	00040ec6=move.l A0,-(SP) || 00040ec2=lea (-0xce,A5),A0 || 00040ebe=clr.l (0x4,A4) || 00040eba=move.l (0x4,A4),(A4) || 00040eb8=bne.b 0x00040ebe ;FLOW
+00040ece	A87B	BeginTurn	00040eca=pea (-0xbe,A5) || 00040ec8=_SetPort || 00040ec6=move.l A0,-(SP) || 00040ec2=lea (-0xce,A5),A0 || 00040ebe=clr.l (0x4,A4) || 00040eba=move.l (0x4,A4),(A4)
+00040ed6	A873	BeginTurn	00040ed4=move.l A0,-(SP) || 00040ed0=lea (-0x13a,A5),A0 || 00040ece=_ClipRect || 00040eca=pea (-0xbe,A5) || 00040ec8=_SetPort || 00040ec6=move.l A0,-(SP)
+00040edc	A87B	BeginTurn	00040ed8=pea (-0x12a,A5) || 00040ed6=_SetPort || 00040ed4=move.l A0,-(SP) || 00040ed0=lea (-0x13a,A5),A0 || 00040ece=_ClipRect || 00040eca=pea (-0xbe,A5)
+00040ef0	A8A7	BeginTurn	00040eec=move.w #0x156,-(SP) || 00040ee8=move.w #0x12c,-(SP) || 00040ee4=move.w #0x147,-(SP) || 00040ee2=clr.w -(SP) || 00040ede=pea (-0x8,A6) || 00040edc=_ClipRect
+00040efa	A8A5	BeginTurn	00040ef6=pea (-0x3c2,A5) || 00040ef2=pea (-0x8,A6) || 00040ef0=_SetRect || 00040eec=move.w #0x156,-(SP) || 00040ee8=move.w #0x12c,-(SP) || 00040ee4=move.w #0x147,-(SP)
+00040f00	A889	BeginTurn	00040efc=move.w #0xb,-(SP) || 00040efa=_FillRect || 00040ef6=pea (-0x3c2,A5) || 00040ef2=pea (-0x8,A6) || 00040ef0=_SetRect || 00040eec=move.w #0x156,-(SP)
+00040f0a	A893	BeginTurn	00040f06=move.w #0x153,-(SP) || 00040f02=move.w #0xa,-(SP) || 00040f00=_TextMode || 00040efc=move.w #0xb,-(SP) || 00040efa=_FillRect || 00040ef6=pea (-0x3c2,A5)
+00040f1e	A884	BeginTurn	00040f1a=pea (0x8,A0,D0w*0x1) || 00040f16=muls.w #0x24,D0 || 00040f12=lea (-0x34a,A5),A0 || 00040f10=ext.w D0w || 00040f0c=move.b (-0x204,A5),D0b || 00040f0a=_MoveTo
+00040f28	A893	BeginTurn	00040f24=move.w #0x153,-(SP) || 00040f20=move.w #0xb4,-(SP) || 00040f1e=MacTrap #0xa884 || 00040f1a=pea (0x8,A0,D0w*0x1) || 00040f16=muls.w #0x24,D0 || 00040f12=lea (-0x34a,A5),A0
+00040f3c	A884	BeginTurn	00040f38=pea (0x1c,A0,D0w*0x1) || 00040f34=muls.w #0x24,D0 || 00040f30=lea (-0x34a,A5),A0 || 00040f2e=ext.w D0w || 00040f2a=move.b (-0x204,A5),D0b || 00040f28=_MoveTo
+00040f6c	A889	BeginTurn	00040f68=move.w #0x9,-(SP) || 00040f64=jsr 0x00040532 ;FLOW
+00040f86	A8EC	BeginTurn	00040f84=clr.l -(SP) || 00040f82=clr.w -(SP) || 00040f7e=pea (-0x8,A6) || 00040f7a=pea (-0x8,A6) || 00040f76=pea (-0xcc,A5) || 00040f72=pea (0x2,A4)
+00040f8e	A873	BeginTurn	00040f8c=move.l A0,-(SP) || 00040f88=lea (-0x13a,A5),A0 || 00040f86=_CopyBits || 00040f84=clr.l -(SP) || 00040f82=clr.w -(SP) || 00040f7e=pea (-0x8,A6)
+00040f92	A8D8	BeginTurn	00040f90=clr.l -(SP) || 00040f8e=_SetPort || 00040f8c=move.l A0,-(SP) || 00040f88=lea (-0x13a,A5),A0 || 00040f86=_CopyBits || 00040f84=clr.l -(SP)
+00040f9c	A8DF	BeginTurn	00040f98=pea (-0x8,A6) || 00040f96=move.l A3,-(SP) || 00040f94=movea.l (SP)+,A3 || 00040f92=_NewRgn || 00040f90=clr.l -(SP) || 00040f8e=_SetPort
+00040fa6	A8E6	BeginTurn	00040fa4=move.l A3,-(SP) || 00040fa2=move.l A3,-(SP) || 00040f9e=move.l (-0x11e,A5),-(SP) || 00040f9c=MacTrap #0xa8df || 00040f98=pea (-0x8,A6) || 00040f96=move.l A3,-(SP)
+00040faa	A879	BeginTurn	00040fa8=move.l A3,-(SP) || 00040fa6=MacTrap #0xa8e6 || 00040fa4=move.l A3,-(SP) || 00040fa2=move.l A3,-(SP) || 00040f9e=move.l (-0x11e,A5),-(SP) || 00040f9c=MacTrap #0xa8df
+00040fb2	A873	BeginTurn	00040fb0=move.l A0,-(SP) || 00040fac=lea (-0xce,A5),A0 || 00040faa=_SetClip || 00040fa8=move.l A3,-(SP) || 00040fa6=MacTrap #0xa8e6 || 00040fa4=move.l A3,-(SP)
+00040fb6	A879	BeginTurn	00040fb4=move.l A3,-(SP) || 00040fb2=_SetPort || 00040fb0=move.l A0,-(SP) || 00040fac=lea (-0xce,A5),A0 || 00040faa=_SetClip || 00040fa8=move.l A3,-(SP)
+00040fba	A8D9	BeginTurn	00040fb8=move.l A3,-(SP) || 00040fb6=_SetClip || 00040fb4=move.l A3,-(SP) || 00040fb2=_SetPort || 00040fb0=move.l A0,-(SP) || 00040fac=lea (-0xce,A5),A0
+00040fe6	A8A7	WaitForStart	00040fe2=move.w #0x156,-(SP) || 00040fde=move.w #0x12c,-(SP) || 00040fda=move.w #0x147,-(SP) || 00040fd8=clr.w -(SP) || 00040fd4=pea (-0xe,A6) || 00040fd0=jsr (0x17a,A5) ;FLOW
+00040fee	A86F	WaitForStart	00040fec=move.l A0,-(SP) || 00040fe8=lea (-0x7a,A6),A0 || 00040fe6=_SetRect || 00040fe2=move.w #0x156,-(SP) || 00040fde=move.w #0x12c,-(SP) || 00040fda=move.w #0x147,-(SP)
+00040ff6	A873	WaitForStart	00040ff4=move.l A0,-(SP) || 00040ff0=lea (-0x7a,A6),A0 || 00040fee=_OpenPort || 00040fec=move.l A0,-(SP) || 00040fe8=lea (-0x7a,A6),A0 || 00040fe6=_SetRect
+00040ffa	A975	WaitForStart	00040ff8=clr.l -(SP) || 00040ff6=_SetPort || 00040ff4=move.l A0,-(SP) || 00040ff0=lea (-0x7a,A6),A0 || 00040fee=_OpenPort || 00040fec=move.l A0,-(SP)
+00041002	A975	WaitForStart	00041000=clr.l -(SP) || 00040ffe=clr.b D7b || 00040ffc=move.l (SP)+,D6 || 00040ffa=_TickCount || 00040ff8=clr.l -(SP) || 00040ff6=_SetPort
+0004100c	A8A4	WaitForStart	00041008=pea (-0xe,A6) || 00041006=bge.b 0x0004101a ;FLOW
+00041034	A8A4	WaitForStart	00041030=pea (-0xe,A6) || 0004102e=beq.b 0x00041036 ;FLOW
+0004103c	A87D	WaitForStart	0004103a=move.l A0,-(SP) || 00041036=lea (-0x7a,A6),A0 || 00041034=_InvertRect || 00041030=pea (-0xe,A6) || 0004102e=beq.b 0x00041036 ;FLOW
+00050012	A9A0	LoadIndexedResSet	0005000e=move.w (0x8,A6),-(SP) || 0005000a=move.l (0xe,A6),-(SP) || 00050008=clr.l -(SP) || 00050004=movem.l {  A4 A3 D7 D6},-(SP) || 00050000=link.w A6,-0x12 || 00041048=rts ;FLOW
+0005008c	A9A3	LoadIndexedResSet	0005008a=move.l A4,-(SP) || 00050088=ble.b 0x0005005c ;FLOW
+000501e2	A997	OpenEventOverlay	000501de=pea (-0x100,A6) || 000501dc=clr.w -(SP) || 000501d8=move.l (SP)+,(-0x10e,A6) || 000501d4=jsr (0xe2,A5) ;FLOW
+00050284	A975	OpenEventOverlay	00050282=clr.l -(SP) || 0005027e=jsr (0x172,A5) ;FLOW
+0006005e	A975	SetAnimation	0006005c=clr.l -(SP) || 00060058=move.l (SP)+,(0x4,A4) || 00060054=jsr 0x00060000 ;FLOW
+00060262	A9A0	LoadLIMT	0006025e=move.w (0xa,A6),-(SP) || 0006025a=move.l (0x28,PC),-(SP) || 00060258=clr.l -(SP) || 00060254=link.w A6,0x0 || 00060252=jmp (A0) ;FLOW
+0006026c	A9A2	LoadLIMT	00060268=move.l (-0x486,A5),-(SP) || 00060264=move.l (SP)+,(-0x486,A5) || 00060262=_GetResource || 0006025e=move.w (0xa,A6),-(SP) || 0006025a=move.l (0x28,PC),-(SP) || 00060258=clr.l -(SP)
+000705c0	A9A3	ISKATE	000705bc=move.l (-0x14e,A5),-(SP) || 000705ba=bne.b 0x000705da ;FLOW
+000705cc	A9A0	ISKATE	000705c8=move.w #0x259,-(SP) || 000705c4=move.l (0x90,PC),-(SP) || 000705c2=clr.l -(SP) || 000705c0=_ReleaseResource || 000705bc=move.l (-0x14e,A5),-(SP) || 000705ba=bne.b 0x000705da ;FLOW
+000705f4	A866	ISKATE	000705f0=pea (0x48,PC) || 000705ee=move.l A0,-(SP) || 000705ea=lea (-0x35c,A5),A0 || 000705e6=jsr (0x102,A5) ;FLOW
+0007060c	A9A0	ISKATE	0007060a=move.w D0w,-(SP) || 00070606=add.w #0x258,D0w || 00070602=muls.w #0x3,D0 || 00070600=move.l D7,D0 || 000705fc=move.l (0x38,PC),-(SP) || 000705fa=clr.l -(SP)
+00070668	A873	SHOWTIME	00070664=move.l (-0x62,A5),-(SP) || 00070660=link.w A6,-0xc || 0007062a=rts ;FLOW
+0007067e	A8A7	SHOWTIME	0007067a=move.w #0x136,-(SP) || 00070676=move.w #0x19e,-(SP) || 00070672=move.w #0x12d,-(SP) || 0007066e=move.w #0x15e,-(SP) || 0007066a=pea (-0x8,A6) || 00070668=_SetPort
+00070688	A8A5	SHOWTIME	00070684=pea (-0x3ba,A5) || 00070680=pea (-0x8,A6) || 0007067e=_SetRect || 0007067a=move.w #0x136,-(SP) || 00070676=move.w #0x19e,-(SP) || 00070672=move.w #0x12d,-(SP)
+000706c2	A8EC	SHOWTIME	000706c0=clr.l -(SP) || 000706be=clr.w -(SP) || 000706ba=pea (-0x8,A6) || 000706b6=pea (-0x8,A6) || 000706b2=pea (0x2,A0) || 000706ae=movea.l (-0x5e,A5),A0
+00070748	A975	PREACTION	00070746=clr.l -(SP) || 00070742=clr.b (-0x353,A5) || 0007073e=clr.b (-0x354,A5) || 0007073a=clr.b (-0x38a,A5) || 00070736=clr.b (-0x38b,A5) || 00070732=clr.b (-0x388,A5)
+0007079c	A975	PREACTION	0007079a=clr.l -(SP) || 00070796=jsr (0x17a,A5) ;FLOW
+000707d4	A9F1	FINSKATE	000707d2=move.l A0,-(SP) || 000707ce=lea (0x2e2,A5),A0 || 000707ca=jsr (0x1b2,A5) ;FLOW
+000707ec	A9A0	FINSKATE	000707ea=move.w D0w,-(SP) || 000707e6=add.w #0x258,D0w || 000707e2=muls.w #0x3,D0 || 000707e0=move.l D7,D0 || 000707dc=move.l (0x30,PC),-(SP) || 000707da=clr.l -(SP)
+000707f2	A9A3	FINSKATE	000707f0=move.l A4,-(SP) || 000707ee=movea.l (SP)+,A4 || 000707ec=_GetResource || 000707ea=move.w D0w,-(SP) || 000707e6=add.w #0x258,D0w || 000707e2=muls.w #0x3,D0
+00070910	A975	SHOWMAN	0007090e=clr.l -(SP) || 0007090c=bra.b 0x00070906 ;FLOW
+00070918	A874	SHOWMAN	00070914=pea (-0x4,A6) || 00070912=move.l (SP)+,D4 || 00070910=_TickCount || 0007090e=clr.l -(SP) || 0007090c=bra.b 0x00070906 ;FLOW
+0007094a	A873	SHOWMAN	00070946=move.l (-0x62,A5),-(SP) || 00070944=moveq 0x1,D7 || 00070940=move.l A0,(-0x5e,A5) || 0007093c=lea (-0x13a,A5),A0 || 00070938=move.l A0,(-0x62,A5) || 00070934=lea (-0xce,A5),A0
+00070978	A8EC	SHOWMAN	00070976=clr.l -(SP) || 00070974=clr.w -(SP) || 00070970=pea (-0x22,A6) || 0007096c=pea (-0x2a,A6) || 00070968=pea (0x2,A0) || 00070964=movea.l (-0x62,A5),A0
+00070996	A8EC	SHOWMAN	00070994=clr.l -(SP) || 00070992=clr.w -(SP) || 0007098e=pea (-0x12,A6) || 0007098a=pea (-0x1a,A6) || 00070986=pea (0x2,A0) || 00070982=movea.l (-0x62,A5),A0
+00070a44	A873	SHOWMAN	00070a40=move.l (-0x4,A6),-(SP) || 00070a3a=move.b #0x1,(-0x47d,A5) || 00070a36=move.b D6b,(0x0,A0,D7w*0x1) || 00070a32=lea (-0x352,A5),A0 || 00070a30=moveq -0x1,D6 || 00070a2e=beq.b 0x00070a32 ;FLOW
+00070c5e	A970	GETJOY	00070c5a=pea (-0x14,A5) || 00070c56=move.w #0x1e,-(SP) || 00070c54=clr.w -(SP) || 00070c50=movem.l {  D7 D6},-(SP) || 00070c4c=link.w A6,-0x4 || 00070c40=jmp (A0) ;FLOW
+00070f28	A975	SETPTRS	00070f26=clr.l -(SP) || 00070f24=bra.b 0x00070f34 ;FLOW
+00070f88	A975	SEQUENCE	00070f86=clr.l -(SP) || 00070f82=movem.l {  D7 D6},-(SP) || 00070f7e=link.w A6,-0x6 || 00070f72=rts ;FLOW
+00071080	A866	SCORING	0007107c=pea (0x16a,PC) || 0007107a=move.l A0,-(SP) || 00071076=lea (-0x1c,A6),A0 || 00071072=bra.w 0x000711c4 ;FLOW
+0007108c	A866	SCORING	00071088=pea (0x14c,PC) || 00071086=move.l A0,-(SP) || 00071082=lea (-0x24,A6),A0 || 00071080=MacTrap #0xa866 || 0007107c=pea (0x16a,PC) || 0007107a=move.l A0,-(SP)
+0007120a	A975	DOTIMER	00071208=clr.l -(SP) || 00071206=bra.b 0x00071282 ;FLOW
+00071270	A975	DOTIMER	0007126e=clr.l -(SP) || 00071268=move.b #0x1,(-0x34f,A5) || 00071264=clr.l (-0x396,A5) || 00071262=bge.b 0x0007127e ;FLOW
+000712b0	A975	ACTIONLOOP	000712ae=clr.l -(SP) || 000712ac=move.l D0,-(SP) || 000712aa=beq.b 0x000712be ;FLOW
+00080228	A873	BobsledDrawHUD	00080224=move.l (-0x62,A5),-(SP) || 00080220=link.w A6,-0xc || 0008021e=rts ;FLOW
+0008023e	A8A7	BobsledDrawHUD	0008023a=move.w #0xdb,-(SP) || 00080236=move.w #0x1af,-(SP) || 00080232=move.w #0xd2,-(SP) || 0008022e=move.w #0x178,-(SP) || 0008022a=pea (-0x8,A6) || 00080228=_SetPort
+00080248	A8A5	BobsledDrawHUD	00080244=pea (-0x3ba,A5) || 00080240=pea (-0x8,A6) || 0008023e=_SetRect || 0008023a=move.w #0xdb,-(SP) || 00080236=move.w #0x1af,-(SP) || 00080232=move.w #0xd2,-(SP)
+00080290	A8EC	BobsledDrawHUD	0008028e=clr.l -(SP) || 0008028c=clr.w -(SP) || 00080288=pea (-0x8,A6) || 00080284=pea (-0x8,A6) || 00080280=pea (0x2,A0) || 0008027c=movea.l (-0x5e,A5),A0
+00080356	A861	BobsledDrawFrame	00080354=clr.w -(SP) || 00080352=move.l D0,-(SP) || 00080350=clr.l D0 || 0008034e=ext.l D7 || 0008034a=move.w D0w,(-0x24,A6) || 00080348=addq.w #0x8,D0w
+00080380	A861	BobsledDrawFrame	0008037e=clr.w -(SP) || 0008037a=movem.l {  D2 D1 D0},-(SP) || 00080378=clr.l D1 || 00080376=lsr.l D1,D2 || 00080372=move.l (-0x19c,A5),D2 || 00080370=moveq 0xc,D1
+000803a0	A874	BobsledDrawFrame	0008039c=pea (-0xa,A6) || 00080398=bra.w 0x00080500 ;FLOW
+000803d2	A873	BobsledDrawFrame	000803ce=move.l (-0x62,A5),-(SP) || 000803cc=moveq 0x1,D5 || 000803c8=move.l A0,(-0x5e,A5) || 000803c4=lea (-0x13a,A5),A0 || 000803c0=move.l A0,(-0x62,A5) || 000803bc=lea (-0xce,A5),A0
+000804fe	A873	BobsledDrawFrame	000804fa=move.l (-0xa,A6),-(SP) || 000804f4=move.b #0x1,(-0x47d,A5) || 000804f0=jsr (0x26a,A5) ;FLOW
+00080554	A974	BobsledReadInput	00080552=clr.w -(SP) || 0008054c=move.l #0x180,D6 || 0008054a=add.w D5w,D5w || 00080548=bne.b 0x0008054c ;FLOW
+000808e8	A975	BobsledPlayRun	000808e6=clr.l -(SP) || 000808e2=movea.l (0x8,A6),A3 || 000808de=movem.l {  A4 A3 D7 D6 D5},-(SP) || 000808da=link.w A6,-0x10 || 000808d8=rts ;FLOW
+00080900	A972	BobsledPlayRun	000808fc=pea (-0xa,A6) || 000808f8=bra.w 0x00080a22 ;FLOW
+00080924	A975	BobsledPlayRun	00080922=clr.l -(SP) || 0008091e=jsr 0x00080296 ;FLOW
+00080a50	A975	BobsledRun	00080a4e=clr.l -(SP) || 00080a4a=jsr (0x2fa,A5) ;FLOW
+0009001c	A893	DrawStringAt	00090018=move.w (0x8,A6),-(SP) || 00090014=move.w (0xa,A6),-(SP) || 00090012=bgt.b 0x0009000e ;FLOW
+00090022	A884	DrawStringAt	0009001e=pea (-0x100,A6) || 0009001c=_MoveTo || 00090018=move.w (0x8,A6),-(SP) || 00090014=move.w (0xa,A6),-(SP) || 00090012=bgt.b 0x0009000e ;FLOW
+0009004e	A873	ShowJudgesScores	0009004c=move.l A0,-(SP) || 00090048=lea (-0x13a,A5),A0 || 00090044=jsr (0x1fa,A5) ;FLOW
+00090066	A8A7	ShowJudgesScores	00090064=move.w D0w,-(SP) || 00090060=add.w #0x28,D0w || 0009005e=move.l D4,D0 || 0009005a=move.w #0x1ec,-(SP) || 00090058=move.w D4w,-(SP) || 00090054=move.w #0x14,-(SP)
+00090070	A8A5	ShowJudgesScores	0009006c=pea (-0x3ba,A5) || 00090068=pea (-0x14,A6) || 00090066=_SetRect || 00090064=move.w D0w,-(SP) || 00090060=add.w #0x28,D0w || 0009005e=move.l D4,D0
+0009007a	A89B	ShowJudgesScores	00090076=move.w #0x2,-(SP) || 00090072=move.w #0x2,-(SP) || 00090070=_FillRect || 0009006c=pea (-0x3ba,A5) || 00090068=pea (-0x14,A6) || 00090066=_SetRect
+00090080	A8A1	ShowJudgesScores	0009007c=pea (-0x14,A6) || 0009007a=_PenSize || 00090076=move.w #0x2,-(SP) || 00090072=move.w #0x2,-(SP) || 00090070=_FillRect || 0009006c=pea (-0x3ba,A5)
+0009008e	A8A9	ShowJudgesScores	0009008a=move.w #0x3,-(SP) || 00090086=move.w #0x3,-(SP) || 00090082=pea (-0x14,A6) || 00090080=_FrameRect || 0009007c=pea (-0x14,A6) || 0009007a=_PenSize
+00090098	A89B	ShowJudgesScores	00090094=move.w #0x1,-(SP) || 00090090=move.w #0x1,-(SP) || 0009008e=_InsetRect || 0009008a=move.w #0x3,-(SP) || 00090086=move.w #0x3,-(SP) || 00090082=pea (-0x14,A6)
+000900b2	A8A9	ShowJudgesScores	000900ae=move.w #0x2,-(SP) || 000900aa=move.w #0x2,-(SP) || 000900a6=pea (-0x14,A6) || 000900a2=move.w D0w,(-0xe,A6) || 0009009e=add.w #0x32,D0w || 0009009a=move.w (-0x12,A6),D0w
+000900bc	A8A1	ShowJudgesScores	000900b8=pea (-0x14,A6) || 000900b6=bra.b 0x000900cc ;FLOW
+000900c8	A8A8	ShowJudgesScores	000900c6=clr.w -(SP) || 000900c2=move.w #0x32,-(SP) || 000900be=pea (-0x14,A6) || 000900bc=_FrameRect || 000900b8=pea (-0x14,A6) || 000900b6=bra.b 0x000900cc ;FLOW
+000900dc	A8A1	ShowJudgesScores	000900d8=pea (-0x14,A6) || 000900d2=move.w #0x11,(-0xe,A6) || 000900d0=ble.b 0x000900b8 ;FLOW
+00090182	A861	ShowJudgesScores	00090180=clr.w -(SP) || 0009017e=move.l D0,-(SP) || 0009017c=clr.l D0 || 0009017a=bge.b 0x000901a0 ;FLOW
+000a0030	A8A7	PinMouseAroundCenter	000a002e=move.w D0w,-(SP) || 000a002a=add.w #0xaa,D0w || 000a0026=move.w (0x8,A6),D0w || 000a0024=move.w D0w,-(SP) || 000a0020=add.w #0x100,D0w || 000a001c=move.w (0xa,A6),D0w
+000a00ae	A972	ReadMouseStick	000a00aa=pea (-0x4,A6) || 000a00a6=clr.b (-0xe,A6) || 000a00a0=move.b #0x1,(-0x1fd,A5) || 000a009e=bne.b 0x000a00a6 ;FLOW
+000a012c	A974	ReadMouseStick	000a012a=clr.w -(SP) || 000a0126=clr.b (0x8,A6) || 000a0124=bra.b 0x000a012a ;FLOW
+000c00cc	A98D	RunEventSelect	000c00c8=pea (-0x12,A6) || 000c00c4=pea (-0x8,A6) || 000c00c0=pea (-0xa,A6) || 000c00bc=move.w #0x1,-(SP) || 000c00b8=move.l (-0x1fa,A5),-(SP) || 000c00b6=bne.b 0x000c00de ;FLOW
+000c00da	A959	RunEventSelect	000c00d6=move.w #0x3e8,-(SP) || 000c00d2=move.w #0x3e8,-(SP) || 000c00ce=move.l (-0x8,A6),-(SP) || 000c00cc=_GetDItem || 000c00c8=pea (-0x12,A6) || 000c00c4=pea (-0x8,A6)
+000c0100	A98D	RunEventSelect	000c00fc=pea (-0x12,A6) || 000c00f8=pea (-0x8,A6) || 000c00f4=pea (-0xa,A6) || 000c00f0=move.w (-0x2,A6),-(SP) || 000c00ec=move.l (-0x1fa,A5),-(SP) || 000c00ea=bra.b 0x000c0138 ;FLOW
+000c0146	A915	RunEventSelect	000c0142=move.l (-0x1fa,A5),-(SP) || 000c0140=clr.b D6b || 000c013e=ble.b 0x000c00ec ;FLOW
+000c014e	A991	RunEventSelect	000c014a=pea (-0x2,A6) || 000c0148=clr.l -(SP) || 000c0146=MacTrap #0xa915 || 000c0142=move.l (-0x1fa,A5),-(SP) || 000c0140=clr.b D6b || 000c013e=ble.b 0x000c00ec ;FLOW
+000c01ba	A98D	RunEventSelect	000c01b6=pea (-0x12,A6) || 000c01b2=pea (-0x8,A6) || 000c01ae=pea (-0xa,A6) || 000c01aa=move.w (-0x2,A6),-(SP) || 000c01a6=move.l (-0x1fa,A5),-(SP) || 000c01a2=beq.w 0x000c023a ;FLOW
+000c01c2	A960	RunEventSelect	000c01be=move.l (-0x8,A6),-(SP) || 000c01bc=clr.w -(SP) || 000c01ba=_GetDItem || 000c01b6=pea (-0x12,A6) || 000c01b2=pea (-0x8,A6) || 000c01ae=pea (-0xa,A6)
+000c0238	A963	RunEventSelect	000c0236=move.w D0w,-(SP) || 000c0230=and.l #0x1,D0 || 000c022e=move.w D1w,D0w || 000c022c=addq.w #0x1,D1w || 000c022a=move.l D4,D1 || 000c0228=clr.l D0
+000c0244	A983	RunEventSelect	000c0240=move.l (-0x1fa,A5),-(SP) || 000c023c=beq.w 0x000c0148 ;FLOW
+000d004e	A98D	UpdateVolumeRadios	000d004a=pea (-0x10,A4) || 000d0046=pea (-0x6,A4) || 000d0042=pea (-0x8,A4) || 000d003e=move.w (-0x2,A4),-(SP) || 000d003a=move.l (-0x1fa,A5),-(SP) || 000d0036=jsr (0x112,A5) ;FLOW
+000d0058	A963	UpdateVolumeRadios	000d0054=move.w #0x1,-(SP) || 000d0050=move.l (-0x6,A4),-(SP) || 000d004e=_GetDItem || 000d004a=pea (-0x10,A4) || 000d0046=pea (-0x6,A4) || 000d0042=pea (-0x8,A4)
+000d0074	A98D	UpdateVolumeRadios	000d0070=pea (-0x10,A4) || 000d006c=pea (-0x6,A4) || 000d0068=pea (-0x8,A4) || 000d0064=move.w (-0x12,A4),-(SP) || 000d0060=move.l (-0x1fa,A5),-(SP) || 000d005e=beq.b 0x000d007e ;FLOW
+000d007c	A963	UpdateVolumeRadios	000d007a=clr.w -(SP) || 000d0076=move.l (-0x6,A4),-(SP) || 000d0074=_GetDItem || 000d0070=pea (-0x10,A4) || 000d006c=pea (-0x6,A4) || 000d0068=pea (-0x8,A4)
+000d00ac	A991	RunVolumeDialog	000d00a8=pea (-0x2,A6) || 000d00a6=clr.l -(SP) || 000d00a2=jsr 0x000d001a ;FLOW
+000d00c0	A983	RunVolumeDialog	000d00bc=move.l (-0x1fa,A5),-(SP) || 000d00ba=bne.b 0x000d00a6 ;FLOW
+000e0022	A9F1	HotDogInit	000e0020=move.l A0,-(SP) || 000e001c=lea (0x27a,A5),A0 || 000e0018=jsr (0x32,A5) ;FLOW
+000e0046	A9F1	HotDogCleanup	000e0044=move.l A0,-(SP) || 000e0040=lea (0x2e2,A5),A0 || 000e003c=link.w A6,0x0 || 000e0026=rts ;FLOW
+000e0086	A874	HotDogDrawFrame	000e0082=pea (-0x8,A6) || 000e007e=move.l D0,(-0x152,A5) || 000e007c=addq.l #0x1,D0 || 000e0078=move.l (0xa,A6),D0 || 000e0074=bra.w 0x000e0208 ;FLOW
+000e00b8	A873	HotDogDrawFrame	000e00b4=move.l (-0x62,A5),-(SP) || 000e00b2=moveq 0x1,D7 || 000e00ae=move.l A0,(-0x5e,A5) || 000e00aa=lea (-0x13a,A5),A0 || 000e00a6=move.l A0,(-0x62,A5) || 000e00a2=lea (-0xce,A5),A0
+000e0106	A873	HotDogDrawFrame	000e0102=move.l (-0x8,A6),-(SP) || 000e00fc=move.b #0x1,(-0x47d,A5) || 000e00f8=jsr (0x272,A5) ;FLOW
+000e0598	A032	HotDogSetupRun	000e0596=move.l (SP)+,D0 || 000e0594=clr.w -(SP) || 000e0590=move.w #-0x1,-(SP) || 000e058e=ble.b 0x000e057e ;FLOW
+000e05ee	A975	HotDogPlayRun	000e05ec=clr.l -(SP) || 000e05e8=jsr 0x000e0214 ;FLOW
+000f002a	A9A0	BiathlonInit	000f0026=move.w #0x190,-(SP) || 000f0022=move.l (0x18,PC),-(SP) || 000f0020=clr.l -(SP) || 000f001c=jsr (0x27a,A5) ;FLOW
+000f0036	A9F1	BiathlonInit	000f0034=move.l A0,-(SP) || 000f0030=lea (0x27a,A5),A0 || 000f002c=move.l (SP)+,(-0x3ae,A5) || 000f002a=_GetResource || 000f0026=move.w #0x190,-(SP) || 000f0022=move.l (0x18,PC),-(SP)
+000f0052	A9A3	BiathlonCleanup	000f004e=move.l (-0x3ae,A5),-(SP) || 000f004a=link.w A6,0x0 || 000f003a=rts ;FLOW
+000f0078	A873	BiathlonDrawHUDLabel	000f0074=move.l (-0x5e,A5),-(SP) || 000f0072=bgt.b 0x000f006e ;FLOW
+000f0092	A88C	BiathlonDrawHUDLabel	000f008e=pea (-0x100,A6) || 000f008c=clr.w -(SP) || 000f008a=move.w D0w,-(SP) || 000f0086=sub.w #0x9,D0w || 000f0082=move.w (0x8,A6),D0w || 000f007e=move.w (0xa,A6),-(SP)
+000f00a4	A8A7	BiathlonDrawHUDLabel	000f00a2=move.w D0w,-(SP) || 000f00a0=addq.w #0x3,D0w || 000f009c=move.w (0x8,A6),D0w || 000f009a=move.w D0w,-(SP) || 000f0096=add.w (0xa,A6),D0w || 000f0094=move.w (SP)+,D0w
+000f00ae	A893	BiathlonDrawHUDLabel	000f00aa=move.w (0x8,A6),-(SP) || 000f00a6=move.w (0xa,A6),-(SP) || 000f00a4=_SetRect || 000f00a2=move.w D0w,-(SP) || 000f00a0=addq.w #0x3,D0w || 000f009c=move.w (0x8,A6),D0w
+000f00b4	A884	BiathlonDrawHUDLabel	000f00b0=pea (-0x100,A6) || 000f00ae=_MoveTo || 000f00aa=move.w (0x8,A6),-(SP) || 000f00a6=move.w (0xa,A6),-(SP) || 000f00a4=_SetRect || 000f00a2=move.w D0w,-(SP)
+000f00da	A8EC	BiathlonDrawHUDLabel	000f00d8=clr.l -(SP) || 000f00d6=clr.w -(SP) || 000f00d2=pea (-0x10c,A6) || 000f00ce=pea (-0x10c,A6) || 000f00ca=pea (0x2,A0) || 000f00c6=movea.l (-0x62,A5),A0
+000f012a	A88C	BiathlonDrawHUDNumber	000f0126=pea (-0x200,A6) || 000f0124=clr.w -(SP) || 000f0122=bgt.b 0x000f011e ;FLOW
+000f013e	A873	BiathlonDrawHUDNumber	000f013a=move.l (-0x5e,A5),-(SP) || 000f0138=move.w D0w,D7w || 000f0134=add.w (0xc,A6),D0w || 000f0132=move.l D6,D0 || 000f0130=sub.w (SP)+,D6w || 000f012c=move.w (0x8,A6),D6w
+000f0158	A8A7	BiathlonDrawHUDNumber	000f0156=move.w D5w,-(SP) || 000f0154=move.w D0w,-(SP) || 000f0152=add.w D7w,D0w || 000f014e=move.w (0x8,A6),D0w || 000f014c=move.w D0w,-(SP) || 000f0148=sub.w #0x9,D0w
+000f0162	A8A5	BiathlonDrawHUDNumber	000f015e=pea (-0x3ba,A5) || 000f015a=pea (-0x20a,A6) || 000f0158=_SetRect || 000f0156=move.w D5w,-(SP) || 000f0154=move.w D0w,-(SP) || 000f0152=add.w D7w,D0w
+000f0168	A893	BiathlonDrawHUDNumber	000f0166=move.w D5w,-(SP) || 000f0164=move.w D7w,-(SP) || 000f0162=_FillRect || 000f015e=pea (-0x3ba,A5) || 000f015a=pea (-0x20a,A6) || 000f0158=_SetRect
+000f016e	A884	BiathlonDrawHUDNumber	000f016a=pea (-0x200,A6) || 000f0168=_MoveTo || 000f0166=move.w D5w,-(SP) || 000f0164=move.w D7w,-(SP) || 000f0162=_FillRect || 000f015e=pea (-0x3ba,A5)
+000f018c	A8EC	BiathlonDrawHUDNumber	000f018a=clr.l -(SP) || 000f0188=clr.w -(SP) || 000f0184=pea (-0x20a,A6) || 000f0180=pea (-0x20a,A6) || 000f017c=pea (0x2,A0) || 000f0178=movea.l (-0x62,A5),A0
+000f0210	A873	BiathlonDrawSpeedBar	000f020c=move.l (-0x5e,A5),-(SP) || 000f0208=movem.l {  A4 D7},-(SP) || 000f0204=link.w A6,-0x104 || 000f0202=rts ;FLOW
+000f0246	A8A5	BiathlonDrawSpeedBar	000f0242=pea (-0x3c2,A5) || 000f023e=pea (-0x370,A5) || 000f0238=move.w (-0x36a,A5),(-0x366,A5) || 000f0234=move.w D0w,(-0x36a,A5) || 000f0232=add.l D1,D0 || 000f0230=moveq 0x20,D1
+000f0250	A8A5	BiathlonDrawSpeedBar	000f024c=pea (-0x3d2,A5) || 000f0248=pea (-0x368,A5) || 000f0246=_FillRect || 000f0242=pea (-0x3c2,A5) || 000f023e=pea (-0x370,A5) || 000f0238=move.w (-0x36a,A5),(-0x366,A5)
+000f0270	A8A9	BiathlonDrawSpeedBar	000f026c=move.w #-0x1,-(SP) || 000f0268=move.w #-0x1,-(SP) || 000f0264=pea (-0x368,A5) || 000f0262=move.l (A1)+,(A0)+ || 000f0260=move.l (A1)+,(A0)+ || 000f025c=lea (-0x370,A5),A1
+000f028e	A8EC	BiathlonDrawSpeedBar	000f028c=clr.l -(SP) || 000f028a=clr.w -(SP) || 000f0286=pea (-0x368,A5) || 000f0282=pea (-0x368,A5) || 000f027e=pea (0x2,A0) || 000f027a=movea.l (-0x62,A5),A0
+000f02ac	A873	BiathlonDrawElapsedTime	000f02a8=move.l (-0x62,A5),-(SP) || 000f02a4=link.w A6,-0xc || 000f02a2=rts ;FLOW
+000f02c2	A8A7	BiathlonDrawElapsedTime	000f02be=move.w #0x13e,-(SP) || 000f02ba=move.w #0xee,-(SP) || 000f02b6=move.w #0x135,-(SP) || 000f02b2=move.w #0xae,-(SP) || 000f02ae=pea (-0x8,A6) || 000f02ac=_SetPort
+000f02cc	A8A5	BiathlonDrawElapsedTime	000f02c8=pea (-0x3ba,A5) || 000f02c4=pea (-0x8,A6) || 000f02c2=_SetRect || 000f02be=move.w #0x13e,-(SP) || 000f02ba=move.w #0xee,-(SP) || 000f02b6=move.w #0x135,-(SP)
+000f0314	A8EC	BiathlonDrawElapsedTime	000f0312=clr.l -(SP) || 000f0310=clr.w -(SP) || 000f030c=pea (-0x8,A6) || 000f0308=pea (-0x8,A6) || 000f0304=pea (0x2,A0) || 000f0300=movea.l (-0x5e,A5),A0
+000f03ae	A8A7	BiathlonDrawHUD	000f03aa=move.w #0x13e,-(SP) || 000f03a8=move.w D0w,-(SP) || 000f03a4=add.w #0x20,D0w || 000f03a0=muls.w #0x6,D0 || 000f039e=moveq 0x10,D0 || 000f039a=move.w #0x135,-(SP)
+000f03c8	A8A9	BiathlonDrawHUD	000f03c4=move.w #-0x1,-(SP) || 000f03c0=move.w #-0x1,-(SP) || 000f03bc=pea (-0x368,A5) || 000f03ba=move.l (A1)+,(A0)+ || 000f03b8=move.l (A1)+,(A0)+ || 000f03b4=lea (-0x370,A5),A1
+000f03ce	A8A1	BiathlonDrawHUD	000f03ca=pea (-0x368,A5) || 000f03c8=_InsetRect || 000f03c4=move.w #-0x1,-(SP) || 000f03c0=move.w #-0x1,-(SP) || 000f03bc=pea (-0x368,A5) || 000f03ba=move.l (A1)+,(A0)+
+000f042a	A8A7	BiathlonCheckTargetHit	000f0426=move.w #0x7f,-(SP) || 000f0422=move.w #0xdd,-(SP) || 000f041e=move.w #0x70,-(SP) || 000f041a=move.w #0xce,-(SP) || 000f0416=pea (-0x8,A6) || 000f0412=clr.b (0xc,A6)
+000f0464	A8AD	BiathlonCheckTargetHit	000f0460=pea (-0x8,A6) || 000f045c=move.l (-0x360,A5),-(SP) || 000f045a=clr.w -(SP) || 000f0458=beq.b 0x000f04d8 ;FLOW
+000f04b8	A873	BiathlonCheckTargetHit	000f04b6=move.l A0,-(SP) || 000f04b2=lea (-0x13a,A5),A0 || 000f04ae=move.b #-0x1,(A0) || 000f04aa=movea.l (-0x168,A5),A0 || 000f04a6=move.b #-0x1,(A0) || 000f04a2=movea.l (-0x164,A5),A0
+000f04c2	A8A5	BiathlonCheckTargetHit	000f04be=pea (-0x3c2,A5) || 000f04ba=pea (-0x8,A6) || 000f04b8=_SetPort || 000f04b6=move.l A0,-(SP) || 000f04b2=lea (-0x13a,A5),A0 || 000f04ae=move.b #-0x1,(A0)
+000f04ca	A873	BiathlonCheckTargetHit	000f04c8=move.l A0,-(SP) || 000f04c4=lea (-0xce,A5),A0 || 000f04c2=_FillRect || 000f04be=pea (-0x3c2,A5) || 000f04ba=pea (-0x8,A6) || 000f04b8=_SetPort
+000f04d4	A8A5	BiathlonCheckTargetHit	000f04d0=pea (-0x3c2,A5) || 000f04cc=pea (-0x8,A6) || 000f04ca=_SetPort || 000f04c8=move.l A0,-(SP) || 000f04c4=lea (-0xce,A5),A0 || 000f04c2=_FillRect
+000f04e2	A8A8	BiathlonCheckTargetHit	000f04e0=clr.w -(SP) || 000f04dc=move.w #0x11,-(SP) || 000f04d8=pea (-0x8,A6) || 000f04d6=bra.b 0x000f04ee ;FLOW
+000f0506	A975	BiathlonFireShot	000f0504=clr.l -(SP) || 000f0500=jsr (0x17a,A5) ;FLOW
+000f05f0	A874	BiathlonShooting	000f05ec=pea (-0x8,A6) || 000f05e8=bra.w 0x000f0816 ;FLOW
+000f0622	A873	BiathlonShooting	000f061e=move.l (-0x62,A5),-(SP) || 000f061c=moveq 0x1,D7 || 000f0618=move.l A0,(-0x5e,A5) || 000f0614=lea (-0x13a,A5),A0 || 000f0610=move.l A0,(-0x62,A5) || 000f060c=lea (-0xce,A5),A0
+000f0676	A972	BiathlonShooting	000f0672=pea (-0xe,A6) || 000f0670=bne.b 0x000f0694 ;FLOW
+000f09a0	A032	BiathlonLoadSection	000f099e=move.l (SP)+,D0 || 000f099c=clr.w -(SP) || 000f0998=move.w #-0x1,-(SP) || 000f0994=jsr 0x000f031a ;FLOW
+000f09fe	A975	BiathlonLoadSection	000f09fc=clr.l -(SP) || 000f09fa=clr.w -(SP) || 000f09f8=bne.b 0x000f0a0a ;FLOW
+000f0b1a	A975	BiathlonSkiSection	000f0b18=clr.l -(SP) || 000f0b16=clr.w D5w || 000f0b12=movem.l {  A4 D7 D6 D5},-(SP) || 000f0b0e=link.w A6,-0xa || 000f0b0c=rts ;FLOW
+000f0c80	A873	BiathlonScore	000f0c7e=move.l A0,-(SP) || 000f0c7a=lea (-0x13a,A5),A0 || 000f0c76=bra.w 0x000f0e1e ;FLOW
+000f0c96	A8A7	BiathlonScore	000f0c92=move.w #0x96,-(SP) || 000f0c8e=move.w #0xe6,-(SP) || 000f0c8a=move.w #0x32,-(SP) || 000f0c86=move.w #0x24,-(SP) || 000f0c82=pea (-0x10,A6) || 000f0c80=_SetPort
+000f0ca4	A8A9	BiathlonScore	000f0ca0=move.w #-0x4,-(SP) || 000f0c9c=move.w #-0x4,-(SP) || 000f0c98=pea (-0x10,A6) || 000f0c96=_SetRect || 000f0c92=move.w #0x96,-(SP) || 000f0c8e=move.w #0xe6,-(SP)
+000f0cae	A8A5	BiathlonScore	000f0caa=pea (-0x3ba,A5) || 000f0ca6=pea (-0x10,A6) || 000f0ca4=_InsetRect || 000f0ca0=move.w #-0x4,-(SP) || 000f0c9c=move.w #-0x4,-(SP) || 000f0c98=pea (-0x10,A6)
+000f0cb4	A8A1	BiathlonScore	000f0cb0=pea (-0x10,A6) || 000f0cae=_FillRect || 000f0caa=pea (-0x3ba,A5) || 000f0ca6=pea (-0x10,A6) || 000f0ca4=_InsetRect || 000f0ca0=move.w #-0x4,-(SP)
+000f0cc2	A8A9	BiathlonScore	000f0cbe=move.w #0x2,-(SP) || 000f0cba=move.w #0x2,-(SP) || 000f0cb6=pea (-0x10,A6) || 000f0cb4=_FrameRect || 000f0cb0=pea (-0x10,A6) || 000f0cae=_FillRect
+000f0ccc	A89B	BiathlonScore	000f0cc8=move.w #0x2,-(SP) || 000f0cc4=move.w #0x2,-(SP) || 000f0cc2=_InsetRect || 000f0cbe=move.w #0x2,-(SP) || 000f0cba=move.w #0x2,-(SP) || 000f0cb6=pea (-0x10,A6)
+000f0cd2	A8A1	BiathlonScore	000f0cce=pea (-0x10,A6) || 000f0ccc=_PenSize || 000f0cc8=move.w #0x2,-(SP) || 000f0cc4=move.w #0x2,-(SP) || 000f0cc2=_InsetRect || 000f0cbe=move.w #0x2,-(SP)
+000f0cdc	A89B	BiathlonScore	000f0cd8=move.w #0x1,-(SP) || 000f0cd4=move.w #0x1,-(SP) || 000f0cd2=_FrameRect || 000f0cce=pea (-0x10,A6) || 000f0ccc=_PenSize || 000f0cc8=move.w #0x2,-(SP)
+000f0cea	A893	BiathlonScore	000f0ce6=move.w #0x49,-(SP) || 000f0ce2=move.w #0x4b,-(SP) || 000f0cde=clr.l (-0x8,A6) || 000f0cdc=_PenSize || 000f0cd8=move.w #0x1,-(SP) || 000f0cd4=move.w #0x1,-(SP)
+000f0cf0	A884	BiathlonScore	000f0cec=pea (0x156,PC) || 000f0cea=_MoveTo || 000f0ce6=move.w #0x49,-(SP) || 000f0ce2=move.w #0x4b,-(SP) || 000f0cde=clr.l (-0x8,A6) || 000f0cdc=_PenSize
+000f0cfe	A893	BiathlonScore	000f0cfa=move.w #0x62,-(SP) || 000f0cf6=move.w #0x2e,-(SP) || 000f0cf2=move.w D7w,(-0x6,A6) || 000f0cf0=MacTrap #0xa884 || 000f0cec=pea (0x156,PC) || 000f0cea=_MoveTo
+000f0d04	A884	BiathlonScore	000f0d00=pea (0x136,PC) || 000f0cfe=_MoveTo || 000f0cfa=move.w #0x62,-(SP) || 000f0cf6=move.w #0x2e,-(SP) || 000f0cf2=move.w D7w,(-0x6,A6) || 000f0cf0=MacTrap #0xa884
+000f0d0e	A893	BiathlonScore	000f0d0a=move.w #0x62,-(SP) || 000f0d06=move.w #0xaa,-(SP) || 000f0d04=MacTrap #0xa884 || 000f0d00=pea (0x136,PC) || 000f0cfe=_MoveTo || 000f0cfa=move.w #0x62,-(SP)
+000f0d2e	A884	BiathlonScore	000f0d2a=jsr (0x222,A5) ;FLOW
+000f0d3e	A893	BiathlonScore	000f0d3a=move.w #0x76,-(SP) || 000f0d36=move.w #0x2e,-(SP) || 000f0d30=move.b (-0x37f,A5),(-0x5,A6) || 000f0d2e=MacTrap #0xa884 || 000f0d2a=jsr (0x222,A5) ;FLOW
+000f0d50	A884	BiathlonScore	000f0d4c=jsr (0x222,A5) ;FLOW
+000f0d56	A884	BiathlonScore	000f0d52=pea (0xd8,PC) || 000f0d50=MacTrap #0xa884 || 000f0d4c=jsr (0x222,A5) ;FLOW
+000f0d60	A893	BiathlonScore	000f0d5c=move.w #0x76,-(SP) || 000f0d58=move.w #0xb6,-(SP) || 000f0d56=MacTrap #0xa884 || 000f0d52=pea (0xd8,PC) || 000f0d50=MacTrap #0xa884 || 000f0d4c=jsr (0x222,A5) ;FLOW
+000f0d7c	A884	BiathlonScore	000f0d78=jsr (0x222,A5) ;FLOW
+000f0d86	A893	BiathlonScore	000f0d82=move.w #0x7b,-(SP) || 000f0d7e=move.w #0x96,-(SP) || 000f0d7c=MacTrap #0xa884 || 000f0d78=jsr (0x222,A5) ;FLOW
+000f0d90	A891	BiathlonScore	000f0d8c=move.w #0x7b,-(SP) || 000f0d88=move.w #0xdc,-(SP) || 000f0d86=_MoveTo || 000f0d82=move.w #0x7b,-(SP) || 000f0d7e=move.w #0x96,-(SP) || 000f0d7c=MacTrap #0xa884
+000f0dec	A893	BiathlonScore	000f0de8=move.w #0x8f,-(SP) || 000f0de4=move.w #0x2e,-(SP) || 000f0de2=bra.b 0x000f0da4 ;FLOW
+000f0df2	A884	BiathlonScore	000f0dee=pea (0x36,PC) || 000f0dec=_MoveTo || 000f0de8=move.w #0x8f,-(SP) || 000f0de4=move.w #0x2e,-(SP) || 000f0de2=bra.b 0x000f0da4 ;FLOW
+000f0dfc	A893	BiathlonScore	000f0df8=move.w #0x8f,-(SP) || 000f0df4=move.w #0xaa,-(SP) || 000f0df2=MacTrap #0xa884 || 000f0dee=pea (0x36,PC) || 000f0dec=_MoveTo || 000f0de8=move.w #0x8f,-(SP)
+000f0e1c	A884	BiathlonScore	000f0e18=jsr (0x222,A5) ;FLOW
+000f0e6a	A975	BiathlonMain	000f0e68=clr.l -(SP) || 000f0e64=jsr 0x000f0840 ;FLOW
+0010000e	A9F1	BobsledInit	0010000c=move.l A0,-(SP) || 00100008=lea (0x2a2,A5),A0 || 00100004=movem.l {  D7 D6 D5},-(SP) || 00100000=link.w A6,-0x6 || 000f0eb6=rts ;FLOW
+0010010a	A9F1	BobsledInit	00100108=move.l A0,-(SP) || 00100104=lea (0x27a,A5),A0 || 00100100=jsr (0x102,A5) ;FLOW
+001100a0	A874	SkiJumpDrawFrame	0011009c=pea (-0xc,A6) || 0011009a=bra.b 0x00110094 ;FLOW
+001100d2	A873	SkiJumpDrawFrame	001100ce=move.l (-0x62,A5),-(SP) || 001100cc=moveq 0x1,D7 || 001100c8=move.l A0,(-0x5e,A5) || 001100c4=lea (-0x13a,A5),A0 || 001100c0=move.l A0,(-0x62,A5) || 001100bc=lea (-0xce,A5),A0
+001101f2	A873	SkiJumpDrawFrame	001101ee=move.l (-0xc,A6),-(SP) || 001101e8=move.b #0x1,(-0x47d,A5) || 001101e4=jsr (0x26a,A5) ;FLOW
+00110202	A975	SkiJumpDrawFrame	00110200=clr.l -(SP) || 001101fe=move.l D0,-(SP) || 001101fc=bne.b 0x00110212 ;FLOW
+00110378	A975	SkiJumpFlightView	00110376=clr.l -(SP) || 00110370=move.b #0x3,(-0x39f,A5) || 0011036a=move.b #0x1,(-0x3a0,A5) || 00110366=jsr (0x2ba,A5) ;FLOW
+001103fc	A974	SkiJumpInRun	001103fa=clr.w -(SP) || 001103f8=bra.b 0x00110420 ;FLOW
+0011066c	A975	SkiJumpUpdateDistance	0011066a=clr.l -(SP) || 00110666=move.w D0w,(-0x3a2,A5) || 00110664=sub.w D6w,D0w || 00110660=move.w (-0x3a2,A5),D0w || 0011065e=move.w D0w,D6w || 0011065a=add.w #0xf,D0w
+0011067a	A975	SkiJumpUpdateDistance	00110678=clr.l -(SP) || 00110674=bge.w 0x0011071a ;FLOW
+001106ac	A873	SkiJumpUpdateDistance	001106a8=move.l (-0x62,A5),-(SP) || 001106a4=move.w D0w,(0x6,A0,D1w*0x1) || 001106a0=muls.w #0x24,D1 || 0011069c=lea (-0x34a,A5),A0 || 0011069a=ext.w D1w || 00110696=move.b (-0x204,A5),D1b
+001106c2	A8A7	SkiJumpUpdateDistance	001106be=move.w #0x88,-(SP) || 001106ba=move.w #0x1e8,-(SP) || 001106b6=move.w #0x7f,-(SP) || 001106b2=move.w #0x1a8,-(SP) || 001106ae=pea (-0xc,A6) || 001106ac=_SetPort
+001106cc	A8A5	SkiJumpUpdateDistance	001106c8=pea (-0x3c2,A5) || 001106c4=pea (-0xc,A6) || 001106c2=_SetRect || 001106be=move.w #0x88,-(SP) || 001106ba=move.w #0x1e8,-(SP) || 001106b6=move.w #0x7f,-(SP)
+001106d2	A889	SkiJumpUpdateDistance	001106ce=move.w #0xb,-(SP) || 001106cc=_FillRect || 001106c8=pea (-0x3c2,A5) || 001106c4=pea (-0xc,A6) || 001106c2=_SetRect || 001106be=move.w #0x88,-(SP)
+00110712	A8EC	SkiJumpUpdateDistance	00110710=clr.l -(SP) || 0011070e=clr.w -(SP) || 0011070a=pea (-0xc,A6) || 00110706=pea (-0xc,A6) || 00110702=pea (0x2,A0) || 001106fe=movea.l (-0x5e,A5),A0
+00110718	A889	SkiJumpUpdateDistance	00110714=move.w #0x9,-(SP) || 00110712=_CopyBits || 00110710=clr.l -(SP) || 0011070e=clr.w -(SP) || 0011070a=pea (-0xc,A6) || 00110706=pea (-0xc,A6)
+0011073a	A975	SkiJumpApplyWobble	00110738=clr.l -(SP) || 00110736=bne.b 0x00110744 ;FLOW
+00110762	A975	SkiJumpFlight	00110760=clr.l -(SP) || 0011075c=link.w A6,0x0 || 0011075a=rts ;FLOW
+00110842	A975	SkiJumpRunOut	00110840=clr.l -(SP) || 0011083c=movem.l {  A4 D7 D6},-(SP) || 00110838=link.w A6,-0x6 || 00110836=rts ;FLOW
+0011096c	A873	SkiJumpScore	0011096a=move.l A0,-(SP) || 00110966=lea (-0x13a,A5),A0 || 00110962=jsr (0x1fa,A5) ;FLOW
+00110982	A8A7	SkiJumpScore	0011097e=move.w #0xaf,-(SP) || 0011097a=move.w #0xe6,-(SP) || 00110976=move.w #0x32,-(SP) || 00110972=move.w #0x24,-(SP) || 0011096e=pea (-0x10,A6) || 0011096c=_SetPort
+00110990	A8A9	SkiJumpScore	0011098c=move.w #-0x4,-(SP) || 00110988=move.w #-0x4,-(SP) || 00110984=pea (-0x10,A6) || 00110982=_SetRect || 0011097e=move.w #0xaf,-(SP) || 0011097a=move.w #0xe6,-(SP)
+0011099a	A8A5	SkiJumpScore	00110996=pea (-0x3ba,A5) || 00110992=pea (-0x10,A6) || 00110990=_InsetRect || 0011098c=move.w #-0x4,-(SP) || 00110988=move.w #-0x4,-(SP) || 00110984=pea (-0x10,A6)
+001109a0	A8A1	SkiJumpScore	0011099c=pea (-0x10,A6) || 0011099a=_FillRect || 00110996=pea (-0x3ba,A5) || 00110992=pea (-0x10,A6) || 00110990=_InsetRect || 0011098c=move.w #-0x4,-(SP)
+001109ae	A8A9	SkiJumpScore	001109aa=move.w #0x2,-(SP) || 001109a6=move.w #0x2,-(SP) || 001109a2=pea (-0x10,A6) || 001109a0=_FrameRect || 0011099c=pea (-0x10,A6) || 0011099a=_FillRect
+001109b8	A89B	SkiJumpScore	001109b4=move.w #0x2,-(SP) || 001109b0=move.w #0x2,-(SP) || 001109ae=_InsetRect || 001109aa=move.w #0x2,-(SP) || 001109a6=move.w #0x2,-(SP) || 001109a2=pea (-0x10,A6)
+001109be	A8A1	SkiJumpScore	001109ba=pea (-0x10,A6) || 001109b8=_PenSize || 001109b4=move.w #0x2,-(SP) || 001109b0=move.w #0x2,-(SP) || 001109ae=_InsetRect || 001109aa=move.w #0x2,-(SP)
+001109c8	A89B	SkiJumpScore	001109c4=move.w #0x1,-(SP) || 001109c0=move.w #0x1,-(SP) || 001109be=_FrameRect || 001109ba=pea (-0x10,A6) || 001109b8=_PenSize || 001109b4=move.w #0x2,-(SP)
+00110a00	A893	SkiJumpScore	001109fc=move.w #0x49,-(SP) || 001109f8=move.w #0x4b,-(SP) || 001109f4=jsr (0x17a,A5) ;FLOW
+00110a06	A884	SkiJumpScore	00110a02=pea (0x118,PC) || 00110a00=_MoveTo || 001109fc=move.w #0x49,-(SP) || 001109f8=move.w #0x4b,-(SP) || 001109f4=jsr (0x17a,A5) ;FLOW
+00110a14	A893	SkiJumpScore	00110a10=move.w #0x62,-(SP) || 00110a0c=move.w #0x2e,-(SP) || 00110a08=move.w D7w,(-0x6,A6) || 00110a06=MacTrap #0xa884 || 00110a02=pea (0x118,PC) || 00110a00=_MoveTo
+00110a1a	A884	SkiJumpScore	00110a16=pea (0xf8,PC) || 00110a14=_MoveTo || 00110a10=move.w #0x62,-(SP) || 00110a0c=move.w #0x2e,-(SP) || 00110a08=move.w D7w,(-0x6,A6) || 00110a06=MacTrap #0xa884
+00110a2c	A884	SkiJumpScore	00110a28=jsr (0x222,A5) ;FLOW
+00110a32	A884	SkiJumpScore	00110a2e=pea (0xd8,PC) || 00110a2c=MacTrap #0xa884 || 00110a28=jsr (0x222,A5) ;FLOW
+00110a46	A893	SkiJumpScore	00110a42=move.w #0x76,-(SP) || 00110a3e=move.w #0x2e,-(SP) || 00110a3a=move.w D0w,(-0x6,A6) || 00110a36=muls.w #0x3,D0 || 00110a34=move.l D7,D0 || 00110a32=MacTrap #0xa884
+00110a58	A884	SkiJumpScore	00110a54=jsr (0x222,A5) ;FLOW
+00110a5e	A884	SkiJumpScore	00110a5a=pea (0x9a,PC) || 00110a58=MacTrap #0xa884 || 00110a54=jsr (0x222,A5) ;FLOW
+00110a68	A893	SkiJumpScore	00110a64=move.w #0x8a,-(SP) || 00110a60=move.w #0x32,-(SP) || 00110a5e=MacTrap #0xa884 || 00110a5a=pea (0x9a,PC) || 00110a58=MacTrap #0xa884 || 00110a54=jsr (0x222,A5) ;FLOW
+00110a88	A884	SkiJumpScore	00110a84=jsr (0x222,A5) ;FLOW
+00110a8e	A884	SkiJumpScore	00110a8a=pea (0x5c,PC) || 00110a88=MacTrap #0xa884 || 00110a84=jsr (0x222,A5) ;FLOW
+00110a98	A893	SkiJumpScore	00110a94=move.w #0x9e,-(SP) || 00110a90=move.w #0x2e,-(SP) || 00110a8e=MacTrap #0xa884 || 00110a8a=pea (0x5c,PC) || 00110a88=MacTrap #0xa884 || 00110a84=jsr (0x222,A5) ;FLOW
+00110ab8	A884	SkiJumpScore	00110ab4=jsr (0x222,A5) ;FLOW
+00110abe	A884	SkiJumpScore	00110aba=pea (0x1e,PC) || 00110ab8=MacTrap #0xa884 || 00110ab4=jsr (0x222,A5) ;FLOW
+00110b44	A032	SkiJumpMain	00110b42=move.l (SP)+,D0 || 00110b40=clr.w -(SP) || 00110b3c=move.w #-0x1,-(SP) || 00110b38=jsr 0x00110296 ;FLOW
+0012015a	A861	OpeningInit	00120158=clr.w -(SP) || 00120156=move.l D0,-(SP) || 00120154=clr.l D0 || 00120150=move.w D1w,(0x2c,A4) || 0012014e=sub.w D0w,D1w || 0012014a=move.w (0x2c,A4),D1w
+00120172	A861	OpeningInit	00120170=clr.w -(SP) || 0012016e=move.l D0,-(SP) || 0012016c=clr.l D0 || 00120168=move.w D0w,(0x22,A4) || 00120162=and.l #-0x1000,D0 || 00120160=move.w D1w,D0w
+001201aa	A9A0	OpeningInit	001201a6=move.w #0x64,-(SP) || 001201a2=move.l (0x34,PC),-(SP) || 001201a0=clr.l -(SP) || 0012019c=clr.w (0x1d8,A3) || 00120198=clr.w (0x1d6,A3) || 00120194=clr.b (0x1d4,A3)
+001201c6	A9A3	OpeningInit	001201c2=move.l (-0xe,A6),-(SP) || 001201c0=bgt.b 0x001201bc ;FLOW
+0012028a	A873	OpeningParade	00120286=move.l (-0x62,A5),-(SP) || 00120284=moveq 0x1,D6 || 00120280=move.l A0,(-0x5e,A5) || 0012027c=lea (-0x13a,A5),A0 || 00120278=move.l A0,(-0x62,A5) || 00120274=lea (-0xce,A5),A0
+001203aa	A975	OpeningParade	001203a8=clr.l -(SP) || 001203a2=move.b #0x1,(-0x47d,A5) || 001203a0=ble.b 0x00120342 ;FLOW
+001203ea	A861	OpeningParade	001203e8=clr.w -(SP) || 001203e6=move.l D0,-(SP) || 001203e4=clr.l D0 || 001203e2=blt.b 0x0012041a ;FLOW
+00120404	A861	OpeningParade	00120402=clr.w -(SP) || 00120400=move.l D0,-(SP) || 001203fe=clr.l D0 || 001203fa=move.w D0w,(0x1d6,A4) || 001203f8=subq.l #0x2,D0 || 001203f2=and.l #0x3,D0
+00120562	A861	OpeningParade	00120560=clr.w -(SP) || 0012055e=move.l D0,-(SP) || 0012055c=clr.l D0 || 00120558=move.w D1w,(0x2c,A4) || 00120556=sub.w D0w,D1w || 00120552=move.w (0x2c,A4),D1w
+0012057a	A861	OpeningParade	00120578=clr.w -(SP) || 00120576=move.l D0,-(SP) || 00120574=clr.l D0 || 00120570=move.w D0w,(0x22,A4) || 0012056a=and.l #-0x1000,D0 || 00120568=move.w D1w,D0w
+001205c4	A975	OpeningRunParade	001205c2=clr.l -(SP) || 001205be=move.b (SP)+,(-0x1fd,A5) || 001205ba=jsr (0xfa,A5) ;FLOW
+001205f2	A975	OpeningRunParade	001205f0=clr.l -(SP) || 001205ea=move.b #0x2,(0x1d4,A0) || 001205e8=movea.l (A0),A0 || 001205e4=movea.l (-0x482,A5),A0 || 001205e0=beq.w 0x00120684 ;FLOW
+00120616	A975	OpeningRunParade	00120614=clr.l -(SP) || 00120610=movem.l {  A0 D0},-(SP) || 0012060c=muls.w #0x4e,D0 || 0012060a=move.l D5,D0 || 00120608=ext.w D5w || 00120606=movea.l (A0),A0
+0012062a	A861	OpeningRunParade	00120628=clr.w -(SP) || 00120624=movem.l {  A0 D2 D1 D0},-(SP) || 00120622=clr.l D2 || 00120620=add.l D2,D1 || 0012061e=moveq 0x3c,D2 || 0012061a=movem.l (SP)+,{ D0 A0}
+0012064a	A975	OpeningRunParade	00120648=clr.l -(SP) || 00120646=ble.b 0x00120602 ;FLOW
+001206c8	A975	OpeningRunParade	001206c6=clr.l -(SP) || 001206c0=move.b #0x1,(0x1d4,A0) || 001206be=movea.l (A0),A0 || 001206ba=movea.l (-0x482,A5),A0 || 001206b8=clr.b D4b || 001206b6=beq.b 0x001206e4 ;FLOW
+00120704	A032	OpeningMain	00120702=move.l (SP)+,D0 || 00120700=clr.w -(SP) || 001206fc=move.w #-0x1,-(SP) || 001206f8=clr.b (-0x1fd,A5) || 001206f4=link.w A6,0x0 || 001206f2=rts ;FLOW
+0012071e	A032	OpeningMain	0012071c=move.l (SP)+,D0 || 0012071a=clr.w -(SP) || 00120716=move.w #-0x1,-(SP) || 00120712=jsr 0x001201f2 ;FLOW
+0013005e	A9A0	EnterRegistration	0013005a=move.w #0x64,-(SP) || 00130056=move.l (0x38,PC),-(SP) || 00130054=clr.l -(SP) || 00130052=bra.b 0x00130084 ;FLOW
+00130072	A997	EnterRegistration	0013006e=pea (0x1a,PC) || 0013006c=clr.w -(SP) || 00130068=jsr (0x172,A5) ;FLOW
+001300bc	A89B	RegistrationUnhighlight	001300b8=move.w #0x3,-(SP) || 001300b4=move.w #0x3,-(SP) || 001300b0=jsr (0x182,A5) ;FLOW
+001300c2	A89C	RegistrationUnhighlight	001300be=move.w #0xa,-(SP) || 001300bc=_PenSize || 001300b8=move.w #0x3,-(SP) || 001300b4=move.w #0x3,-(SP) || 001300b0=jsr (0x182,A5) ;FLOW
+001300c8	A8A1	RegistrationUnhighlight	001300c4=pea (-0x22,A4) || 001300c2=_PenMode || 001300be=move.w #0xa,-(SP) || 001300bc=_PenSize || 001300b8=move.w #0x3,-(SP) || 001300b4=move.w #0x3,-(SP)
+001300ce	A89E	RegistrationUnhighlight	001300ca=clr.b (-0x25,A4) || 001300c8=_FrameRect || 001300c4=pea (-0x22,A4) || 001300c2=_PenMode || 001300be=move.w #0xa,-(SP) || 001300bc=_PenSize
+00130106	A98D	RegistrationHighlightItem	00130102=pea (-0x22,A3) || 001300fe=pea (-0xe,A3) || 001300fa=pea (-0x12,A3) || 001300f6=move.w (0xc,A6),-(SP) || 001300f2=move.l (-0x1fa,A5),-(SP) || 001300ee=jsr 0x001300a0 ;FLOW
+00130138	A89B	RegistrationHighlightItem	00130134=move.w #0x3,-(SP) || 00130130=move.w #0x3,-(SP) || 0013012c=move.w D0w,(0x4,A4) || 0013012a=addq.w #0x3,D0w || 00130126=move.w (0x4,A4),D0w || 00130122=move.w D0w,(0x6,A4)
+00130156	A8A1	RegistrationHighlightItem	00130152=pea (-0x22,A3) || 0013014e=move.w D0w,(0x6,A4) || 0013014c=addq.w #0x1,D0w || 00130148=move.w (0x6,A4),D0w || 00130144=move.w D0w,(0x4,A4) || 00130142=addq.w #0x1,D0w
+001301b0	A915	RunRegistration	001301ac=move.l (-0x1fa,A5),-(SP) || 001301aa=bgt.b 0x001301a6 ;FLOW
+001301b6	A873	RunRegistration	001301b2=move.l (-0x1fa,A5),-(SP) || 001301b0=MacTrap #0xa915 || 001301ac=move.l (-0x1fa,A5),-(SP) || 001301aa=bgt.b 0x001301a6 ;FLOW
+001301be	A991	RunRegistration	001301ba=pea (-0x6,A6) || 001301b8=clr.l -(SP) || 001301b6=_SetPort || 001301b2=move.l (-0x1fa,A5),-(SP) || 001301b0=MacTrap #0xa915 || 001301ac=move.l (-0x1fa,A5),-(SP)
+00130212	A98D	RunRegistration	0013020e=pea (-0x1a,A6) || 0013020a=pea (-0xe,A6) || 00130206=pea (-0x12,A6) || 00130202=move.w (-0x6,A6),-(SP) || 001301fe=move.l (-0x1fa,A5),-(SP) || 001301fa=move.w D0w,(-0x6,A6)
+0013022a	A9A0	RunRegistration	00130228=move.w D0w,-(SP) || 00130224=add.w (-0x24,A6),D0w || 00130222=move.l D7,D0 || 0013021e=move.l (0x1ca,PC),-(SP) || 0013021c=clr.l -(SP) || 00130218=jsr (0xd2,A5) ;FLOW
+00130244	A98E	RunRegistration	00130240=pea (-0x1a,A6) || 0013023c=move.l (-0xe,A6),-(SP) || 00130238=move.w (-0x12,A6),-(SP) || 00130234=move.w (-0x6,A6),-(SP) || 00130230=move.l (-0x1fa,A5),-(SP) || 0013022c=move.l (SP)+,(-0xe,A6)
+0013024a	A928	RunRegistration	00130246=pea (-0x1a,A6) || 00130244=MacTrap #0xa98e || 00130240=pea (-0x1a,A6) || 0013023c=move.l (-0xe,A6),-(SP) || 00130238=move.w (-0x12,A6),-(SP) || 00130234=move.w (-0x6,A6),-(SP)
+0013026c	A98D	RunRegistration	00130268=pea (-0x1a,A6) || 00130264=pea (-0xa,A6) || 00130260=pea (-0x12,A6) || 0013025c=move.w #0x4,-(SP) || 00130258=move.l (-0x1fa,A5),-(SP) || 00130254=bra.w 0x001303a4 ;FLOW
+00130276	A990	RunRegistration	00130272=pea (-0x226,A6) || 0013026e=move.l (-0xa,A6),-(SP) || 0013026c=_GetDItem || 00130268=pea (-0x1a,A6) || 00130264=pea (-0xa,A6) || 00130260=pea (-0x12,A6)
+00130296	A98F	RunRegistration	00130292=pea (0x154,PC) || 0013028e=move.l (-0xa,A6),-(SP) || 0013028a=beq.w 0x0013038e ;FLOW
+0013034c	A98D	RunRegistration	00130348=pea (-0x1a,A6) || 00130344=pea (-0xa,A6) || 00130340=pea (-0x12,A6) || 0013033c=move.w #0x3,-(SP) || 00130338=move.l (-0x1fa,A5),-(SP) || 00130336=bra.b 0x001303a4 ;FLOW
+00130356	A990	RunRegistration	00130352=pea (-0x226,A6) || 0013034e=move.l (-0xa,A6),-(SP) || 0013034c=_GetDItem || 00130348=pea (-0x1a,A6) || 00130344=pea (-0xa,A6) || 00130340=pea (-0x12,A6)
+00130384	A98F	RunRegistration	00130380=pea (-0x226,A6) || 0013037c=move.l (-0xa,A6),-(SP) || 00130378=move.b D1b,(0x0,A0,D0w*0x1) || 00130374=lea (-0x226,A6),A0 || 00130370=add.w #0x31,D1w || 0013036e=ext.w D1w
+0013038a	A928	RunRegistration	00130386=pea (-0x1a,A6) || 00130384=_SetIText || 00130380=pea (-0x226,A6) || 0013037c=move.l (-0xa,A6),-(SP) || 00130378=move.b D1b,(0x0,A0,D0w*0x1) || 00130374=lea (-0x226,A6),A0
+001303a4	A89E	RunRegistration	001303a0=jsr 0x001300d8 ;FLOW
+001303b0	A99A	RunRegistration	001303ac=move.w (-0x1f4,A5),-(SP) || 001303a8=beq.w 0x001301b8 ;FLOW
+001303b6	A983	RunRegistration	001303b2=move.l (-0x1fa,A5),-(SP) || 001303b0=MacTrap #0xa99a || 001303ac=move.w (-0x1f4,A5),-(SP) || 001303a8=beq.w 0x001301b8 ;FLOW
+001303b8	A852	RunRegistration	001303b6=_DisposDialog || 001303b2=move.l (-0x1fa,A5),-(SP) || 001303b0=MacTrap #0xa99a || 001303ac=move.w (-0x1f4,A5),-(SP) || 001303a8=beq.w 0x001301b8 ;FLOW
+00140150	A88C	DrawStringInField	0014014c=pea (-0x100,A6) || 0014014a=clr.w -(SP) || 00140148=bgt.b 0x00140144 ;FLOW
+00140160	A884	DrawStringInField	0014015c=pea (-0x100,A6) || 00140158=move.w D0w,(-0x102,A6) || 00140156=sub.w (SP)+,D0w || 00140152=move.w (0x8,A6),D0w || 00140150=MacTrap #0xa88c || 0014014c=pea (-0x100,A6)
+00140168	A894	DrawStringInField	00140166=clr.w -(SP) || 00140162=move.w (-0x102,A6),-(SP) || 00140160=MacTrap #0xa884 || 0014015c=pea (-0x100,A6) || 00140158=move.w D0w,(-0x102,A6) || 00140156=sub.w (SP)+,D0w
+00140248	A89A	DrawRecordLine	00140244=pea (-0xac,A6) || 00140240=jsr 0x00140136 ;FLOW
+00150012	A9A0	CheckWorldRecords	0015000e=move.w #0x64,-(SP) || 0015000a=move.l (0x1ac,PC),-(SP) || 00150008=clr.l -(SP) || 00150004=movem.l {  A4 A3 D7 D6 D5 D4},-(SP) || 00150000=link.w A6,-0xba || 00140264=jmp (A0) ;FLOW
+00150052	A873	CheckWorldRecords	00150050=move.l A0,-(SP) || 0015004c=lea (-0x13a,A5),A0 || 00150048=clr.b (-0x1ff,A5) || 00150044=move.b D0b,(-0xb8,A6) || 00150042=neg.b D0b || 00150040=seq D0b
+0015013c	A8A7	CheckWorldRecords	00150138=move.w #0xaa,-(SP) || 00150134=move.w #0x1d3,-(SP) || 00150130=move.w #0x46,-(SP) || 0015012c=move.w #0x28,-(SP) || 00150128=pea (-0x8,A6) || 00150124=jsr (0x17a,A5) ;FLOW
+00150146	A8A5	CheckWorldRecords	00150142=pea (-0x3ba,A5) || 0015013e=pea (-0x8,A6) || 0015013c=_SetRect || 00150138=move.w #0xaa,-(SP) || 00150134=move.w #0x1d3,-(SP) || 00150130=move.w #0x46,-(SP)
+0015014c	A8A1	CheckWorldRecords	00150148=pea (-0x8,A6) || 00150146=_FillRect || 00150142=pea (-0x3ba,A5) || 0015013e=pea (-0x8,A6) || 0015013c=_SetRect || 00150138=move.w #0xaa,-(SP)
+00150156	A893	CheckWorldRecords	00150152=move.w #0x5a,-(SP) || 0015014e=move.w #0xb4,-(SP) || 0015014c=_FrameRect || 00150148=pea (-0x8,A6) || 00150146=_FillRect || 00150142=pea (-0x3ba,A5)
+0015015c	A884	CheckWorldRecords	00150158=pea (0x4a,PC) || 00150156=_MoveTo || 00150152=move.w #0x5a,-(SP) || 0015014e=move.w #0xb4,-(SP) || 0015014c=_FrameRect || 00150148=pea (-0x8,A6)
+00150166	A893	CheckWorldRecords	00150162=move.w #0x82,-(SP) || 0015015e=move.w #0x3c,-(SP) || 0015015c=MacTrap #0xa884 || 00150158=pea (0x4a,PC) || 00150156=_MoveTo || 00150152=move.w #0x5a,-(SP)
+0015019a	A9F1	CheckWorldRecords	00150198=move.l A0,-(SP) || 00150194=lea (0x382,A5),A0 || 00150190=jsr (0x382,A5) ;FLOW
+001501ce	A9A0	ComputeMedalStandings	001501ca=move.w #0x64,-(SP) || 001501c6=move.l (0xa0,PC),-(SP) || 001501c4=clr.l -(SP) || 001501c0=movem.l {  A4 D7 D3},-(SP) || 001501bc=link.w A6,-0x4 || 001501a2=rts ;FLOW
+0015027a	A997	RunResultsDialog	00150276=pea (0x4fc,PC) || 00150274=clr.w -(SP) || 00150270=movem.l {  A4 D7 D6 D5 D4 D3},-(SP) || 0015026c=link.w A6,-0x75e || 00150266=rts ;FLOW
+00150288	A032	RunResultsDialog	00150286=move.l (SP)+,D0 || 00150284=clr.w -(SP) || 00150280=move.w #-0x1,-(SP) || 0015027c=move.w (SP)+,(-0x1f4,A5) || 0015027a=MacTrap #0xa997 || 00150276=pea (0x4fc,PC)
+001502d2	A975	RunResultsDialog	001502d0=clr.l -(SP) || 001502cc=jsr (0x17a,A5) ;FLOW
+001504a2	A98D	RunResultsDialog	0015049e=pea (-0x58,A6) || 0015049a=pea (-0x4e,A6) || 00150496=pea (-0x50,A6) || 00150494=move.w D4w,-(SP) || 00150490=move.l (-0x1fa,A5),-(SP) || 0015048e=move.w D0w,D4w
+001504ba	A9A0	RunResultsDialog	001504b8=move.w D0w,-(SP) || 001504b4=add.w #0x12c,D0w || 001504b2=ext.w D0w || 001504ae=move.b (0x20,A4),D0b || 001504aa=move.l (0x2c2,PC),-(SP) || 001504a8=clr.l -(SP)
+001504cc	A8A8	RunResultsDialog	001504ca=clr.w -(SP) || 001504c6=move.w #0x3e8,-(SP) || 001504c2=pea (-0x58,A6) || 001504c0=bra.b 0x001504ce ;FLOW
+001504e0	A98E	RunResultsDialog	001504dc=pea (-0x58,A6) || 001504d8=move.l (-0x4e,A6),-(SP) || 001504d4=move.w (-0x50,A6),-(SP) || 001504d2=move.w D4w,-(SP) || 001504ce=move.l (-0x1fa,A5),-(SP) || 001504cc=_OffsetRect
+0015050e	A98D	RunResultsDialog	0015050a=pea (-0x58,A6) || 00150506=pea (-0x4e,A6) || 00150502=pea (-0x50,A6) || 00150500=move.w D4w,-(SP) || 001504fc=move.l (-0x1fa,A5),-(SP) || 001504fa=move.w D0w,D4w
+00150522	A8A8	RunResultsDialog	00150520=clr.w -(SP) || 0015051c=move.w #0x3e8,-(SP) || 00150518=pea (-0x58,A6) || 00150516=beq.b 0x0015053c ;FLOW
+00150536	A98E	RunResultsDialog	00150532=pea (-0x58,A6) || 0015052e=move.l (-0x4e,A6),-(SP) || 0015052a=move.w (-0x50,A6),-(SP) || 00150528=move.w D4w,-(SP) || 00150524=move.l (-0x1fa,A5),-(SP) || 00150522=_OffsetRect
+00150544	A990	RunResultsDialog	00150540=pea (-0x358,A6) || 0015053c=move.l (-0x4e,A6),-(SP) || 00150538=bra.w 0x001506dc ;FLOW
+001506da	A98F	RunResultsDialog	001506d6=pea (-0x358,A6) || 001506d2=move.l (-0x4e,A6),-(SP) || 001506d0=bgt.b 0x001506cc ;FLOW
+001506f8	A915	RunResultsDialog	001506f4=move.l (-0x1fa,A5),-(SP) || 001506f0=ble.w 0x00150458 ;FLOW
+001506fc	A975	RunResultsDialog	001506fa=clr.l -(SP) || 001506f8=MacTrap #0xa915 || 001506f4=move.l (-0x1fa,A5),-(SP) || 001506f0=ble.w 0x00150458 ;FLOW
+00150708	A974	RunResultsDialog	00150706=clr.w -(SP) || 00150704=ble.b 0x00150712 ;FLOW
+00150732	A991	RunResultsDialog	0015072e=pea (-0x36,A6) || 0015072c=clr.l -(SP) || 00150728=jsr (0x17a,A5) ;FLOW
+00150738	A983	RunResultsDialog	00150734=move.l (-0x1fa,A5),-(SP) || 00150732=_ModalDialog || 0015072e=pea (-0x36,A6) || 0015072c=clr.l -(SP) || 00150728=jsr (0x17a,A5) ;FLOW
+0015073e	A99A	RunResultsDialog	0015073a=move.w (-0x1f4,A5),-(SP) || 00150738=_DisposDialog || 00150734=move.l (-0x1fa,A5),-(SP) || 00150732=_ModalDialog || 0015072e=pea (-0x36,A6) || 0015072c=clr.l -(SP)
+0016000e	A9A0	EnterWorldRecords	0016000a=move.w #0x64,-(SP) || 00160006=move.l (0x6c,PC),-(SP) || 00160004=clr.l -(SP) || 00160000=link.w A6,-0x8 || 00150762=rts ;FLOW
+00160022	A873	EnterWorldRecords	00160020=move.l A0,-(SP) || 0016001c=lea (-0x13a,A5),A0 || 00160018=jsr (0x172,A5) ;FLOW
+00160038	A8A7	EnterWorldRecords	00160034=move.w #0xf5,-(SP) || 00160030=move.w #0x1d3,-(SP) || 0016002c=move.w #0x28,-(SP) || 00160028=move.w #0x28,-(SP) || 00160024=pea (-0x8,A6) || 00160022=_SetPort
+00160042	A8A5	EnterWorldRecords	0016003e=pea (-0x3ba,A5) || 0016003a=pea (-0x8,A6) || 00160038=_SetRect || 00160034=move.w #0xf5,-(SP) || 00160030=move.w #0x1d3,-(SP) || 0016002c=move.w #0x28,-(SP)
+00160048	A8A1	EnterWorldRecords	00160044=pea (-0x8,A6) || 00160042=_FillRect || 0016003e=pea (-0x3ba,A5) || 0016003a=pea (-0x8,A6) || 00160038=_SetRect || 00160034=move.w #0xf5,-(SP)
+00160052	A893	EnterWorldRecords	0016004e=move.w #0x3c,-(SP) || 0016004a=move.w #0xc8,-(SP) || 00160048=_FrameRect || 00160044=pea (-0x8,A6) || 00160042=_FillRect || 0016003e=pea (-0x3ba,A5)
+00160058	A884	EnterWorldRecords	00160054=pea (0x10,PC) || 00160052=_MoveTo || 0016004e=move.w #0x3c,-(SP) || 0016004a=move.w #0xc8,-(SP) || 00160048=_FrameRect || 00160044=pea (-0x8,A6)
+0016005a	A850	EnterWorldRecords	00160058=MacTrap #0xa884 || 00160054=pea (0x10,PC) || 00160052=_MoveTo || 0016004e=move.w #0x3c,-(SP) || 0016004a=move.w #0xc8,-(SP) || 00160048=_FrameRect
+00160060	A851	EnterWorldRecords	0016005c=pea (-0x58,A5) || 0016005a=_InitCursor || 00160058=MacTrap #0xa884 || 00160054=pea (0x10,PC) || 00160052=_MoveTo || 0016004e=move.w #0x3c,-(SP)
+0016009c	A9F1	RunWorldRecords	0016009a=move.l A0,-(SP) || 00160096=lea (0x382,A5),A0 || 00160092=jsr (0x382,A5) ;FLOW
+001600d0	A893	RunWorldRecords	001600ce=move.w D0w,-(SP) || 001600ca=add.w #0x64,D0w || 001600c6=muls.w #0x14,D0 || 001600c4=move.l D6,D0 || 001600c0=move.w #0x37,-(SP) || 001600bc=move.l A0,(-0xb8,A6)
+001600fa	A8A7	RunWorldRecords	001600f6=move.w #0xf0,-(SP) || 001600f2=move.w #0xc8,-(SP) || 001600ee=move.w #0xdc,-(SP) || 001600ea=move.w #0x96,-(SP) || 001600e6=pea (-0xb4,A6) || 001600e4=ble.b 0x001600ac ;FLOW
+00160108	A8B0	RunWorldRecords	00160104=move.w #0x8,-(SP) || 00160100=move.w #0x8,-(SP) || 001600fc=pea (-0xb4,A6) || 001600fa=_SetRect || 001600f6=move.w #0xf0,-(SP) || 001600f2=move.w #0xc8,-(SP)
+00160112	A893	RunWorldRecords	0016010e=move.w #0xea,-(SP) || 0016010a=move.w #0xa8,-(SP) || 00160108=MacTrap #0xa8b0 || 00160104=move.w #0x8,-(SP) || 00160100=move.w #0x8,-(SP) || 001600fc=pea (-0xb4,A6)
+00160118	A884	RunWorldRecords	00160114=pea (0x34,PC) || 00160112=_MoveTo || 0016010e=move.w #0xea,-(SP) || 0016010a=move.w #0xa8,-(SP) || 00160108=MacTrap #0xa8b0 || 00160104=move.w #0x8,-(SP)
+0016011a	A850	RunWorldRecords	00160118=MacTrap #0xa884 || 00160114=pea (0x34,PC) || 00160112=_MoveTo || 0016010e=move.w #0xea,-(SP) || 0016010a=move.w #0xa8,-(SP) || 00160108=MacTrap #0xa8b0

@@ -1,0 +1,145 @@
+{$D+}
+PROCEDURE StopInt;
+BEGIN
+InstallFlipVBL(NIL, NIL);
+ShowMainPage
+END;
+{$D-}
+PROCEDURE UnpackSpriteFrame(h: SpatHandle);
+VAR
+unused: INTEGER;
+n: INTEGER;
+src, dst: Ptr;
+BEGIN
+WITH h^^ DO
+n := BAND(words, $7FFF) * rows * 2;
+src := @h^^.hOff;
+dst := @frameUnpackBuf^.hOff;
+BlockMove(src, dst, 8);
+src := @h^^.data;
+dst := @frameUnpackBuf^.data;
+UnpackBits(src, dst, n);
+UnpackBits(src, dst, n);
+WITH frameUnpackBuf^ DO
+words := BAND(words, $7FFF)
+END;
+FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle;
+VAR
+h: SpatHandle;
+BEGIN
+WITH list^^ DO
+BEGIN
+IF (frame > last) OR (frame < 0) THEN
+frame := 0;
+h := SpatHandle(items[frame]);
+WITH h^^ DO
+IF BAND(words, $FFFF8000) <> 0 THEN
+BEGIN
+UnpackSpriteFrame(h);
+h := @frameUnpackBuf
+END
+END;
+GetSpriteFrame := Handle(h)
+END;
+PROCEDURE DisposeSpriteSet(list: ResList);
+VAR
+n, i: INTEGER;
+BEGIN
+IF list = NIL THEN
+EXIT(DisposeSpriteSet);
+n := list^^.last;
+FOR i := 0 TO n DO
+DisposHandleAnyZone(list^^.items[i]);
+DisposHandleAnyZone(Handle(list))
+END;
+PROCEDURE GetVEIN(VAR m: Motion; id: INTEGER);
+VAR
+h: Handle;
+BEGIN
+h := GetResource('VEIN', id);
+m := MotionHandle(h)^^
+END;
+PROCEDURE ReleaseAllVEIN(baseID: INTEGER);
+VAR
+n, i: INTEGER;
+h: Handle;
+BEGIN
+SetResLoad(FALSE);
+n := CountResources('VEIN');
+FOR i := 1 TO n DO
+BEGIN
+h := GetIndResource('VEIN', i);
+IF h <> NIL THEN
+ReleaseResource(h)
+END;
+SetResLoad(TRUE)
+END;
+FUNCTION FormatScore(score: LongWords; kind: StateID): Str255;
+VAR
+s: Str255;
+hundreds, tens, ones: INTEGER;
+PROCEDURE AppendChar(ch: CHAR);
+VAR
+len: -128..127;
+BEGIN
+len := ORD(s[0]);
+len := len + 1;
+s[len] := ch;
+s[0] := CHR(len)
+END;
+PROCEDURE AppendDigit(d: INTEGER);
+BEGIN
+AppendChar(CHR(d + 48))
+END;
+{$SC+}
+PROCEDURE Append2Digits(n: INTEGER; blankZero: BOOLEAN);
+VAR
+t: INTEGER;
+BEGIN
+t := n DIV 10;
+IF (t = 0) AND blankZero THEN
+AppendChar(' ')
+ELSE
+AppendDigit(t);
+AppendDigit(n MOD 10)
+END;
+BEGIN
+s := '';
+CASE kind OF
+ST_BIATHLON, ST_BOBSLED:
+BEGIN
+Append2Digits(score.b1, TRUE);
+AppendChar(':');
+Append2Digits(score.b2, FALSE);
+AppendChar('.');
+AppendDigit(score.b3)
+END;
+ST_SKI_JUMP:
+BEGIN
+hundreds := score.lo DIV 100;
+tens := score.lo DIV 10 MOD 10;
+ones := score.lo MOD 10;
+Append2Digits(hundreds, TRUE);
+AppendDigit(tens);
+AppendChar('.');
+AppendDigit(ones)
+END;
+ST_HOT_DOG, ST_FIGURE, ST_FREE:
+BEGIN
+Append2Digits(score.b3 DIV 10, TRUE);
+AppendChar('.');
+AppendDigit(score.b3 MOD 10)
+END;
+ST_FINAL:
+Append2Digits(score.b3, TRUE)
+END;
+FormatScore := s
+END;
+PROCEDURE DrawScore(score: LongInt; kind: StateID; h, v: INTEGER);
+VAR
+s: Str255;
+BEGIN
+s := FormatScore(LongWords(score), kind);
+MoveTo(h, v);
+DrawString(s)
+END;

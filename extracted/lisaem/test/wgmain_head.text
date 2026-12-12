@@ -1,0 +1,24 @@
+{%VARS}
+thePort: GrafPtr;
+randSeed: LongInt;
+maxMemResult: LongInt;
+recordsRefNum: INTEGER;
+{%IMPL}
+PROCEDURE MoreMasters; EXTERNAL;
+FUNCTION MaxMem(VAR grow: Size): Size; EXTERNAL;
+FUNCTION Eject(volName: Ptr; vRefNum: INTEGER): INTEGER; EXTERNAL;
+PROCEDURE EnsureAltScreen(pageOpt: INTEGER); EXTERNAL;
+PROCEDURE Restart; EXTERNAL;
+PROCEDURE Setup; EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+PROCEDURE RunState; EXTERNAL;
+PROCEDURE StopFlipper; EXTERNAL;
+PROCEDURE ShowMainPage; EXTERNAL;
+PROCEDURE StopSound; EXTERNAL;
+PROCEDURE StopSoundDriver; EXTERNAL;
+PROCEDURE InitGraf(globalPtr: Ptr); INLINE $A86E;
+PROCEDURE InitFonts; INLINE $A8FE;
+PROCEDURE InitWindows; INLINE $A912;
+PROCEDURE InitMenus; INLINE $A930;
+PROCEDURE InitDialogs(resumeProc: ProcPtr); INLINE $A97B;
+PROCEDURE TEInit; INLINE $A9CC;

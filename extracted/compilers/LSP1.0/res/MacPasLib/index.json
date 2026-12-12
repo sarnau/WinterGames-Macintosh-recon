@@ -1,0 +1,42 @@
+[
+ {
+  "type": "XDEF",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 484,
+  "file": "XDEF/0.bin"
+ },
+ {
+  "type": "NAME",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 2500,
+  "file": "NAME/0.bin"
+ },
+ {
+  "type": "XREF",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 618,
+  "file": "XREF/0.bin"
+ },
+ {
+  "type": "CODE",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 15842,
+  "file": "CODE/0.bin"
+ },
+ {
+  "type": "LHDR",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 992,
+  "file": "LHDR/0.bin"
+ }
+]

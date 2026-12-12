@@ -1,0 +1,9 @@
+{%VARS}
+lastStickDir: 0..4;
+{%IMPL}
+CONST cmdKey = $0100;
+FUNCTION GetOSEvent(mask: INTEGER; VAR evt: EventRecord): BOOLEAN; EXTERNAL;
+PROCEDURE SetCrsrPin(VAR r: Rect); EXTERNAL;
+PROCEDURE SetMousePos(h, v: INTEGER); EXTERNAL;
+PROCEDURE GetMouse(VAR pt: Point); INLINE $A972;
+FUNCTION Button: BOOLEAN; INLINE $A974;

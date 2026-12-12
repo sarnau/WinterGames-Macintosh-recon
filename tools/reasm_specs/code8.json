@@ -1,0 +1,88 @@
+{
+ "bin": "../../extracted/ghidra/CODE_8.bin",
+ "header": "; =============================================================================================\n;  Winter Games (Epyx, Macintosh, 1985) - the assembly head of CODE 8 (Bobsled)\n;\n;  A RECONSTRUCTION, not the original source. CODE 8 starts with 406 bytes that were not\n;  compiled from Pascal: the mini-map's state, three routines that move the dot along the\n;  track map, and the path they follow. The routines use MOVEM.W, DIVS and MULS, keep\n;  their state PC-relative and write to the screen directly; the Pascal code that follows\n;  (Bobsled.pas, from 0x196) declares them EXTERNAL. The mini-map is described in\n;  docs/events.md (\"Mini-map\").\n;\n;  Generated from the code bytes by tools/reasm.py (spec tools/reasm_specs/code8.json) and\n;  then named and commented. Assembled with `m68k-elf-as --mri` it gives the bytes\n;  0x000-0x195 of extracted/ghidra/CODE_8.bin back byte for byte (`reasm.py ... --verify`).\n;\n;  Coordinates are in 1/128 pixel: x >> 7, y >> 7 is the dot's pixel.\n;\n;  What is original, because the bytes fix it: every instruction and its encoding, the data\n;  and the order of everything. What is ours: the labels (the data names are Ghidra's), the comments and the layout.\n;\n;  Low memory used: ScrnBase $824. 0(A5) is QuickDraw's thePort pointer.\n; =============================================================================================",
+ "regions": [
+  [
+   "0",
+   "4",
+   "long"
+  ],
+  [
+   "4",
+   "12",
+   "word"
+  ],
+  [
+   "12",
+   "14",
+   "byte"
+  ],
+  [
+   "14",
+   "fe",
+   "code"
+  ],
+  [
+   "fe",
+   "196",
+   "word"
+  ]
+ ],
+ "labels": {
+  "0": "miniMapVars",
+  "14": "MiniMapResetPath",
+  "20": "MiniMapStartSegment",
+  "4c": "StartCurve",
+  "6a": "StoreSegment",
+  "78": "MiniMapPlotAndStep",
+  "da": "StepCurve",
+  "f8": "PlotDone",
+  "fe": "miniMapPath"
+ },
+ "blocks": {
+  "0": "The mini-map's state (20 bytes; the MiniMapVars struct in Ghidra, field names from there)",
+  "14": "PROCEDURE MiniMapResetPath: the path pointer back to the start of the table",
+  "20": "PROCEDURE MiniMapStartSegment(steps, curved: INTEGER): read the next path entry.\nA straight entry (x0, y0, x1, y1) gives the dot (x0, y0) and the step (x1-x0, y1-y0)/steps;\nthe path pointer advances by 4 only, so x1, y1 are the next entry's start. A curve entry\n(x0, y0, centre hi/lo, turn) is 8 bytes: its third word holds the centre's offsets from\n(x0, y0) in pixels as two signed bytes, and the fourth the angular step.",
+  "78": "PROCEDURE MiniMapPlotAndStep: XOR the dot into both screen pages, then advance it one step",
+  "fe": "The path: 76 words in 1/128 pixel, read by MiniMapStartSegment one segment at a time"
+ },
+ "comments": {
+  "0": "pathPtr: the next entry in miniMapPath",
+  "4": "x, y, then dx, dy: the step (straight) or the centre (curve)",
+  "c": "unused",
+  "10": "curveFactor: the angular step",
+  "12": "curved <> 0",
+  "13": "pad",
+  "14": "A0 := @miniMapPath",
+  "1c": "path pointer := A0",
+  "20": "pop the return address",
+  "22": "D0 = curved, D1 = steps",
+  "2c": "A1 = @miniMapVars",
+  "32": "miniMapVars.curved := curved",
+  "38": "straight: x0, y0, x1, y1",
+  "3c": "dx := (x1 - x0) / steps",
+  "42": "dy := (y1 - y0) / steps",
+  "48": "the end point starts the next entry",
+  "4c": "curve: x0, y0, centre, turn",
+  "52": "miniMapVars.curveFactor := turn",
+  "56": "centre x := x0 + hi byte * 128: the byte is the offset in pixels",
+  "60": "centre y := y0 + lo byte * 128",
+  "6a": "x, y, and the step or the centre",
+  "70": "path pointer := next entry",
+  "7c": "A1 = @miniMapVars",
+  "80": "x, y",
+  "86": "to pixels: >> 7",
+  "8c": "A0 := thePort (0(A5) points to it)",
+  "90": "* portBits.rowBytes (portBits is at +2)",
+  "94": "bit := x MOD 8",
+  "9a": "byte := x DIV 8",
+  "a0": "the pixel's mask",
+  "a8": "ScrnBase: the main page",
+  "ae": "XOR the dot",
+  "b0": "the alternate page: ScrnBase with bit 15 flipped",
+  "be": "x, y, dx, dy (or centre)",
+  "c4": "a curve?",
+  "ca": "straight: x += dx, y += dy",
+  "da": "curve (Minsky): x += (cy - y) * turn >> 7, then y += (x - cx) * turn >> 7"
+ }
+}

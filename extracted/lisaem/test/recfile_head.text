@@ -1,0 +1,27 @@
+{%TYPES}
+OSErr = INTEGER;
+OSType = PACKED ARRAY [1..4] OF CHAR;
+StringPtr = ^Str255;
+LongIntPtr = ^LongInt;
+FInfo = RECORD fdType, fdCreator: OSType; fdFlags: INTEGER; fdLocation: Point;
+fdFldr: INTEGER END;
+WorldRecord = RECORD score: LongInt; name: Str19; country: Str3 END;
+RecordsFile = ARRAY [8..13] OF WorldRecord;
+RecordsPtr = ^RecordsFile;
+{%VARS}
+recordsRefNum: INTEGER;
+{%IMPL}
+CONST fsFromStart = 1;
+FUNCTION SetFPos(refNum, posMode: INTEGER; posOff: LongInt): OSErr; EXTERNAL;
+FUNCTION FSWrite(refNum: INTEGER; VAR count: LongInt; buffPtr: Ptr): OSErr; EXTERNAL;
+FUNCTION FSRead(refNum: INTEGER; VAR count: LongInt; buffPtr: Ptr): OSErr; EXTERNAL;
+FUNCTION FSClose(refNum: INTEGER): OSErr; EXTERNAL;
+FUNCTION FlushVol(volName: StringPtr; vRefNum: INTEGER): OSErr; EXTERNAL;
+FUNCTION GetFInfo(fileName: Str255; vRefNum: INTEGER; VAR fndrInfo: FInfo): OSErr; EXTERNAL;
+FUNCTION FSDelete(fileName: Str255; vRefNum: INTEGER): OSErr; EXTERNAL;
+FUNCTION Create(fileName: Str255; vRefNum: INTEGER; creator, fileType: OSType): OSErr; EXTERNAL;
+FUNCTION FSOpen(fileName: Str255; vRefNum: INTEGER; VAR refNum: INTEGER): OSErr; EXTERNAL;
+PROCEDURE DrawScore(value: LongInt; kind: SignedByte; h, v: INTEGER); EXTERNAL;
+FUNCTION StringWidth(s: Str255): INTEGER; INLINE $A88C;
+PROCEDURE Move(dh, dv: INTEGER); INLINE $A894;
+PROCEDURE GetPen(VAR pt: Point); INLINE $A89A;

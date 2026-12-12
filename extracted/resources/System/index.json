@@ -1,0 +1,450 @@
+[
+ {
+  "type": "FRSV",
+  "id": 1,
+  "name": null,
+  "attrs": 0,
+  "size": 10,
+  "file": "FRSV/1.bin"
+ },
+ {
+  "type": "ALRT",
+  "id": -3997,
+  "name": null,
+  "attrs": 32,
+  "size": 12,
+  "file": "ALRT/-3997.bin"
+ },
+ {
+  "type": "ALRT",
+  "id": -3996,
+  "name": null,
+  "attrs": 32,
+  "size": 12,
+  "file": "ALRT/-3996.bin"
+ },
+ {
+  "type": "ALRT",
+  "id": -3995,
+  "name": null,
+  "attrs": 32,
+  "size": 12,
+  "file": "ALRT/-3995.bin"
+ },
+ {
+  "type": "ALRT",
+  "id": -3994,
+  "name": null,
+  "attrs": 32,
+  "size": 12,
+  "file": "ALRT/-3994.bin"
+ },
+ {
+  "type": "DITL",
+  "id": -15936,
+  "name": null,
+  "attrs": 32,
+  "size": 30,
+  "file": "DITL/-15936.bin"
+ },
+ {
+  "type": "DITL",
+  "id": -6047,
+  "name": null,
+  "attrs": 32,
+  "size": 422,
+  "file": "DITL/-6047.bin"
+ },
+ {
+  "type": "DITL",
+  "id": -4000,
+  "name": null,
+  "attrs": 32,
+  "size": 168,
+  "file": "DITL/-4000.bin"
+ },
+ {
+  "type": "DITL",
+  "id": -3999,
+  "name": null,
+  "attrs": 32,
+  "size": 144,
+  "file": "DITL/-3999.bin"
+ },
+ {
+  "type": "DITL",
+  "id": -3997,
+  "name": null,
+  "attrs": 32,
+  "size": 52,
+  "file": "DITL/-3997.bin"
+ },
+ {
+  "type": "DITL",
+  "id": -3996,
+  "name": null,
+  "attrs": 32,
+  "size": 74,
+  "file": "DITL/-3996.bin"
+ },
+ {
+  "type": "DITL",
+  "id": -3995,
+  "name": null,
+  "attrs": 32,
+  "size": 78,
+  "file": "DITL/-3995.bin"
+ },
+ {
+  "type": "DITL",
+  "id": -3994,
+  "name": null,
+  "attrs": 32,
+  "size": 58,
+  "file": "DITL/-3994.bin"
+ },
+ {
+  "type": "DLOG",
+  "id": -15936,
+  "name": null,
+  "attrs": 32,
+  "size": 29,
+  "file": "DLOG/-15936.bin"
+ },
+ {
+  "type": "DLOG",
+  "id": -6047,
+  "name": null,
+  "attrs": 32,
+  "size": 23,
+  "file": "DLOG/-6047.bin"
+ },
+ {
+  "type": "DLOG",
+  "id": -4000,
+  "name": null,
+  "attrs": 32,
+  "size": 23,
+  "file": "DLOG/-4000.bin"
+ },
+ {
+  "type": "DLOG",
+  "id": -3999,
+  "name": null,
+  "attrs": 32,
+  "size": 23,
+  "file": "DLOG/-3999.bin"
+ },
+ {
+  "type": "STR ",
+  "id": 0,
+  "name": null,
+  "attrs": 32,
+  "size": 22,
+  "file": "STR_/0.bin"
+ },
+ {
+  "type": "STR ",
+  "id": -8192,
+  "name": null,
+  "attrs": 32,
+  "size": 32,
+  "file": "STR_/-8192.bin"
+ },
+ {
+  "type": "PACK",
+  "id": 2,
+  "name": null,
+  "attrs": 48,
+  "size": 2430,
+  "file": "PACK/2.bin"
+ },
+ {
+  "type": "PACK",
+  "id": 7,
+  "name": null,
+  "attrs": 32,
+  "size": 208,
+  "file": "PACK/7.bin"
+ },
+ {
+  "type": "CDEF",
+  "id": 0,
+  "name": null,
+  "attrs": 32,
+  "size": 666,
+  "file": "CDEF/0.bin"
+ },
+ {
+  "type": "WDEF",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 1200,
+  "file": "WDEF/0.bin"
+ },
+ {
+  "type": "INTL",
+  "id": 0,
+  "name": null,
+  "attrs": 32,
+  "size": 32,
+  "file": "INTL/0.bin"
+ },
+ {
+  "type": "INTL",
+  "id": 1,
+  "name": null,
+  "attrs": 32,
+  "size": 332,
+  "file": "INTL/1.bin"
+ },
+ {
+  "type": "ICON",
+  "id": 0,
+  "name": null,
+  "attrs": 32,
+  "size": 128,
+  "file": "ICON/0.bin"
+ },
+ {
+  "type": "ICON",
+  "id": 1,
+  "name": null,
+  "attrs": 32,
+  "size": 128,
+  "file": "ICON/1.bin"
+ },
+ {
+  "type": "ICON",
+  "id": 2,
+  "name": null,
+  "attrs": 32,
+  "size": 128,
+  "file": "ICON/2.bin"
+ },
+ {
+  "type": "ICON",
+  "id": -6047,
+  "name": null,
+  "attrs": 32,
+  "size": 128,
+  "file": "ICON/-6047.bin"
+ },
+ {
+  "type": "PAT#",
+  "id": 0,
+  "name": null,
+  "attrs": 32,
+  "size": 306,
+  "file": "PAT#/0.bin"
+ },
+ {
+  "type": "PAT ",
+  "id": 16,
+  "name": null,
+  "attrs": 64,
+  "size": 8,
+  "file": "PAT_/16.bin"
+ },
+ {
+  "type": "PAT ",
+  "id": 17,
+  "name": null,
+  "attrs": 0,
+  "size": 8,
+  "file": "PAT_/17.bin"
+ },
+ {
+  "type": "CURS",
+  "id": 1,
+  "name": null,
+  "attrs": 0,
+  "size": 68,
+  "file": "CURS/1.bin"
+ },
+ {
+  "type": "CURS",
+  "id": 2,
+  "name": null,
+  "attrs": 0,
+  "size": 68,
+  "file": "CURS/2.bin"
+ },
+ {
+  "type": "CURS",
+  "id": 3,
+  "name": null,
+  "attrs": 0,
+  "size": 68,
+  "file": "CURS/3.bin"
+ },
+ {
+  "type": "CURS",
+  "id": 4,
+  "name": null,
+  "attrs": 0,
+  "size": 68,
+  "file": "CURS/4.bin"
+ },
+ {
+  "type": "ICN#",
+  "id": 3,
+  "name": null,
+  "attrs": 0,
+  "size": 256,
+  "file": "ICN#/3.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 13,
+  "file": "FREF/0.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 1,
+  "name": null,
+  "attrs": 0,
+  "size": 13,
+  "file": "FREF/1.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 2,
+  "name": null,
+  "attrs": 0,
+  "size": 18,
+  "file": "FREF/2.bin"
+ },
+ {
+  "type": "FREF",
+  "id": 3,
+  "name": null,
+  "attrs": 0,
+  "size": 21,
+  "file": "FREF/3.bin"
+ },
+ {
+  "type": "BNDL",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 40,
+  "file": "BNDL/0.bin"
+ },
+ {
+  "type": "MACS",
+  "id": 0,
+  "name": null,
+  "attrs": 0,
+  "size": 13,
+  "file": "MACS/0.bin"
+ },
+ {
+  "type": "INIT",
+  "id": 4,
+  "name": "Q",
+  "attrs": 80,
+  "size": 202,
+  "file": "INIT/4_Q.bin"
+ },
+ {
+  "type": "INIT",
+  "id": 0,
+  "name": null,
+  "attrs": 80,
+  "size": 646,
+  "file": "INIT/0.bin"
+ },
+ {
+  "type": "INIT",
+  "id": 1,
+  "name": null,
+  "attrs": 80,
+  "size": 100,
+  "file": "INIT/1.bin"
+ },
+ {
+  "type": "INIT",
+  "id": 2,
+  "name": null,
+  "attrs": 80,
+  "size": 768,
+  "file": "INIT/2.bin"
+ },
+ {
+  "type": "DSAT",
+  "id": 0,
+  "name": null,
+  "attrs": 80,
+  "size": 482,
+  "file": "DSAT/0.bin"
+ },
+ {
+  "type": "FONT",
+  "id": 0,
+  "name": "Chicago",
+  "attrs": 0,
+  "size": 0,
+  "file": "FONT/0_Chicago.bin"
+ },
+ {
+  "type": "FONT",
+  "id": 12,
+  "name": null,
+  "attrs": 64,
+  "size": 2940,
+  "file": "FONT/12.bin"
+ },
+ {
+  "type": "FONT",
+  "id": 384,
+  "name": "Geneva",
+  "attrs": 0,
+  "size": 0,
+  "file": "FONT/384_Geneva.bin"
+ },
+ {
+  "type": "FONT",
+  "id": 393,
+  "name": null,
+  "attrs": 32,
+  "size": 2152,
+  "file": "FONT/393.bin"
+ },
+ {
+  "type": "FONT",
+  "id": 396,
+  "name": null,
+  "attrs": 32,
+  "size": 2734,
+  "file": "FONT/396.bin"
+ },
+ {
+  "type": "FONT",
+  "id": 512,
+  "name": "Monaco",
+  "attrs": 0,
+  "size": 0,
+  "file": "FONT/512_Monaco.bin"
+ },
+ {
+  "type": "FONT",
+  "id": 521,
+  "name": null,
+  "attrs": 32,
+  "size": 2026,
+  "file": "FONT/521.bin"
+ },
+ {
+  "type": "PAPA",
+  "id": -8192,
+  "name": null,
+  "attrs": 32,
+  "size": 48,
+  "file": "PAPA/-8192.bin"
+ }
+]

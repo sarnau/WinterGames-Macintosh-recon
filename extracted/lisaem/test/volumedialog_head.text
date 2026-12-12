@@ -1,0 +1,11 @@
+{%TYPES}
+ControlHandle = Handle;
+{%IMPL}
+CONST ST_MAINMENU = 0;
+PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN); EXTERNAL;
+PROCEDURE SetState(s: StateID); EXTERNAL;
+PROCEDURE GetSoundVol(VAR level: INTEGER); EXTERNAL;
+PROCEDURE SetSoundVol(level: INTEGER); EXTERNAL;
+PROCEDURE GetDItem(theDialog: DialogPtr; itemNo: INTEGER; VAR itemType: INTEGER;
+VAR item: Handle; VAR box: Rect); INLINE $A98D;
+PROCEDURE SetCtlValue(theControl: ControlHandle; theValue: INTEGER); INLINE $A963;

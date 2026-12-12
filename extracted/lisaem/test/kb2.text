@@ -1,0 +1,161 @@
+PROCEDURE OpenGameDialog(dlogID: INTEGER; clear: BOOLEAN);
+BEGIN
+flipRequest := FALSE;
+ShowMainPage;
+SetCrsrPin(savedCrsrPin);
+SetPort(@screenPort);
+IF clear THEN
+BEGIN
+BackPat(gray);
+EraseRect(screenPort.portRect)
+END;
+curDialog := GetNewDialog(dlogID, NIL, WindowPtr(-1));
+InitCursor
+END;
+PROCEDURE EndOfTurn;
+VAR
+item: INTEGER;
+BEGIN
+WHILE flipRequest DO ;
+lastEvent := gameState;
+SetEventMask(everyEvent - keyUpMask);
+FlushEvents(everyEvent, 0);
+IF eventDone THEN
+SetState(ST_SEQUENCER)
+ELSE
+BEGIN
+IF competing THEN
+WaitTicksOrInput(TRUE, 600);
+ShowMainPage;
+curPlayer := curPlayer + 1;
+IF curPlayer <= numPlayers THEN
+EXIT(EndOfTurn);
+curPlayer := 1;
+attempt := attempt + 1;
+IF (attempt <= attemptsPerEvent) AND competing THEN
+EXIT(EndOfTurn);
+IF competing THEN
+BEGIN
+eventDone := TRUE;
+showResults := TRUE
+END
+ELSE
+BEGIN
+OpenGameDialog(900, FALSE);
+ModalDialog(NIL, item);
+DisposDialog(curDialog);
+HideCursor;
+eventDone := item <> 1
+END;
+IF eventDone THEN
+SetState(ST_SEQUENCER)
+END
+END;
+PROCEDURE EnterMainMenu;
+BEGIN
+gameState := ST_MAIN_MENU;
+OpenGameDialog(300, TRUE)
+END;
+PROCEDURE SetState(s: StateID);
+VAR
+unused: Rect;
+BEGIN
+curPlayer := 0;
+FlushEvents(everyEvent, 0);
+SetCursor(watchCursor);
+ShowMainPage;
+SetPort(@screenPort);
+gameState := s;
+ClearBothPages(gray);
+CASE s OF
+ST_MAIN_MENU: EnterMainMenu;
+ST_SEQUENCER: ;
+ST_EVENT_SELECT: EnterEventSelect;
+ST_REGISTRATION: EnterRegistration;
+ST_RECORDS: EnterWorldRecords;
+ST_RESULTS: CheckWorldRecords;
+ST_FINAL: ComputeMedalStandings;
+ST_VOLUME: EnterVolumeDialog;
+ST_OPENING: OpeningInit;
+ST_SKI_JUMP: SkiJumpInit;
+ST_HOT_DOG: HotDogInit;
+ST_BOBSLED: BEGIN
+BobsledInit;
+UnloadSeg(@BobsledInit)
+END;
+ST_FREE: SkateInit;
+ST_FIGURE: SkateInit;
+ST_BIATHLON: BiathlonInit
+END
+END;
+PROCEDURE RunMainMenu;
+VAR
+item: INTEGER;
+BEGIN
+REPEAT
+ModalDialog(NIL, item)
+UNTIL item <> 1;
+DisposDialog(curDialog);
+CASE item OF
+9: quitFlag := TRUE;
+7: SetState(ST_OPENING);
+6: SetState(ST_RECORDS);
+5: StartCompetition(2, FALSE);
+2: StartCompetition(0, TRUE);
+3: StartCompetition(1, TRUE);
+4: StartCompetition(2, TRUE);
+8: SetState(ST_VOLUME)
+END
+END;
+PROCEDURE RunSequencer;
+VAR
+s: -128..127;
+BEGIN
+IF showResults THEN
+SetState(ST_RESULTS)
+ELSE
+BEGIN
+IF pendingStates <> [] THEN
+FOR s := 0 TO 14 DO
+IF s IN pendingStates THEN
+BEGIN
+pendingStates := pendingStates - [s];
+SetState(s);
+EXIT(RunSequencer)
+END;
+SetState(ST_MAIN_MENU)
+END
+END;
+PROCEDURE RunState;
+BEGIN
+UnloadSeg(@LoadSpriteSet);
+CASE gameState OF
+ST_MAIN_MENU: RunMainMenu;
+ST_SEQUENCER: RunSequencer;
+ST_EVENT_SELECT: RunEventSelect;
+ST_RESULTS, ST_FINAL:
+RunResultsDialog;
+ST_REGISTRATION: RunRegistration;
+ST_RECORDS: RunWorldRecords;
+ST_VOLUME: RunVolumeDialog;
+ST_OPENING: OpeningMain;
+ST_SKI_JUMP: SkiJumpMain;
+ST_HOT_DOG: HotDogMain;
+ST_BOBSLED: BobsledMain;
+ST_FREE: SkateMain;
+ST_FIGURE: SkateMain;
+ST_BIATHLON: biathlo1
+END;
+UnloadSeg(@SkiJumpMain);
+UnloadSeg(@SkateMain);
+UnloadSeg(@biathlo1);
+UnloadSeg(@HotDogMain);
+UnloadSeg(@BobsledMain);
+UnloadSeg(@RunEventSelect);
+UnloadSeg(@OpeningMain);
+UnloadSeg(@RunResultsDialog);
+UnloadSeg(@RunRegistration);
+UnloadSeg(@RunWorldRecords);
+UnloadSeg(@RunVolumeDialog);
+UnloadSeg(@StepAnimation)
+END;

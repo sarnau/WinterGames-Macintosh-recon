@@ -1,0 +1,893 @@
+; =============================================================================================
+;  Winter Games (Epyx, Macintosh, 1985) - the main segment: CODE 1 (2390 bytes)
+;
+;  A RECONSTRUCTION, not the original source. CODE 1 is what the Lisa Workshop linker made
+;  of four kinds of code: the compiled main program, Apple's Pascal glue for OS traps,
+;  Apple's Pascal runtime library (PASLIB) and Epyx's own small units, partly assembly,
+;  partly Pascal. This file is the whole segment as one assembler source, generated from
+;  the code bytes by tools/reasm.py (spec tools/reasm_specs/code1.json) and then named and
+;  commented. Assembled with `m68k-elf-as --mri` it gives the 2386 code bytes of
+;  extracted/ghidra/CODE_1.bin back byte for byte (`reasm.py ... --verify`).
+;
+;  The compiled Pascal routines (Main, WaitTicksOrInput, CopyAltPageToScreen, LoadPicFile,
+;  ClearBothPages) are listed here as the compiler's output; their source is
+;  reconstructed in Main.pas. Everything else was written in assembly.
+;
+;    0x000  Main program (compiled Pascal; jump-table entry 0)
+;    0x0CA  OS-trap glue (Apple's library: register-based traps made callable from Pascal)
+;           Lightspeed's MacTraps, a copy of Apple's glue, has the same bytes and names
+;           them (MAXMEM, FSOPEN, SETSOUNDVOL, RESTART, ...): see tools/classify_code.py
+;    0x3E4  Pascal runtime (Apple's PASLIB): %_BEGIN/%_END stubs, %_CAT, %I_MUL4,
+;           %I_DIV4, IDIVMOD, the set routines %_SING/%_UNION/%_DIFF/%_ADJ, %INITHEAP.
+;           Source names and code are in Apple's Lisa source release: LIBS/LIBPL
+;           PASSET.TEXT and PASTRING.TEXT, OS/PASMATH.TEXT (see docs/architecture.md).
+;           GNU as does not accept `%` in labels, so %_CAT is written __CAT and so on.
+;           Unlike the released source, %_CAT, %I_MUL4 and IDIVMOD carry MacsBug entry
+;           and exit code (LINK A6,#0 / MOVEA.L (SP)+,A6 ... UNLK A6 / RTS + name), and
+;           the math routines are separate modules with no %I_MOD4 linked in.
+;    0x684  Epyx assembly: screen page, relaunch, page-flip VBL task, desk pattern,
+;           picture reader
+;    0x7A2  Epyx Pascal unit: wait, page copy, picture loading, page clearing
+;    0x940  Epyx assembly: GetCrsrPin
+;
+;  What is original, because the bytes fix it: every instruction and its encoding, the
+;  data, the order of everything, and the MacsBug names of the runtime routines (%_CAT,
+;  %I_MUL4, IDIVMOD and %INITHEA, which is %INITHEAP cut to 8 characters). What is ours: the other labels, comments and layout.
+;  The trap glue's labels are the Toolbox names of the traps they call.
+;
+;  Low memory used: MemErr $220, ROM85 $28E, ROMBase $2AE, SdVolume $260, SdEnable $261,
+;  VCBQHdr $356 (qHead $358), VBLQueue.qHead $162, VIA $1D4, ScrnBase $824,
+;  CrsrPin $834, CurApName $910, CurPageOption $936, LoaderPBlock $93A, DeskPattern $A3C,
+;  ApplScratch $A78, AppParmHandle $AEC.
+; =============================================================================================
+
+
+; Main program (compiled Pascal, source in Main.pas). %_BEGIN, then the program body.
+__BEGIN_main     JSR       __BEGIN(PC)          ; %_BEGIN_main: calls %_BEGIN
+Main             LINK.W    A6,#0                ; main program frame: popped again at once
+                 MOVEA.L   (SP)+,A6
+                 LINK.W    A5,#0                ; A5 frame for the globals (undone by %_INIT)
+                 SUBA.L    16(A5),SP            ; reserve the global area (undone by %_INIT)
+                 JSR       __INIT(PC)           ; %_INIT: %INITHEAP
+                 JSR       MoreMasters(PC)      ; MoreMasters
+                 LEA       -946(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _InitGraf                      ; InitGraf(@thePort)
+                 CLR.L     -(SP)
+                 _TickCount
+                 MOVE.L    (SP)+,D0
+                 MOVE.L    #495397697,D1
+                 EOR.L     D1,D0                ; randSeed := TickCount XOR $1D872B41
+                 MOVE.L    D0,-1072(A5)
+                 _InitFonts
+                 MOVE.W    #-1,-(SP)
+                 CLR.W     -(SP)
+                 MOVE.L    (SP)+,D0
+                 _FlushEvents                   ; FlushEvents(everyEvent, 0)
+                 _InitWindows
+                 _InitMenus
+                 CLR.L     -(SP)
+                 _InitDialogs                   ; InitDialogs(NIL)
+                 _TEInit
+                 MOVE.W    #-55,-(SP)
+                 JSR       EnsureAltScreen(PC)  ; EnsureAltScreen(-55)
+                 JSR       346(A5)              ; Setup (CODE 2)
+                 LEA       346(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _UnloadSeg                     ; UnloadSeg(@Setup)
+                 MOVE.L    #65536,-4(A5)        ; maxMemResult := $10000
+                 CLR.L     -(SP)
+                 PEA       -4(A5)
+                 JSR       MaxMem(PC)           ; maxMemResult := MaxMem(maxMemResult)
+                 MOVE.L    (SP)+,-4(A5)
+                 MOVE.W    #128,-514(A5)        ; pendingStates := [7] (Opening)
+                 CLR.B     -511(A5)             ; showResults := FALSE
+                 MOVE.B    #1,-(SP)
+                 JSR       474(A5)              ; SetState(1): the sequencer
+L086             JSR       442(A5)              ; REPEAT RunState
+                 MOVE.B    -89(A5),D0
+                 BEQ.S     L086                 ; UNTIL quitFlag
+                 JSR       594(A5)              ; StopFlipper (CODE 4: STOPINT)
+                 JSR       386(A5)              ; StopSound
+                 JSR       362(A5)              ; StopSoundDriver
+                 JSR       506(A5)              ; ShowMainPage (CODE 4)
+                 _InitCursor
+                 PEA       -88(A5)
+                 _SetCursor                     ; SetCursor(watchCursor)
+                 CLR.W     -(SP)
+                 CLR.L     -(SP)
+                 CLR.W     -(SP)
+                 JSR       Eject(PC)
+                 MOVE.W    (SP)+,-502(A5)       ; recordsRefNum := Eject(NIL, 0)
+                 JSR       Restart(PC)          ; reboot: does not return
+                 JSR       __TERM(PC)           ; %_TERM: PASLIB's ending sequence (never reached)
+                 UNLK      A5
+                 JSR       __END(PC)
+                 RTS
+MainDead         UNLK      A6                   ; unreachable
+                 RTS
+
+; OS-trap glue (Apple). Pascal pushes the arguments; the glue loads registers, calls the
+; trap and leaves the result where Pascal expects it. The Memory Manager glue also stores
+; D0 in MemErr.
+CompactMem       MOVEA.L   (SP)+,A1
+                 MOVE.L    (SP)+,D0
+                 _CompactMem                    ; CompactMem(cbNeeded): Size
+                 MOVE.L    D0,(SP)
+                 NOP
+GlueSetMemErr    MOVEQ     #0,D0
+GlueResultD0     MOVE.L    A1,-(SP)
+GlueSetMemErrD0  MOVE.W    D0,$220.W            ; MemErr := D0
+                 RTS
+GlueNoErr        MOVEQ     #0,D0
+                 BRA.S     GlueSetMemErrD0
+MaxMem           MOVEA.L   (SP)+,A1
+                 DC.W    $A11D                  ; MaxMem(VAR grow): Size
+                 MOVE.L    A0,D1
+                 MOVEA.L   (SP)+,A0
+                 MOVE.L    D1,(A0)
+                 MOVE.L    D0,(SP)
+                 JMP       GlueSetMemErr(PC)
+NewHandle        MOVEA.L   (SP)+,A1
+                 MOVE.L    (SP)+,D0
+                 DC.W    $A122                  ; _NewHandle
+                 MOVE.L    A0,(SP)
+                 JMP       GlueResultD0(PC)
+DisposHandle     MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 _DisposHandle
+                 JMP       GlueResultD0(PC)
+HLock            MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 _HLock
+                 JMP       GlueResultD0(PC)
+HUnlock          MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 _HUnlock
+                 JMP       GlueResultD0(PC)
+HPurge           MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 _HPurge
+                 JMP       GlueResultD0(PC)
+HNoPurge         MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 _HNoPurge
+                 JMP       GlueResultD0(PC)
+MoreMasters      _MoreMasters
+                 JMP       GlueSetMemErrD0(PC)
+BlockMove        MOVE.L    (SP)+,D1
+                 MOVE.L    (SP)+,D0
+                 MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 _BlockMove
+                 MOVEA.L   D1,A1
+                 JMP       GlueResultD0(PC)
+Delay            MOVE.L    (SP)+,D0
+                 MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 MOVE.L    D0,-(SP)
+                 _Delay
+                 MOVE.L    D0,(A1)
+                 RTS
+
+; Restart - Apple's glue too (MacTraps names these bytes RESTART): jumps to ROMBase+10, the ROM's start-up entry
+Restart          MOVEA.L   $2AE.W,A0            ; ROMBase
+                 ADDA.W    #10,A0               ; +10: the ROM's reset entry
+                 JMP       (A0)
+
+; File Manager glue: a 50-, 64- or 80-byte parameter block in the frame
+FSOpen           LINK.W    A6,#-50
+                 LEA       -50(A6),A0
+                 MOVE.L    14(A6),18(A0)
+                 MOVE.W    12(A6),22(A0)
+                 CLR.B     26(A0)
+                 CLR.B     27(A0)
+                 CLR.L     28(A0)
+                 _Open
+                 MOVEA.L   8(A6),A1
+                 MOVE.W    24(A0),(A1)
+                 MOVE.W    D0,18(A6)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDA.L    #10,SP
+                 JMP       (A0)
+FSClose          LINK.W    A6,#-50
+                 LEA       -50(A6),A0
+                 MOVE.W    8(A6),24(A0)
+                 _Close
+                 MOVE.W    D0,10(A6)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.L    #2,SP
+                 JMP       (A0)
+FSRead           SF        D1                   ; FSRead: D1 = FALSE
+                 BRA.S     L1BA
+FSWrite          ST        D1                   ; FSWrite: D1 = TRUE
+L1BA             LINK.W    A6,#-50
+                 LEA       -50(A6),A0
+                 MOVE.L    8(A6),32(A0)
+                 MOVE.W    16(A6),24(A0)
+                 MOVEA.L   12(A6),A1
+                 MOVE.L    (A1),36(A0)
+                 CLR.W     44(A0)
+                 CLR.L     46(A0)
+                 TST.B     D1
+                 BNE.S     L1E6
+                 _Read
+                 BRA.S     L1E8
+L1E6             _Write
+L1E8             MOVE.W    D0,18(A6)
+                 MOVEA.L   12(A6),A1
+                 MOVE.L    40(A0),(A1)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A1
+                 ADDA.L    #10,SP
+                 JMP       (A1)
+GetFInfo         LINK.W    A6,#-80
+                 LEA       -80(A6),A0
+                 MOVE.L    14(A6),18(A0)
+                 MOVE.W    12(A6),22(A0)
+                 CLR.B     26(A0)
+                 CLR.W     28(A0)
+                 _GetFileInfo
+                 MOVE.W    D0,18(A6)
+                 LEA       32(A0),A0
+                 MOVEA.L   8(A6),A1
+                 MOVE.W    #16,D0
+                 _BlockMove
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A1
+                 ADDA.L    #10,SP
+                 JMP       (A1)
+Eject            LINK.W    A6,#-64
+                 LEA       -64(A6),A0
+                 MOVE.W    8(A6),22(A0)
+                 MOVE.L    10(A6),18(A0)
+                 _Eject
+                 MOVE.W    D0,14(A6)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A1
+                 ADDQ.L    #6,SP
+                 JMP       (A1)
+FlushVol         LINK.W    A6,#-64
+                 LEA       -64(A6),A0
+                 MOVE.W    8(A6),22(A0)
+                 MOVE.L    10(A6),18(A0)
+                 _FlushVol
+                 MOVE.W    D0,14(A6)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A1
+                 ADDQ.L    #6,SP
+                 JMP       (A1)
+Create           LINK.W    A6,#-80
+                 LEA       -80(A6),A0
+                 MOVE.L    18(A6),18(A0)
+                 MOVE.W    16(A6),22(A0)
+                 CLR.B     26(A0)
+                 _Create
+                 TST.W     D0
+                 BNE.S     L2B4                 ; skip if Create failed; else set type and creator (GetFileInfo's error unchecked)
+                 CLR.W     28(A0)
+                 _GetFileInfo
+                 MOVE.L    A0,D0
+                 LEA       32(A0),A1
+                 MOVE.L    8(A6),(A1)+
+                 MOVE.L    12(A6),(A1)
+                 _SetFileInfo
+L2B4             MOVE.W    D0,22(A6)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A1
+                 ADDA.L    #14,SP
+                 JMP       (A1)
+FSDelete         LINK.W    A6,#-50
+                 LEA       -50(A6),A0
+                 MOVE.L    10(A6),18(A0)
+                 MOVE.W    8(A6),22(A0)
+                 CLR.B     26(A0)
+                 _Delete
+                 MOVE.W    D0,14(A6)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A1
+                 ADDQ.L    #6,SP
+                 JMP       (A1)
+SetFPos          LINK.W    A6,#-50
+                 LEA       -50(A6),A0
+                 MOVE.W    14(A6),24(A0)
+                 MOVE.W    12(A6),44(A0)
+                 MOVE.L    8(A6),46(A0)
+                 _SetFPos
+                 MOVE.W    D0,16(A6)
+                 UNLK      A6
+                 MOVEA.L   (SP)+,A1
+                 ADDQ.L    #8,SP
+                 JMP       (A1)
+OSEventAvail     MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 MOVE.W    (SP)+,D0
+                 MOVE.L    A1,-(SP)
+                 _OSEventAvail
+                 TST.W     D0
+                 BEQ.S     L326
+                 CLR.B     4(SP)
+                 BRA.S     L32C
+L326             MOVE.B    #1,4(SP)
+L32C             RTS
+GetOSEvent       MOVEA.L   (SP)+,A1
+                 MOVEA.L   (SP)+,A0
+                 MOVE.W    (SP)+,D0
+                 MOVE.L    A1,-(SP)
+                 _GetOSEvent
+                 TST.W     D0
+                 BEQ.S     L342
+                 CLR.B     4(SP)
+                 BRA.S     L348
+L342             MOVE.B    #1,4(SP)
+L348             RTS
+
+; SetSoundVol(level): ROM85 >= 0 (128K ROM): _Control to the Sound Driver; 64K ROM:
+; writes SdVolume and the VIA (or, on a Macintosh XL, its sound port at $FCDD81)
+SetSoundVol      TST.B     $28E.W               ; ROM85 bit 15 set: 64K ROM
+                 BMI.S     SetSoundVol64K
+                 MOVEA.L   (SP)+,A0
+                 MOVE.W    (SP)+,D0
+                 MOVE.L    A0,-(SP)
+                 LINK.W    A6,#-32
+                 LEA       -32(A6),A0
+                 MOVE.W    #-4,24(A0)
+                 MOVE.W    #2,26(A0)
+                 MOVE.W    D0,28(A0)
+                 DC.W    $A204                  ; _Control,IMMED
+                 UNLK      A6
+                 RTS
+SetSoundVol64K   MOVEA.L   (SP)+,A0
+                 MOVE.W    (SP)+,D0
+                 MOVE.L    A0,-(SP)
+                 CMPI.B    #$FF,$400009         ; $400009 = $FF: Macintosh XL?
+                 BEQ.S     SetSoundVolXL
+                 MOVE.W    SR,-(SP)
+                 ORI.W     #768,SR
+                 MOVE.B    $EFFFFE,D1
+                 ANDI.W    #248,D1
+                 ANDI.W    #7,D0
+                 MOVE.B    D0,$260.W
+                 OR.W      D0,D1
+                 MOVE.B    D1,$EFFFFE
+                 MOVE.W    (SP)+,SR
+                 RTS
+SetSoundVolXL    ANDI.W    #7,D0
+                 MOVE.B    D0,$260.W
+                 LSL.W     #1,D0
+                 MOVE.B    $FCDD81,D1
+                 ANDI.B    #$F1,D1
+                 OR.B      D0,D1
+                 MOVE.B    D1,$FCDD81
+                 RTS
+GetSoundVol      MOVEA.L   (SP)+,A0
+                 MOVEA.L   (SP)+,A1
+                 CLR.B     (A1)+
+                 MOVE.B    $260.W,(A1)
+                 JMP       (A0)
+NumToString      MOVEA.L   4(SP),A0
+                 MOVE.L    8(SP),D0
+                 CLR.W     -(SP)
+                 _DECSTR68K
+                 MOVEA.L   (SP)+,A0
+                 ADDQ.W    #8,SP
+                 JMP       (A0)
+
+; Pascal runtime (Apple's PASLIB)
+__BEGIN          CLR.L     16(SP)               ; %_BEGIN
+                 LEA       SavedReturn(PC),A0
+                 MOVE.L    4(SP),(A0)
+                 RTS
+SavedReturn      DC.L    $00000000
+__END            RTS
+__INIT           MOVEA.L   (SP)+,A0             ; %_INIT: drops the A5 frame, calls %INITHEAP
+                 UNLK      A5
+                 MOVE.L    A0,-(SP)
+                 JSR       _INITHEAP(PC)
+                 RTS
+__TERM           MOVEA.L   (SP)+,A0             ; %_TERM: relinks A5 for the UNLK A5 that follows
+                 LINK.W    A5,#0
+                 JMP       (A0)
+
+; %_CAT(s1..sN, result, N): string concatenation (PASTRING.TEXT)
+__CAT            LINK.W    A6,#0
+                 MOVEA.L   (SP)+,A6
+                 MOVEM.L   D0-D2/A0-A2,-(SP)
+                 MOVE.W    28(SP),D0
+                 MOVEA.L   30(SP),A0
+                 LEA       34(SP),A1
+                 MOVE.W    D0,D2
+                 LSL.W     #2,D2
+                 ADDA.W    D2,A1
+                 CLR.W     D1
+                 ADDQ.L    #1,A0
+                 BRA.S     L43E
+L42E             MOVEA.L   -(A1),A2
+                 CLR.W     D2
+                 MOVE.B    (A2)+,D2
+                 ADD.W     D2,D1
+                 BRA.S     L43A
+L438             MOVE.B    (A2)+,(A0)+
+L43A             DBF       D2,L438
+L43E             DBF       D0,L42E
+                 MOVEA.L   30(SP),A0
+                 MOVE.B    D1,(A0)
+                 LEA       34(SP),A1
+                 MOVE.W    28(SP),D0
+                 LSL.W     #2,D0
+                 ADDA.W    D0,A1
+                 MOVE.L    24(SP),-(A1)
+                 MOVE.L    A1,24(SP)
+                 MOVEM.L   (SP)+,D0-D2/A0-A2
+                 MOVEA.L   (SP)+,SP
+                 RTS
+                 UNLK      A6
+                 RTS
+Name_CAT         DC.B    $25,$5F,$43,$41,$54,$20,$20,$20 ; MacsBug name
+
+; %I_MUL4, %I_DIV4, IDIVMOD (PASMATH.TEXT)
+_I_MUL4          LINK.W    A6,#0
+                 MOVEA.L   (SP)+,A6
+                 MOVE.L    D0,-(SP)
+                 MOVE.L    D1,-(SP)
+                 MOVE.W    16(SP),D0
+                 MULS.W    14(SP),D0
+                 MOVE.W    12(SP),D1
+                 MULS.W    18(SP),D1
+                 ADD.W     D1,D0
+                 SWAP      D0
+                 CLR.W     D0
+                 MOVE.W    18(SP),D1
+                 MULU.W    14(SP),D1
+                 ADD.L     D1,D0
+                 MOVE.L    D0,16(SP)
+                 MOVE.L    (SP)+,D1
+                 MOVE.L    (SP)+,D0
+                 MOVE.L    (SP),4(SP)
+                 ADDQ.L    #4,SP
+                 RTS
+                 UNLK      A6
+                 RTS
+Name_MUL4        DC.B    $25,$49,$5F,$4D,$55,$4C,$34,$20 ; MacsBug name
+_I_DIV4          LINK.W    A6,#0
+                 MOVE.L    D0,-(SP)
+                 MOVE.L    D1,-(SP)
+                 MOVE.L    20(SP),D0
+                 MOVE.L    16(SP),D1
+                 JSR       IDIVMOD(PC)
+                 MOVE.L    D1,20(SP)
+                 MOVE.L    (SP)+,D1
+                 MOVE.L    (SP)+,D0
+                 UNLK      A6
+                 MOVE.L    (SP),4(SP)
+                 ADDQ.L    #4,SP
+                 RTS
+IDIVMOD          LINK.W    A6,#0
+                 MOVEA.L   (SP)+,A6
+                 MOVEM.L   D2-D6,-(SP)
+                 MOVE.L    D0,D5
+                 BPL.S     L4EC
+                 NEG.L     D0
+L4EC             MOVE.L    D1,D6
+                 BPL.S     L4F2
+                 NEG.L     D1
+L4F2             MOVE.L    D1,D2
+                 SWAP      D2
+                 TST.W     D2
+                 BNE.S     L516
+                 MOVE.W    D0,D3
+                 CLR.W     D0
+                 SWAP      D0
+                 BEQ.S     L506
+                 DIVU.W    D1,D0
+                 MOVE.W    D0,D2
+L506             SWAP      D2
+                 MOVE.W    D3,D0
+                 DIVU.W    D1,D0
+                 MOVE.W    D0,D2
+                 MOVE.L    D2,D1
+                 CLR.W     D0
+                 SWAP      D0
+                 BRA.S     L532
+L516             MOVE.L    D0,D2
+                 MOVE.L    D1,D3
+                 CLR.L     D0
+                 CLR.L     D1
+                 MOVEQ     #31,D4
+L520             ADD.L     D2,D2
+                 ADDX.L    D0,D0
+                 ADD.L     D1,D1
+                 CMP.L     D3,D0
+                 BLT.S     L52E
+                 SUB.L     D3,D0
+                 ADDQ.B    #1,D1
+L52E             DBF       D4,L520
+L532             TST.L     D5
+                 BPL.S     L538
+                 NEG.L     D0
+L538             EOR.L     D5,D6
+                 BPL.S     L53E
+                 NEG.L     D1
+L53E             MOVEM.L   (SP)+,D2-D6
+                 RTS
+                 UNLK      A6
+                 RTS
+Name_IDIVMOD     DC.B    $49,$44,$49,$56,$4D,$4F,$44,$20 ; MacsBug name
+
+; Set routines (PASSET.TEXT): sets travel on the stack as [size word][data]
+__SING           MOVEM.L   D0-D4/A0-A2,-(SP)
+                 LEA       36(SP),A0
+                 MOVE.W    (A0),D0
+                 CLR.W     (A0)
+                 MOVE.W    D0,D1
+                 LSR.W     #4,D1
+                 MOVE.W    D1,D2
+                 ADDQ.W    #1,D2
+                 MOVE.W    D2,D3
+                 LSL.W     #1,D3
+                 MOVEA.L   SP,A1
+                 SUBA.W    D3,SP
+                 MOVEA.L   SP,A2
+                 MOVE.W    #18,D4
+L572             MOVE.W    (A1)+,(A2)+
+                 SUBQ.W    #1,D4
+                 BNE.S     L572
+                 MOVEA.L   A2,A0
+L57A             CLR.W     (A2)+
+                 SUBQ.W    #1,D2
+                 BNE.S     L57A
+                 MOVE.W    D3,(A0)+
+                 CLR.W     D2
+                 ANDI.W    #15,D0
+                 BSET      D0,D2
+                 MOVE.W    D2,(A0)
+                 MOVEM.L   (SP)+,D0-D4/A0-A2
+                 RTS
+__UNION          CLR.L     -(SP)
+                 MOVEM.L   D0-D3/A0-A1,-(SP)
+                 LEA       32(SP),A0
+                 MOVE.W    (A0)+,D0
+                 ADDA.W    D0,A0
+                 MOVEA.L   A0,A1
+                 MOVE.W    (A1)+,D1
+                 ADDA.W    D1,A1
+                 MOVE.W    D0,D3
+                 CMP.W     D0,D1
+                 BGE.S     L5AE
+                 MOVE.W    D1,D3
+L5AE             LSR.W     #1,D3
+                 BRA.S     L5B6
+L5B2             MOVE.W    -(A0),D2
+                 OR.W      D2,-(A1)
+L5B6             SUBQ.W    #1,D3
+                 BPL.S     L5B2
+                 SUB.W     D1,D0
+                 BEQ.S     L5CE
+                 BLT.S     L5CC
+                 ADD.W     D0,D1
+                 LSR.W     #1,D0
+L5C4             MOVE.W    -(A0),-(A1)
+                 SUBQ.W    #1,D0
+                 BGT.S     L5C4
+                 BRA.S     L5CE
+L5CC             ADDA.W    D0,A1
+L5CE             MOVE.W    D1,-(A1)
+                 MOVEA.L   28(SP),A0
+                 MOVE.L    A0,-(A1)
+                 MOVE.L    A1,24(SP)
+                 MOVEM.L   (SP)+,D0-D3/A0-A1
+                 MOVEA.L   (SP)+,SP
+                 RTS
+__DIFF           CLR.L     -(SP)
+                 MOVEM.L   D0-D3/A0-A1,-(SP)
+                 LEA       32(SP),A0
+                 MOVE.W    (A0)+,D0
+                 ADDA.W    D0,A0
+                 MOVEA.L   A0,A1
+                 MOVE.W    (A1)+,D1
+                 ADDA.W    D1,A1
+                 MOVE.W    D0,D3
+                 CMP.W     D0,D1
+                 BGE.S     L5FE
+                 MOVE.W    D1,D3
+L5FE             LSR.W     #1,D3
+                 BRA.S     L608
+L602             MOVE.W    -(A0),D2
+                 NOT.W     D2
+                 AND.W     D2,-(A1)
+L608             SUBQ.W    #1,D3
+                 BPL.S     L602
+                 SUB.W     D1,D0
+                 BGT.S     L612
+                 ADDA.W    D0,A1
+L612             MOVE.W    D1,-(A1)
+                 MOVEA.L   28(SP),A0
+                 MOVE.L    A0,-(A1)
+                 MOVE.L    A1,24(SP)
+                 MOVEM.L   (SP)+,D0-D3/A0-A1
+                 MOVEA.L   (SP)+,SP
+                 RTS
+__ADJ            SUBA.W    #256,SP
+                 MOVEM.L   D0-D1/A0-A1,-(SP)
+                 MOVE.W    276(SP),D0
+                 MOVE.W    278(SP),D1
+                 LEA       280(SP),A0
+                 MOVEA.L   272(SP),A1
+                 SUB.W     D0,D1
+                 BGE.S     L64A
+L642             CLR.W     -(A0)
+                 ADDQ.W    #2,D1
+                 BMI.S     L642
+                 BRA.S     L64C
+L64A             ADDA.W    D1,A0
+L64C             MOVE.L    A1,-(A0)
+                 MOVE.L    A0,16(SP)
+                 MOVEM.L   (SP)+,D0-D1/A0-A1
+                 MOVEA.L   (SP)+,SP
+                 RTS
+
+; %INITHEAP: clears the heap-package variables (A5-1202..)
+_INITHEAP        LINK.W    A6,#0
+                 CLR.L     -1174(A5)
+                 CLR.B     -1180(A5)
+                 CLR.B     -1179(A5)
+                 CLR.L     -1186(A5)
+                 CLR.L     -1190(A5)
+                 CLR.L     -1202(A5)
+                 UNLK      A6
+                 RTS
+Name_INITHEAP    DC.B    $A5,$49,$4E,$49,$54,$48,$45,$41 ; MacsBug name %INITHEA (8 characters), then the literal-pool size
+                 DC.B    $00,$00
+
+; Epyx assembly: screen page, relaunch, page-flip VBL task
+GetAltScreenBase MOVE.L    $824.W,D0
+                 BCHG      #15,D0
+                 MOVE.L    D0,4(SP)
+                 RTS
+
+; EnsureAltScreen(pageOpt: INTEGER): relaunch with the alternate screen if not already
+EnsureAltScreen  MOVE.W    4(SP),D0
+                 CMP.W     $936.W,D0            ; CurPageOption
+                 BNE.S     L69E
+                 RTS                            ; already set: returns WITHOUT popping pageOpt
+L69E             MOVE.W    D0,D7
+                 MOVEA.L   $358.W,A2            ; VCBQHdr.qHead
+                 SUBA.W    #50,SP               ; parameter block on the stack
+                 MOVEA.L   SP,A0
+                 CLR.L     18(A0)
+L6AE             MOVE.W    78(A2),22(A0)
+                 TST.W     72(A2)               ; vcbDrvNum <> 0: volume on line
+                 BNE.S     L6BC
+                 BRA.S     L6BE
+L6BC             _FlushVol                      ; flush it
+L6BE             MOVEA.L   (A2),A2
+                 MOVE.L    A2,D0
+                 BNE.S     L6AE
+                 BCLR      #7,$261.W            ; SdEnable bit 7 := 0
+                 MOVEA.L   $AEC.W,A0            ; AppParmHandle: no documents
+                 MOVEQ     #4,D0
+                 _SetHandleSize
+                 MOVEA.L   (A0),A0
+                 CLR.L     (A0)
+                 CLR.L     $0.W                 ; clear the long at address 0
+                 LEA       $942.W,A0            ; LoaderPBlock: $93A = @CurApName, $93E = pageOpt, $940 = 0
+                 CLR.W     -(A0)
+                 MOVE.W    D7,-(A0)
+                 LEA       $910.W,A2
+                 MOVE.L    A2,-(A0)
+                 _Launch                        ; relaunch the application: does not return
+
+; InstallFlipVBL(request, page: Ptr); request = NIL removes the task
+InstallFlipVBL   LEA       FlipRequestPtr(PC),A0
+                 MOVE.L    8(SP),(A0)+          ; FlipRequestPtr := request; NIL?
+                 BNE.S     L6FC
+                 LEA       FlipTask(PC),A0      ; yes: remove the task
+                 _VRemove
+                 BRA.S     L724
+L6FC             MOVE.L    4(SP),(A0)+
+                 LEA       FlipTask(PC),A0
+                 LEA       FlipVBLTask(PC),A1
+                 MOVE.L    A1,6(A0)             ; vblAddr := FlipVBLTask
+                 MOVE.W    SR,D0                ; mask interrupts
+                 ORI.W     #1792,D0
+                 MOVE.W    D0,SR
+                 LEA       $162.W,A1            ; link at the queue head by hand (qTail untouched)
+                 MOVE.L    (A1),(A0)
+                 MOVE.L    A0,(A1)
+                 MOVE.W    SR,D0
+                 ANDI.W    #-1793,D0
+                 MOVE.W    D0,SR
+L724             MOVEA.L   (SP)+,A0
+                 ADDQ.W    #8,SP
+                 JMP       (A0)
+
+; FlipVBLTask - runs every retrace: show the other page when *request is set
+FlipVBLTask      LEA       FlipTask(PC),A0
+                 MOVE.W    #1,10(A0)            ; vblCount := 1: run again next tick
+                 MOVEA.L   FlipRequestPtr(PC),A0
+                 TST.B     (A0)                 ; flip requested?
+                 BEQ.S     L75A
+                 CLR.B     (A0)                 ; clear the request
+                 MOVEA.L   $1D4.W,A1            ; VIA base
+                 MOVEA.L   ShownPagePtr(PC),A0
+                 BCHG      #0,(A0)              ; toggle shownPage bit 0
+                 BEQ.S     L754
+                 BSET      #6,7680(A1)          ; vBufA bit 6 := 1: main page
+                 RTS
+L754             BCLR      #6,7680(A1)          ; vBufA bit 6 := 0: alternate page
+L75A             RTS
+FlipTask         DC.W    $0000,$0000,$0001,$0000,$0000,$0002,$0001 ; VBL element: qLink, qType 1, vblAddr, vblCount 2, vblPhase 1
+FlipRequestPtr   DC.W    $0000,$0000            ; @flipRequest (A5-1149)
+ShownPagePtr     DC.W    $0000,$0000            ; @shownPage (A5-1150)
+
+; SetDeskPattern(VAR pat: Pattern) and the picture reader for LoadPicFile
+SetDeskPattern   MOVEA.L   4(SP),A1
+                 MOVE.L    (SP)+,(SP)
+                 LEA       $A3C.W,A0            ; DeskPattern
+                 MOVE.L    (A1)+,(A0)+
+                 MOVE.L    (A1)+,(A0)+
+                 RTS
+GetPicBytesProc  MOVEA.L   $A78.W,A0            ; getPicProc(dataPtr, byteCount): read from the pointer in ApplScratch
+                 MOVEA.L   6(SP),A1
+                 MOVE.W    4(SP),D0
+                 EXT.L     D0
+                 MOVE.L    A0,D2
+                 ADD.L     D0,D2
+                 MOVE.L    D2,$A78.W            ; advance the pointer
+                 _BlockMove
+                 MOVEA.L   (SP),A0
+                 ADDA.W    #10,SP
+                 JMP       (A0)
+
+; Epyx Pascal unit (compiled; source in Main.pas)
+WaitTicksOrInput LINK.W    A6,#-6
+                 CLR.L     -(SP)
+                 _TickCount
+                 MOVE.W    8(A6),D0
+                 EXT.L     D0
+                 ADD.L     (SP)+,D0
+                 MOVE.L    D0,-6(A6)
+L7B6             CLR.L     -(SP)
+                 _TickCount
+                 MOVE.L    -6(A6),D0
+                 CMP.L     (SP)+,D0
+                 SLT       D0
+                 BGE.S     L7D0
+                 TST.W     8(A6)
+                 SNE       D1
+                 AND.B     D1,D0
+                 BEQ.S     L7D0
+                 BRA.S     L7E8
+L7D0             CLR.W     -(SP)
+                 MOVE.W    #10,-(SP)
+                 PEA       -20(A5)
+                 JSR       OSEventAvail(PC)
+                 MOVE.B    (SP)+,-1(A6)
+                 MOVE.B    -1(A6),D0
+                 BEQ.S     L7B6
+L7E8             MOVE.B    10(A6),D0
+                 BEQ.S     L7F8
+                 MOVE.W    #-1,-(SP)
+                 CLR.W     -(SP)
+                 MOVE.L    (SP)+,D0
+                 _FlushEvents
+L7F8             UNLK      A6
+                 MOVE.L    (SP)+,(SP)
+                 RTS
+CopyAltPageToScreen
+                 LINK.W    A6,#0
+                 MOVE.L    -204(A5),-(SP)
+                 MOVE.L    -312(A5),-(SP)
+                 MOVEQ     #64,D0
+                 MULS.W    #342,D0
+                 EXT.L     D0
+                 MOVE.L    D0,-(SP)
+                 JSR       BlockMove(PC)
+                 UNLK      A6
+                 RTS
+LoadPicFile      LINK.W    A6,#-324
+                 MOVEM.L   D7/A3-A4,-(SP)
+                 MOVEA.L   8(A6),A0
+                 LEA       -256(A6),A1
+                 MOVEQ     #64,D0
+L82E             MOVE.L    (A0)+,(A1)+
+                 SUBQ.W    #1,D0
+                 BGT.S     L82E
+                 CLR.W     -(SP)
+                 PEA       -256(A6)
+                 CLR.W     -(SP)
+                 PEA       -260(A6)
+                 JSR       FSOpen(PC)
+                 TST.W     (SP)+
+                 BNE.W     L8F0
+                 JSR       394(A5)
+                 LEA       -206(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 PEA       -316(A6)
+                 _SetStdProcs
+                 LEA       GetPicBytesProc(PC),A0
+                 MOVE.L    A0,-272(A6)
+                 MOVEQ     #10,D0
+                 MOVE.L    D0,-264(A6)
+                 CLR.L     -(SP)
+                 MOVE.L    -264(A6),-(SP)
+                 JSR       NewHandle(PC)
+                 MOVEA.L   (SP)+,A4
+                 MOVE.L    A4,-(SP)
+                 JSR       HLock(PC)
+                 CLR.W     -(SP)
+                 MOVE.W    -260(A6),-(SP)
+                 PEA       -264(A6)
+                 MOVE.L    (A4),-(SP)
+                 JSR       FSRead(PC)
+                 MOVE.W    (SP)+,D7
+                 MOVE.L    A4,-(SP)
+                 JSR       HUnlock(PC)
+                 MOVEA.L   (A4),A0
+                 ADDQ.L    #2,A0
+                 LEA       -190(A5),A1
+                 MOVE.L    (A1)+,(A0)+
+                 MOVE.L    (A1)+,(A0)+
+                 MOVEA.L   #2680,A3
+                 MOVE.L    -312(A5),(A3)
+                 MOVE.L    #21888,-264(A6)
+                 _HideCursor
+                 CLR.W     -(SP)
+                 MOVE.W    -260(A6),-(SP)
+                 PEA       -264(A6)
+                 MOVE.L    (A3),-(SP)
+                 JSR       FSRead(PC)
+                 MOVE.W    (SP)+,D7
+                 LEA       -316(A6),A0
+                 MOVE.L    A0,-102(A5)
+                 MOVE.L    A4,-(SP)
+                 PEA       -190(A5)
+                 _DrawPicture
+                 CLR.L     -102(A5)
+                 MOVE.L    A4,-(SP)
+                 JSR       DisposHandle(PC)
+                 CLR.W     -(SP)
+                 MOVE.W    -260(A6),-(SP)
+                 JSR       FSClose(PC)
+                 MOVE.W    (SP)+,D7
+                 JSR       CopyAltPageToScreen(PC)
+L8F0             MOVEM.L   (SP)+,D7/A3-A4
+                 UNLK      A6
+                 MOVE.L    (SP)+,(SP)
+                 RTS
+ClearBothPages   LINK.W    A6,#-8
+                 MOVEA.L   8(A6),A0
+                 LEA       -8(A6),A1
+                 MOVE.L    (A0)+,(A1)+
+                 MOVE.L    (A0)+,(A1)+
+                 LEA       -314(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 PEA       -8(A6)
+                 _BackPat
+                 PEA       -298(A5)
+                 _EraseRect
+                 LEA       -206(A5),A0
+                 MOVE.L    A0,-(SP)
+                 _SetPort
+                 PEA       -8(A6)
+                 _BackPat
+                 PEA       -190(A5)
+                 _EraseRect
+                 PEA       -8(A6)
+                 JSR       SetDeskPattern(PC)
+                 UNLK      A6
+                 MOVE.L    (SP)+,(SP)
+                 RTS
+
+; GetCrsrPin(VAR r: Rect) - assembly
+GetCrsrPin       MOVEA.L   4(SP),A1             ; @r
+                 LEA       $834.W,A0            ; CrsrPin
+                 MOVE.L    (A0)+,(A1)+
+                 MOVE.L    (A0)+,(A1)+
+                 MOVEM.L   (SP)+,A0-A1
+                 JMP       (A0)
+                 END

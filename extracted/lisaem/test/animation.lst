@@ -1,0 +1,262 @@
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:26:11 11-Dec-87 
+
+    1       1 --   {$D-}
+    2       2 --   {$R-}
+    3       3 --   {$X-}
+    4       4 --   UNIT Animation;
+    5       5 --   INTERFACE
+    6       6 --   CONST
+    7       7 --   ST_MAIN_MENU = 0; ST_SEQUENCER = 1; ST_REGISTRATION = 2; ST_EVENT_SELECT = 3;
+    8       8 --   ST_RECORDS = 4; ST_RESULTS = 5; ST_VOLUME = 6; ST_OPENING = 7; ST_HOT_DOG = 8;
+    9       9 --   ST_BIATHLON = 9; ST_FIGURE = 10; ST_SKI_JUMP = 11; ST_FREE = 12; ST_BOBSLED = 13;
+   10      10 --   ST_FINAL = 14;
+   11      11 --   everyEvent = -1; keyUpMask = 16; srcCopy = 0;
+   12      12 --   TYPE
+   13      13 --   SignedByte = -128..127;
+   14      14 --   Ptr = ^SignedByte;
+   15      15 --   Handle = ^Ptr;
+   16      16 --   ProcPtr = Ptr;
+   17      17 --   Size = LongInt;
+   18      18 --   Str255 = STRING[255];
+   19      19 --   Str19 = STRING[19];
+   20      20 --   Str3 = STRING[3];
+   21      21 --   ResType = PACKED ARRAY [1..4] OF CHAR;
+   22      22 --   Pattern = PACKED ARRAY [0..7] OF 0..255;
+   23      23 --   Point = RECORD v, h: INTEGER END;
+   24      24 --   Rect = RECORD top, left, bottom, right: INTEGER END;
+   25      25 --   BitMap = RECORD baseAddr: Ptr; rowBytes: INTEGER; bounds: Rect END;
+   26      26 --   Region = RECORD rgnSize: INTEGER; rgnBBox: Rect END;
+   27      27 --   RgnPtr = ^Region;
+   28      28 --   RgnHandle = ^RgnPtr;
+   29      29 --   GrafPort = RECORD
+   30      30 --   device: INTEGER; portBits: BitMap; portRect: Rect;
+   31      31 --   visRgn, clipRgn: RgnHandle; bkPat, fillPat: Pattern;
+   32      32 --   pnLoc, pnSize: Point; pnMode: INTEGER; pnPat: Pattern; pnVis: INTEGER;
+   33      33 --   txFont, txFace, txMode, txSize: INTEGER; spExtra: LongInt;
+   34      34 --   fgColor, bkColor: LongInt; colrBit, patStretch: INTEGER;
+   35      35 --   picSave, rgnSave, polySave: Handle; grafProcs: Ptr
+   36      36 --   END;
+   37      37 --   GrafPtr = ^GrafPort;
+   38      38 --   WindowPtr = GrafPtr;
+   39      39 --   DialogPtr = WindowPtr;
+   40      40 --   Cursor = RECORD data, mask: ARRAY [0..15] OF INTEGER; hotSpot: Point END;
+   41      41 --   EventRecord = RECORD what: INTEGER; message, when: LongInt; where: Point;
+   42      42 --   modifiers: INTEGER END;
+   43      43 --   StateID = 0..14;
+   44      44 --   StateSet = SET OF 0..15;
+   45      45 --   LongWords = RECORD CASE INTEGER OF
+   46      46 --   0: (all: LongInt);
+   47      47 --   1: (hi, lo: INTEGER);
+   48      48 --   2: (b0, b1, b2, b3: -128..127);
+   49      49 --   3: (c0, mins, secs, tenths: -128..127)
+   50      50 --   END;
+   51      51 --   PlayerRec = RECORD best, score: LongWords; name: Str19; country: Str3;
+   52      52 --   flag, pad: -128..127; medals: PACKED ARRAY [0..2] OF 0..15 END;
+   53      53 --   ResRec = RECORD last: INTEGER; items: ARRAY [0..0] OF Handle END;
+   54      54 --   ResPtr = ^ResRec;
+   55      55 --   ResList = ^ResPtr;
+   56      56 --   SpatFrame = RECORD hOff, vOff, words, rows: INTEGER; data: ARRAY [0..0] OF INTEGER END;
+   57      57 --   SpatPtr = ^SpatFrame;
+   58      58 --   SpatHandle = ^SpatPtr;
+   59      59 --   SpriteSavePtr = Ptr;
+   60      60 --   Fix16 = RECORD CASE INTEGER OF 0: (all: LongInt); 1: (int, frac: INTEGER) END;
+   61      61 --   VeinAxis = RECORD accel, vel, vmin, vmax, pos, pmin, pmax: Fix16 END;
+   62      62 --   Motion = RECORD x, y: VeinAxis END;
+   63      63 --   MotionPtr = ^Motion;
+   64      64 --   MotionHandle = ^MotionPtr;
+   65      65 --   ASerSeries = PACKED RECORD initFlags, delay: 0..255; last: INTEGER;
+   66      66 --   data: ARRAY [0..0] OF -128..127 END;
+   67      67 --   ASerPtr = ^ASerSeries;
+   68      68 --   ASerHandle = ^ASerPtr;
+   69      69 --   AnimState = PACKED RECORD nextTick: LongInt; aser: ASerHandle; cursor, flags: 0..255;
+   70      70 --   spin: ResList END;
+   71      71 --   GameObject = RECORD motion: Motion; saveUnder: ARRAY [0..1] OF SpriteSavePtr;
+   72      72 --   anim: AnimState END;
+   73      73 --   AnimPtr = ^AnimState;
+   74      74 --   GameObjPtr = ^GameObject;
+   75      75 --   LimtProfile = ARRAY [0..0] OF Point;
+   76      76 --   LimtPtr = ^LimtProfile;
+   77      77 --   LimtHandle = ^LimtPtr;
+   78      78 --   VAR
+   79      79 --   players: ARRAY [1..8] OF PlayerRec;
+   80      80 --   attempt, attemptsPerEvent, curPlayer, numPlayers: -128..127;
+   81      81 --   pendingStates: StateSet;
+   82      82 --   compMode: 0..2;
+   83      83 --   showResults, competing, eventDone: BOOLEAN;
+   84      84 --   gameState, lastEvent: StateID;
+   85      85 --   curDialog: DialogPtr;
+   86      86 --   overlayRefNum: INTEGER;
+   87      87 --   frameUnpackBuf: SpatPtr;
+   88      88 --   player: GameObject;
+   89      89 --   sndTable: Handle;
+   90      90 --   animSet, spriteSet: ResList;
+   91      91 --   savedCrsrPin: Rect;
+   92      92 --   screenPort, altPort: GrafPort;
+   93      93 --   quitFlag: BOOLEAN;
+   94      94 --   watchCursor: Cursor;
+   95      95 --   theEvent: EventRecord;
+   96      96 --   shownPage: BOOLEAN;
+   97      97 --   flipRequest: BOOLEAN;
+   98      98 --   gray, black: Pattern;
+   99      99 --   limtCurPt, limtNextPt: Point;
+  100     100 --   limtSegIndex: INTEGER;
+  101     101 --   limtRes: LimtHandle;
+  102     102 --   PROCEDURE SetPort(port: GrafPtr); INLINE $A873;
+  103     103 --   PROCEDURE BackPat(pat: Pattern); INLINE $A87C;
+  104     104 --   PROCEDURE EraseRect(r: Rect); INLINE $A8A3;
+  105     105 --   PROCEDURE FillRect(r: Rect; pat: Pattern); INLINE $A8A5;
+  106     106 --   PROCEDURE InvertRect(r: Rect); INLINE $A8A4;
+  107     107 --   PROCEDURE ClipRect(r: Rect); INLINE $A87B;
+  108     108 --   PROCEDURE SetRect(VAR r: Rect; left, top, right, bottom: INTEGER); INLINE $A8A7;
+  109     109 --   PROCEDURE TextMode(mode: INTEGER); INLINE $A889;
+  110     110 --   PROCEDURE MoveTo(h, v: INTEGER); INLINE $A893;
+  111     111 --   PROCEDURE DrawString(s: Str255); INLINE $A884;
+  112     112 --   PROCEDURE CopyBits(srcBits, dstBits: BitMap; srcRect, dstRect: Rect; mode: INTEGER;
+  113     113 --   maskRgn: RgnHandle); INLINE $A8EC;
+  114     114 --   FUNCTION NewRgn: RgnHandle; INLINE $A8D8;
+  115     115 --   PROCEDURE RectRgn(rgn: RgnHandle; r: Rect); INLINE $A8DF;
+  116     116 --   PROCEDURE DiffRgn(srcRgnA, srcRgnB, dstRgn: RgnHandle); INLINE $A8E6;
+  117     117 --   PROCEDURE SetClip(rgn: RgnHandle); INLINE $A879;
+  118     118 --   PROCEDURE DisposRgn(rgn: RgnHandle); INLINE $A8D9;
+  119     119 --   PROCEDURE OpenPort(port: GrafPtr); INLINE $A86F;
+  120     120 --   PROCEDURE ClosePort(port: GrafPtr); INLINE $A87D;
+  121     121 --   PROCEDURE UnpackBits(VAR srcPtr, dstPtr: Ptr; dstBytes: INTEGER); INLINE $A8D0;
+  122     122 --   PROCEDURE InitCursor; INLINE $A850;
+  123     123 --   PROCEDURE HideCursor; INLINE $A852;
+  124     124 --   PROCEDURE SetCursor(crsr: Cursor); INLINE $A851;
+  125     125 --   FUNCTION GetNewDialog(dialogID: INTEGER; dStorage: Ptr; behind: WindowPtr): DialogPtr;
+  126     126 --   INLINE $A97C;
+  127     127 --   PROCEDURE ModalDialog(filterProc: ProcPtr; VAR itemHit: INTEGER); INLINE $A991;
+  128     128 --   PROCEDURE DisposDialog(theDialog: DialogPtr); INLINE $A983;
+  129     129 --   FUNCTION GetResource(theType: ResType; theID: INTEGER): Handle; INLINE $A9A0;
+  130     130 --   FUNCTION GetIndResource(theType: ResType; index: INTEGER): Handle; INLINE $A99D;
+  131     131 --   FUNCTION CountResources(theType: ResType): INTEGER; INLINE $A99C;
+  132     132 --   PROCEDURE ReleaseResource(theResource: Handle); INLINE $A9A3;
+  133     133 --   PROCEDURE SetResLoad(autoLoad: BOOLEAN); INLINE $A99B;
+  134     134 --   PROCEDURE CloseResFile(refNum: INTEGER); INLINE $A99A;
+  135     135 --   PROCEDURE UnloadSeg(routineAddr: Ptr); INLINE $A9F1;
+  136     136 --   FUNCTION TickCount: LongInt; INLINE $A975;
+  137     137 --   PROCEDURE FlushEvents(whichMask, stopMask: INTEGER); INLINE $201F, $A032;
+  138     138 --   PROCEDURE SetEventMask(theMask: INTEGER); INLINE $31DF, $0144;
+  139     139 --   IMPLEMENTATION
+  140     140 -- A FUNCTION GetSpriteFrame(list: ResList; frame: INTEGER): Handle; EXTERNAL;
+  141     141 -- A PROCEDURE LoadResource(theResource: Handle); INLINE $A9A2;
+  142     142 -- A PROCEDURE HNoPurge(h: Handle); EXTERNAL;
+  143     143 -- A PROCEDURE HPurge(h: Handle); EXTERNAL;
+  144     144 --   CONST
+  145     145 --   ANIM_FORWARD = $01; ANIM_BACKWARD = $02;
+  146     146 -- A FUNCTION GetListEntry(list: ResList; i: INTEGER): Handle;
+  147     147 0- A BEGIN
+  148     148 --   WITH list^^ DO
+  149     149 --   IF (i > last) OR (i < 0) THEN
+  150     150 --   GetListEntry := NIL
+  151     151 --   ELSE
+  152     152 --   GetListEntry := items[i]
+  153     153 -0 A END;
+  154     154 -- A PROCEDURE SetAnimation(VAR anim: AnimState; animIndex: INTEGER; aninList, spinList: ResList);
+  155     155 0- A BEGIN
+  156     156 --   WITH anim DO
+  157     157 1-   BEGIN
+  158     158 --   spin := spinList;
+  159     159 --   aser := ASerHandle(GetListEntry(aninList, animIndex));
+  160     160 --   nextTick := TickCount;
+  161     161 --   cursor := 0;
+  162     162 --   flags := aser^^.initFlags
+  163     163 -1   END
+  164     164 -0 A END;
+  165     165 --   {$SC+}
+  166     166 -- A PROCEDURE StepAnimation(VAR anim: AnimState; tick: LongInt);
+  167     167 --   VAR
+  168     168 --   limit, step, cur: INTEGER;
+  169     169 0- A BEGIN
+  170     170 --   WITH anim, aser^^ DO
+  171     171 1-   BEGIN
+  172     172 --   IF tick < nextTick THEN EXIT(StepAnimation);
+  173     173 --   limit := aser^^.last;
+  174     174 --   cur := cursor;
+  175     175 --   step := 1;
+  176     176 --   IF BAND(flags, $80) <> 0 THEN step := 2;
+  177     177 --   IF BAND(flags, $01) <> 0 THEN
+  178     178 --   cur := cur + step
+  179     179 --   ELSE IF BAND(flags, $02) <> 0 THEN
+  180     180 --   cur := cur - step;
+  181     181 --   IF (cur < 0) OR (cur > limit) THEN
+  182     182 --   IF BAND(flags, $04) <> 0 THEN
+  183     183 --   IF cur < 0 THEN cur := limit ELSE cur := 0
+  184     184 --   ELSE IF BAND(flags, $08) <> 0 THEN
+  185     185 2-   BEGIN
+  186     186 --   flags := BXOR(flags, ANIM_FORWARD + ANIM_BACKWARD);
+  187     187 --   IF cur < 0 THEN cur := step ELSE cur := limit - step
+  188     188 -2   END
+  189     189 --   ELSE
+  190     190 --   cur := cursor;
+  191     191 --   IF data[cur] < 0 THEN
+  192     192 --   cur := cur + data[cur];
+  193     193 --   IF BAND(flags, $80) <> 0 THEN
+  194     194 --   nextTick := data[cur + 1] + tick
+  195     195 --   ELSE
+  196     196 --   nextTick := BAND(aser^^.delay, $FF) + tick;
+  197     197 --   cursor := cur
+  198     198 -1   END
+  199     199 -0 A END;
+  200     200 -- A FUNCTION CurrentAnimFrame(VAR anim: AnimState): Handle;
+  201     201 --   VAR
+  202     202 --   frame: INTEGER;
+  203     203 --   p: ASerPtr;
+  204     204 0- A BEGIN
+  205     205 --   WITH anim DO
+  206     206 1-   BEGIN
+  207     207 --   p := aser^;
+  208     208 --   frame := p^.data[cursor];
+  209     209 --   CurrentAnimFrame := GetSpriteFrame(spin, frame)
+  210     210 -1   END
+  211     211 -0 A END;
+  212     212 -- A PROCEDURE SelectLIMTSegment(i: INTEGER);
+  213     213 0- A BEGIN
+  214     214 --   limtCurPt := limtRes^^[i];
+  215     215 --   limtNextPt := limtRes^^[i + 1];
+  216     216 --   limtSegIndex := i + 2
+  217     217 -0 A END;
+  218     218 -- A PROCEDURE LoadLIMT(id, startIndex: INTEGER);
+  219     219 0- A BEGIN
+  220     220 --   limtRes := LimtHandle(GetResource('LIMT', id));
+  221     221 --   LoadResource(Handle(limtRes));
+  222     222 --   HNoPurge(Handle(limtRes));
+  223     223 --   SelectLIMTSegment(startIndex)
+  224     224 -0 A END;
+  225     225 -- A PROCEDURE ReleaseLIMT;
+  226     226 0- A BEGIN
+  227     227 --   IF limtRes <> NIL THEN
+  228     228 --   HPurge(Handle(limtRes))
+  229     229 -0 A END;
+  230     230 -- A FUNCTION GroundHeightAt(VAR m: Motion): BOOLEAN;
+  231     231 --   VAR
+  232     232 --   px: INTEGER;
+  233     233 --   py: LongInt;
+  234     234 0- A BEGIN
+  235     235 --   GroundHeightAt := FALSE;
+  236     236 --   WITH m DO
+  237     237 1-   BEGIN
+  238     238 --   px := x.pos.int;
+  239     239 --   WHILE px > limtNextPt.h DO
+  240     240 2-   BEGIN
+  241     241 --   limtCurPt := limtNextPt;
+  242     242 --   limtNextPt := limtRes^^[limtSegIndex];
+  243     243 --   limtSegIndex := limtSegIndex + 1;
+  244     244 --   GroundHeightAt := TRUE
+  245     245 -2   END;
+  246     246 --   py := ORD4(px - limtCurPt.h) * (limtNextPt.v - limtCurPt.v);
+  247     247 --   py := py DIV (limtNextPt.h - limtCurPt.h) + limtCurPt.v;
+  248     248 --   y.pmax.int := py
+  249     249 -1   END
+  250     250 -0 A END;
+  251     251 --   END.
+  252     252 --   
+  253     253 --   
+  254     254 --   
+  255     255 --   
+  256     256 --   
+
+Elapsed time: 9.632 seconds.
+
+Compilation complete - no errors found.  256 lines.
