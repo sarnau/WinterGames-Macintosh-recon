@@ -2,23 +2,15 @@
   Winter Games (Epyx, Macintosh, 1985) - the kernel: CODE 4, the compiled Pascal parts
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_4.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_4.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. The whole unit was
-  put through the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update (in
-  LisaEm, with {$D-} {$R-} {$X-}, and {$SC+} from Append2Digits on): all 22 Pascal
-  routines come out byte-for-byte the game's, apart from the fields the linker fills in
-  (see docs/architecture.md).
-  Same conventions as the other files in this folder (see Results.pas for the compiler
-  model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. The whole unit was put through
+  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update (in LisaEm, with {$D-}
+  {$R-} {$X-}, and {$SC+} from Append2Digits on): all 22 Pascal routines come out
+  byte-for-byte the game's, apart from the fields the linker fills in (see
+  docs/architecture.md). Same conventions as the other files in this folder (see Results.pas
+  for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 707 lines
-  compiled without errors, 22 of 22 routines identical with no allowance, and the object
-  file byte for byte the same as the first run's. Since then StopInt carries its own name
-  and $D+, so its 10-byte MacsBug name STOPINT is compiled too (709 lines, 22 of 22
-  identical, StopInt 30 bytes with the name). Kernel.a rebuilds all 4170 bytes of CODE 4,
-  these routines included.
+  tools/recompile_all.sh compiles it without errors: 22 of 22 routines identical with no
+  allowance, StopInt (30 bytes) with its 10-byte MacsBug name STOPINT. Kernel.a rebuilds all 4170 bytes of CODE 4, these routines included.
 
   CODE 4 also holds hand-written assembly: page switching, the gap-zone allocators, the
   sprite blitter, SetCrsrPin, SetMousePos and MoveActor. The whole segment, those parts

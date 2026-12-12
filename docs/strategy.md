@@ -10,12 +10,11 @@ how fast the real machine draws, this guide says so. The game's loops run at **a
 frame per tick (60 Hz)**, because each one waits for the page-flip VBL. Whether a 1985 Mac
 (or an emulator) keeps up with that cannot be read from the code. Tick figures assume it does.
 
-[events.md](events.md) is the longer reference, with every routine and variable. Writing this
-guide found errors in it; they are listed at the end of this file and have been fixed there.
+[events.md](events.md) is the longer reference, with every routine and variable.
 
 Contents: [Common rules](#common-rules) · [Hot Dog](#hot-dog) · [Biathlon](#biathlon) ·
 [Figure and Free Skating](#figure-skating-and-free-skating) · [Ski Jump](#ski-jump) ·
-[Bobsled](#bobsled) · [Summary](#summary) · [Corrections to events.md](#corrections-to-eventsmd)
+[Bobsled](#bobsled) · [Summary](#summary)
 
 ---
 
@@ -527,67 +526,3 @@ The time is real time at 0.1 s resolution. A crash shows 99:59.0. The best of 3 
 | Ski Jump | 3, best | 3·distance + 10·style | 223.1 | flick opposite to the lean in the top-right picture; be level at touchdown |
 | Bobsled | 3, best | time | ≈ 18.5 s floor; ≈ 19–25 s by machine | ride up the wall, then counter-steer; one safe run first |
 
----
-
-## Corrections to events.md
-
-[events.md](events.md) was drafted by earlier analyses and only spot-checked. Checking it
-against the code for this guide found these errors. Each was confirmed in the source, and
-all of them are now fixed in events.md.
-
-**Hot Dog (§1)**
-- The flight is always 63 moved frames (airborne at frame 17, down at frame 80), so at 60 Hz
-  only one stunt fits. "Two different clean stunts give 100" needs a slower machine.
-- Movement is per drawn frame (at most one per tick), not per tick.
-- The release window is one 10-tick step. Releasing early (a tap) also costs −14.
-- A held somersault loops and counts again (base 92).
-- The start key stays queued, and so do keys pressed on the in-run.
-- A key-down replaces the queued stunt.
-- The stunt sounds are Q/C → 4, D/A → 5, Z/E → 2.
-
-**Biathlon (§2)**
-- On a range the cursor is **un**-confined (the full-screen pin is restored), not confined.
-- Uphill screens load the flat VEIN 400 (VEIN 401 is never loaded). The drag is flat until
-  x > 256, then −0x1000.
-- After each range the speed is 0.
-- The stride advances on its own and waits at push points. A push takes 5 strokes on flat,
-  4 downhill and 3 on climbs.
-- The sight drift is clamped to 0–120 px, and each shot delays the next heartbeat by 60
-  ticks.
-- The pulse tops out at 139 bpm.
-- The target hit box is 15 × 14 px. Shooting a downed target counts as a miss.
-- Screen loading does not count toward the time. Cmd-. is ignored on ranges.
-
-**Figure and Free Skating (§3)**
-- At 60 Hz there is **no** clean landing window for Q, E and C (air loops of 91, 121 and 113
-  ticks against thresholds of 92, 122 and 116). Z has 80–83.
-- Queued moves are taken at the end of a given frame, not at the end of the stride.
-- Missing: the search-cursor **lockout**, the lack of key rollover, and the endless-spin trap
-  (W in the 8th sit revolution).
-- In the sit spin, W is ignored (and locks out) and D is a queued fall.
-- n drops only for falls *during* an element.
-- "Effectively: perform the 7 elements cleanly" is wrong: any 15 (Figure) or 29 (Free)
-  elements give 5.8 through the floor.
-- More than 40 elements is reachable in Free.
-- Also: time-up at 3606/7206 ticks; Cmd-. scores 0; speed affects nothing but the display.
-
-**Ski Jump (§4)**
-- Landing needs 3 s **and** speed ≤ 40, not "or". The speed decides, so the distance is
-  frame-rate independent.
-- A balanced jump is 67.7 m and the maximum score is 223.1, not about 38 m / 134.
-- The missed take-off ends on the floor flag of the actor's move routine, not on a sprite
-  collision.
-- The jumper sprite and the attitude picture are swapped in the draft: the **picture** has
-  4 levels, the jumper 2.
-- A wobble's deduction applies only when the posture returns to 0, and it resets the
-  wobble.
-
-**Bobsled (§5)**
-- The physics is **not** frame-rate independent: steps happen only for ticks spent drawing,
-  one track frame per pass at most.
-- At top speed there are at most about 20 track frames per second, not 30.
-- The best possible time is about 18.5 s, not about 12.5 s.
-- Steering, the crash count and the input are per *pass*, not per tick.
-- A deviation of 3 still holds top speed.
-- A crashed sled can slide over the finish line; the time is 99:59.0 either way.
-- Holding the start click brakes.

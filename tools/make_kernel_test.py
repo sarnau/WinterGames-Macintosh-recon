@@ -11,17 +11,13 @@ with these mechanical changes:
     here, only declared);
   - the routines of other segments declared in kernel_head.text get EXTERNAL bodies;
   - other names that clash in their first 8 characters are renamed (see rename8);
-  - with --v326, for Lisa Pascal 3.26, which lacks what the game's compiler had: BAND is
-    an external function (the game has it inline), and FormatScore and DrawScore are left
-    out (3.26 functions cannot return a string).
+  - BAND is the compiler's built-in, so kernel_head.text's declaration of it is dropped.
 
-Usage: python3 -I tools/make_kernel_test.py [--v326]
-  By default for Pascal V3.76 of the Workshop 3.9 update, the compiler installed in
-  extracted/lisaem/workshop-profile.dc42. --v326 makes the version Lisa Pascal 3.26
-  (Workshop 3.0) accepts: BAND external, FormatScore and DrawScore left out.
+Usage: python3 -I tools/make_kernel_test.py
+  For Pascal V3.76 of the Workshop 3.9 update, the compiler installed in
+  extracted/lisaem/workshop-profile.dc42.
 """
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,29 +80,10 @@ def rename8(text):
                   renames.get(m.group(0).lower(), m.group(0)), text)
 
 
-def drop_routine(text, name, keep=False):
-    """Remove a routine's body (up to the next top-level one) and, unless keep, its
-    declaration; a kept one gets an EXTERNAL body instead."""
-    if not keep:
-        text = re.sub(r'^(?:PROCEDURE|FUNCTION) %s\b[^\n]*\n' % name, '', text, count=1,
-                      flags=re.M)
-    decl = re.search(r'^(PROCEDURE|FUNCTION) %s\b' % name, text, re.M)
-    m = re.search(r'^(?:PROCEDURE|FUNCTION) %s\b' % name, text[decl.end():] if keep else text,
-                  re.M)
-    if m:
-        base = decl.end() if keep else 0
-        nxt = re.search(r'^(?:PROCEDURE|FUNCTION) (?!Append)\w+', text[base + m.end():], re.M)
-        stub = '%s %s; EXTERNAL;\n' % (decl.group(1), name) if keep else ''
-        text = text[:base + m.start()] + stub + text[base + m.end() + nxt.start():]
-    return text
-
-
 def main():
     src = SRC.read_text()
-    native = '--v326' not in sys.argv[1:]
     head = (TEST / 'kernel_head.text').read_text()
-    if native:
-        head = head.replace('FUNCTION BAND(a, b: LongInt): LongInt;\n', '')
+    head = head.replace('FUNCTION BAND(a, b: LongInt): LongInt;\n', '')
     a = src.index('\nPROCEDURE ShowAltPage;')
     b = src.index('\nIMPLEMENTATION')
     decls = src[a:b]
@@ -120,9 +97,6 @@ def main():
     text = head + strip_comments(decls) + strip_comments(body)
     text = text.replace('DrawSpriteSaveUnder', 'DrwSprSv')
     text = squeeze(text)
-    if not native:
-        text = drop_routine(text, 'FormatScore')
-        text = drop_routine(text, 'DrawScore', keep=True)
     text = rename8(text)
     # Lisa Pascal allows no include file in the interface section: the main file holds
     # everything up to IMPLEMENTATION and the externals; the routines follow in include

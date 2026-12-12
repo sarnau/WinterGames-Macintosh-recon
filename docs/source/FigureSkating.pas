@@ -2,21 +2,16 @@
   Winter Games (Epyx, Macintosh, 1985/86) - Figure Skating and Free Skating: CODE 7 (4888 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_7.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_7.c). It is meant to compile to
-  the same control flow, order of evaluation and memory accesses. It was put through the
-  game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D+ $R- $X- $SC+; tools/make_unit_test.py --names, split over two slots): all 16 routines
-  come out byte-for-byte the game's, MacsBug names included, apart from the fields the
-  linker fills in. None of them needs either code-generator allowance (no TST.B, no D3).
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 702 lines
-  compiled without errors, 16 of 16 routines identical, and the object file byte for byte
-  the same as the first run's. With FigureSkatingHead.a for 0x000-0x59d, all 4888 bytes
-  of CODE 7 now come from source. Companion of HotDog.pas, SkiJump.pas, Biathlon.pas and
-  Bobsled.pas.
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D+ $R- $X-
+  $SC+; tools/make_unit_test.py --names, split over two slots): all 16 routines come out
+  byte-for-byte the game's, MacsBug names included, apart from the fields the linker fills
+  in. None of them needs either code-generator allowance (no TST.B, no D3).
+  tools/recompile_all.sh compiles it without errors: 16 of 16 routines identical. With
+  FigureSkatingHead.a for 0x000-0x59d, all 4888 bytes of CODE 7 come from source. Companion
+  of HotDog.pas, SkiJump.pas, Biathlon.pas and Bobsled.pas.
 
-  What the compiler showed:
+  Why the source is written this way (each needed for an identical compile):
     - $D+: this is the one segment compiled with it. That is why it kept its MacsBug names,
       and with $D+ the routine lengths and names come out as in the game;
     - UNOFFS takes `VAR p: UNIV Ptr`: a plain `VAR p: Ptr` refuses the typed pointers

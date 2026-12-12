@@ -2,19 +2,14 @@
   Winter Games (Epyx, Macintosh, 1985/86) - the mouse used as a joystick: CODE 10 (346 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_10.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_10.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-, and $SC+ for ReadMouseStick; tools/make_unit_test.py): all three routines
-  come out byte-for-byte the game's, apart from the fields the linker fills in. Same
-  conventions as the other files in this folder (see Results.pas for the compiler model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-,
+  and $SC+ for ReadMouseStick; tools/make_unit_test.py): all three routines come out
+  byte-for-byte the game's, apart from the fields the linker fills in. Same conventions as
+  the other files in this folder (see Results.pas for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 203 lines
-  compiled without errors, 3 of 3 routines identical with no allowance, and the object
-  file byte for byte the same as the first run's. The routines fill all 342 bytes of CODE
-  10.
+  tools/recompile_all.sh compiles it without errors: 3 of 3 routines identical with no
+  allowance. The routines fill all 342 bytes of CODE 10.
 
   The mouse is kept near the screen centre (256, 170). ReadMouseStick reports a direction
   when it has moved more than 32 pixels and puts it back. Used by the events' input

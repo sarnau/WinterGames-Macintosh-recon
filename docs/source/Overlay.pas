@@ -2,22 +2,16 @@
   Winter Games (Epyx, Macintosh, 1985/86) - the event overlay loader: CODE 5 (732 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_5.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_5.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (with
-  options $D- $R- $X-, tools/make_unit_test.py): all six routines come out byte-for-byte the
-  game's, apart from the fields the linker fills in and one instruction. V3.76 tests the
-  source of every value parameter it copies (TST.B (A0) before OpenEventOverlay copies s);
-  the game's compiler never does, in any segment, so its code generator differs there.
-  Same conventions as the other files in this folder (see Results.pas for the compiler
-  model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (with options $D- $R-
+  $X-, tools/make_unit_test.py): all six routines come out byte-for-byte the game's, apart
+  from the fields the linker fills in and one instruction. V3.76 tests the source of every
+  value parameter it copies (TST.B (A0) before OpenEventOverlay copies s); the game's
+  compiler never does, in any segment, so its code generator differs there. Same conventions
+  as the other files in this folder (see Results.pas for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 237 lines
-  compiled without errors, 6 of 6 routines identical (1 with the TST.B allowance), and the
-  object file byte for byte the same as the first run's. The routines fill all 728 bytes
-  of CODE 5.
+  tools/recompile_all.sh compiles it without errors: 6 of 6 routines identical (1 with the
+  TST.B allowance). The routines fill all 728 bytes of CODE 5.
 
   Every event's Init calls OpenEventOverlay(baseID, bigLists, fileName), for example
   Hot Dog (300, TRUE, 'HotDog') at CODE 14:0x10. It opens the event's resource file and
@@ -27,8 +21,7 @@
   What is original, because the machine code fixes it:
     - the procedures, every constant and the order of statements;
     - parameter order: OpenEventOverlay(baseID, bigLists, fileName) - the first parameter
-      is pushed first (CODE 14:0x4-0xc); docs/architecture.md had the reverse and is
-      corrected;
+      is pushed first (CODE 14:0x4-0xc);
     - the lists: the index resource starts with the number of ids n; the list built in
       memory starts with n - 1, the last index, which is what GetListEntry (CODE 6) and
       MaxFrameBufSize compare against;

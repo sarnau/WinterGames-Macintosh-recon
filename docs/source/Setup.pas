@@ -2,23 +2,17 @@
   Winter Games (Epyx, Macintosh, 1985/86) - one-time setup: CODE 2 (270 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_2.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_2.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-, $D+ for SetupInt alone; tools/make_unit_test.py, test unit SetupSeg): all
-  three routines come out byte-for-byte the game's, apart from the fields the linker fills
-  in, SetupInt with its MacsBug name. Same conventions as the other files in this folder (see Results.pas for the compiler model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-,
+  $D+ for SetupInt alone; tools/make_unit_test.py, test unit SetupSeg): all three routines
+  come out byte-for-byte the game's, apart from the fields the linker fills in, SetupInt
+  with its MacsBug name. Same conventions as the other files in this folder (see Results.pas
+  for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 196 lines
-  compiled without errors, 3 of 3 routines identical with no allowance, and the object
-  file byte for byte the same as the first run's. Since then SetupInt carries its own
-  name and $D+, so its 10-byte MacsBug name SETUPINT is compiled too (198 lines, 3 of 3
-  identical, SetupInt 42 bytes with the name). The routines are 244 of CODE 2's 266 bytes;
-  the rest is the assembly routine ResetWMgrPort (22 bytes) in SetupTail.a, which
-  re-assembles to them (tools/reasm.py tools/reasm_specs/code2.json ... --verify). So all of
-  CODE 2 is covered.
+  tools/recompile_all.sh compiles it without errors: 3 of 3 routines identical with no
+  allowance, SetupInt (42 bytes) with its 10-byte MacsBug name SETUPINT. The routines are 244 of CODE 2's 266 bytes; the rest is the assembly routine ResetWMgrPort
+  (22 bytes) in SetupTail.a, which re-assembles to them (tools/reasm.py
+  tools/reasm_specs/code2.json ... --verify). So all of CODE 2 is covered.
 
   Main (CODE 1) calls Setup once and then unloads the segment. Setup opens the two screen
   ports, shows the title picture for up to 20 seconds, starts the sound driver (CODE 3,
@@ -29,8 +23,7 @@
       Setup in the code, so SetupInt needs a FORWARD declaration;
     - the one MacsBug name, SETUPINT, at 0xea. A MacsBug name follows the RTS of the routine
       it names (CODE 4's STOPINT at 4:0x14 follows the routine at 4:0x0), so SETUPINT is
-      the routine at 2:0xca (Ghidra StartPageFlipper), not the routine at 2:0x0 as
-      docs/architecture.md and docs/function_notes.json had it (both corrected; the CODE 7
+      the routine at 2:0xca (Ghidra StartPageFlipper), not the routine at 2:0x0 (the CODE 7
       names follow the same rule). The compiler writes the first 8 letters of a procedure's
       name, so the developer's name began with SetupInt; the source uses it and switches
       $D+ on for this one routine, so the compiler writes the name as the game has it.

@@ -3,22 +3,17 @@
   (2812 bytes, run)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_16.s, CODE_8.s) and checked statement by statement
-  against it and against the Ghidra decompile (extracted/ghidra/decomp/CODE_16.c, CODE_8.c).
-  It is meant to compile to the same control flow, order of evaluation and memory accesses.
-  It was put through the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in
-  LisaEm (options $D- $R- $X- $SC+; tools/make_unit_test.py, split over two slots): all 12
-  routines, BobsledInit in CODE 16 and the 11 in CODE 8, come out byte-for-byte the game's,
-  apart from the fields the linker fills in. In BobsledDrawFrame the game also saves D3,
-  the code generator difference described in docs/architecture.md. The full rebuild of
-  12 Dec 2026 (tools/recompile_all.sh) confirmed it: 600 lines compiled without errors,
-  12 of 12 routines identical, and the object file byte for byte the same as the first
-  run's. With BobsledHead.a for 0x000-0x195, all 2808 bytes of CODE 8 now come from
-  source; BobsledInit is CODE 16's only routine. Companion of HotDog.pas,
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-
+  $SC+; tools/make_unit_test.py, split over two slots): all 12 routines, BobsledInit in CODE
+  16 and the 11 in CODE 8, come out byte-for-byte the game's, apart from the fields the
+  linker fills in. In BobsledDrawFrame the game also saves D3, the code generator difference
+  described in docs/architecture.md. tools/recompile_all.sh compiles it without errors: 12
+  of 12 routines identical. With BobsledHead.a for 0x000-0x195, all 2808 bytes of CODE 8
+  come from source; BobsledInit is CODE 16's only routine. Companion of HotDog.pas,
   SkiJump.pas and Biathlon.pas, same conventions.
 
-  What the compiler showed:
+  Why the source is written this way (each needed for an identical compile):
     - $SC+ for the whole unit;
     - the frames: locals are laid out from the top down in declaration order, register
       variables included, but the names of one list from the last up. BobsledRun's locals,

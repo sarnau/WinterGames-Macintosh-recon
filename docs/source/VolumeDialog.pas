@@ -2,18 +2,14 @@
   Winter Games (Epyx, Macintosh, 1985/86) - the sound volume dialog: CODE 13 (208 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_13.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_13.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-; tools/make_unit_test.py): all three routines come out byte-for-byte the game's, apart from the
-  fields the linker fills in. Same conventions as the other files in this folder (see Results.pas for the compiler model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-;
+  tools/make_unit_test.py): all three routines come out byte-for-byte the game's, apart from
+  the fields the linker fills in. Same conventions as the other files in this folder (see
+  Results.pas for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 184 lines
-  compiled without errors, 3 of 3 routines identical with no allowance, and the object
-  file byte for byte the same as the first run's. The routines fill all 204 bytes of CODE
-  13.
+  tools/recompile_all.sh compiles it without errors: 3 of 3 routines identical with no
+  allowance. The routines fill all 204 bytes of CODE 13.
 
   State 6. DITL 440: 1 OK, 2..9 radio buttons for volume 0..7, 10 the title.
 

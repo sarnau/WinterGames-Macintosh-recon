@@ -2,21 +2,16 @@
   Winter Games (Epyx, Macintosh, 1985/86) - Ski Jump, CODE 17 (2934 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_17.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_17.c). It is meant to compile to
-  the same control flow, order of evaluation and memory accesses. It was put through the
-  game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-, $SC+ from SkiJumpDrawFrame on; tools/make_unit_test.py, which splits the unit
-  over two slots): all 21 routines come out byte-for-byte the game's, apart from the fields
-  the linker fills in. Companion of HotDog.pas (CODE 14), same conventions.
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-,
+  $SC+ from SkiJumpDrawFrame on; tools/make_unit_test.py, which splits the unit over two
+  slots): all 21 routines come out byte-for-byte the game's, apart from the fields the
+  linker fills in. Companion of HotDog.pas (CODE 14), same conventions.
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 619 lines
-  compiled without errors, 21 of 21 routines identical with no allowance, and the object
-  file byte for byte the same as the first run's. The routines fill all 2930 bytes of CODE
-  17.
+  tools/recompile_all.sh compiles it without errors: 21 of 21 routines identical with no
+  allowance. The routines fill all 2930 bytes of CODE 17.
 
-  What the compiler showed:
+  Why the source is written this way (each needed for an identical compile):
     - AND/OR: with $SC+ an OR compiles to Scc and stops early when the first operand
       decides (0x4cc, DrawFrame, SkiJumpScore);
     - SkiJumpFlight's landing test, two plain branches to the corrections, is two nested
@@ -31,11 +26,11 @@
     - byte fields are -128..127: `screen` and the frac of Fix8 included, since a 0..255
       field takes a word in an unpacked record. -808 is an unused byte field;
     - locals are laid out from the top of the frame down in declaration order, register
-      variables included (they keep frame slots), which fixed the declaration order of
+      variables included (they keep frame slots), which sets the declaration order of
       SkiJumpDrawFrame, SkiJumpUpdateDistance and SkiJumpScore; SkiJumpScore has 2 bytes no
       code uses, declared as unused;
     - Fix16 is a variant record with `all` (whole-constant MOVE.L stores); the shared
-      declarations now use that form, which compiles to the same code elsewhere.
+      declarations use that form, which compiles to the same code elsewhere.
 
   What is original, because the machine code fixes it:
     - the procedures, their parameters, results and calling order;

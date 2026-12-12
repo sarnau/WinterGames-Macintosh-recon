@@ -2,20 +2,15 @@
   Winter Games (Epyx, Macintosh, 1985/86) - the judges' score panel: CODE 9 (608 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_9.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_9.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-; tools/make_unit_test.py): both routines come out byte-for-byte the game's,
-  apart from the fields the linker fills in and the TST.B V3.76 adds before copying a
-  value parameter (DrawStringAt's s), which the game's compiler never has. Same
-  conventions as the other files in this folder (see Results.pas for the compiler model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-;
+  tools/make_unit_test.py): both routines come out byte-for-byte the game's, apart from the
+  fields the linker fills in and the TST.B V3.76 adds before copying a value parameter
+  (DrawStringAt's s), which the game's compiler never has. Same conventions as the other
+  files in this folder (see Results.pas for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 214 lines
-  compiled without errors, 2 of 2 routines identical (1 with the TST.B allowance), and the
-  object file byte for byte the same as the first run's. The routines fill all 604 bytes
-  of CODE 9.
+  tools/recompile_all.sh compiles it without errors: 2 of 2 routines identical (1 with the
+  TST.B allowance). The routines fill all 604 bytes of CODE 9.
 
   ShowJudgesScores is the only entry in the jump table. Hot Dog calls it with
   (score, 20, 100) and Figure and Free Skating with (base, 286, 58) (docs/events.md §6).

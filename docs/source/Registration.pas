@@ -3,19 +3,14 @@
   (1066 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_19.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_19.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-; tools/make_unit_test.py, test unit Regist): all four routines come out
-  byte-for-byte the game's, apart from the fields the linker fills in. Same conventions
-  as the other files in this folder (see Results.pas for the compiler model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-;
+  tools/make_unit_test.py, test unit Regist): all four routines come out byte-for-byte the
+  game's, apart from the fields the linker fills in. Same conventions as the other files in
+  this folder (see Results.pas for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 301 lines
-  compiled without errors, 4 of 4 routines identical with no allowance, and the object
-  file byte for byte the same as the first run's. The routines fill all 1062 bytes of CODE
-  19.
+  tools/recompile_all.sh compiles it without errors: 4 of 4 routines identical with no
+  allowance. The routines fill all 1062 bytes of CODE 19.
 
   State 2. DLOG/DITL 302 live in the Flags file: 1 Done, 2 More Flags, 3 "Player #1",
   4 the name (editText), 5..13 nine flag pictures. PICT 301..309 are page 1 and 310..318

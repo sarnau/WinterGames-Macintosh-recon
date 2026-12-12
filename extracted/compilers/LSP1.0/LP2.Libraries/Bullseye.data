@@ -1,1 +1,0 @@
-PROGRAM Bullseye;	CONST		Scale = 8;	VAR		hPos, vPos : integer;		Radius, i : integer;BEGIN	hPos := 100;	vPos := 100;	PenMode(patXor);	FOR i := 10 DOWNTO 1 DO		BEGIN			Radius := i * Scale;			PaintCircle(hPos, vPos, Radius)		ENDEND.

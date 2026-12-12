@@ -2,21 +2,16 @@
   Winter Games (Epyx, Macintosh, 1985/86) - Biathlon, CODE 15 (3772 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_15.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_15.c). It is meant to compile to
-  the same control flow, order of evaluation and memory accesses. It was put through the
-  game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X- $SC+; tools/make_unit_test.py, which splits the unit over two slots): all 19
-  routines come out byte-for-byte the game's, apart from the fields the linker fills in.
-  Companion of HotDog.pas and SkiJump.pas, same conventions.
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-
+  $SC+; tools/make_unit_test.py, which splits the unit over two slots): all 19 routines come
+  out byte-for-byte the game's, apart from the fields the linker fills in. Companion of
+  HotDog.pas and SkiJump.pas, same conventions.
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 706 lines
-  compiled without errors, 19 of 19 routines identical (1 with the TST.B allowance), and
-  the object file byte for byte the same as the first run's. The routines fill all 3768
-  bytes of CODE 15.
+  tools/recompile_all.sh compiles it without errors: 19 of 19 routines identical (1 with the
+  TST.B allowance). The routines fill all 3768 bytes of CODE 15.
 
-  What the compiler showed:
+  Why the source is written this way (each needed for an identical compile):
     - $SC+ for the whole unit: the ANDs and ORs stop early (0x436, 0xe9c, BiathlonMain);
     - BiathlonStepFrame runs inside `WITH ev.biathlon DO`. The record is a global, so its
       fields are still addressed absolutely, but the WITHs nested in it (heart, player)
@@ -33,8 +28,7 @@
     - locals are laid out from the top of the frame down in declaration order, register
       variables included; frame room no code uses is declared as unused (DrawHUDLabel 4,
       LoadSection 32, SkiSection 2, Score 2 bytes);
-    - `label` is a reserved word in Pascal: the caption parameter is called caption. The
-      EXIT at 0x5e2 had ended up inside a comment.
+    - `label` is a reserved word in Pascal: the caption parameter is called caption.
 
   What is original, because the machine code fixes it:
     - the procedures, their parameters, results and calling order, and the nesting of

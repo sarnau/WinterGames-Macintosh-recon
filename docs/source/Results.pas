@@ -3,20 +3,15 @@
   (1914 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_21.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_21.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-; tools/make_unit_test.py, test unit Results): all three routines come out
-  byte-for-byte the game's, apart from the fields the linker fills in and one
-  register-save difference: V3.76 uses D3 as scratch without saving it, the game's code
-  generator saves it. Companion of the event files in this folder, same conventions.
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-;
+  tools/make_unit_test.py, test unit Results): all three routines come out byte-for-byte the
+  game's, apart from the fields the linker fills in and one register-save difference: V3.76
+  uses D3 as scratch without saving it, the game's code generator saves it. Companion of the
+  event files in this folder, same conventions.
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 341 lines
-  compiled without errors, 3 of 3 routines identical (2 with the saved D3), and the object
-  file byte for byte the same as the first run's. The routines fill all 1914 bytes of CODE
-  21.
+  tools/recompile_all.sh compiles it without errors: 3 of 3 routines identical (2 with the
+  saved D3). The routines fill all 1914 bytes of CODE 21.
 
   Three entry points through the jump table: CheckWorldRecords (state 5, after an event),
   ComputeMedalStandings (state 14, after the last event), and RunResultsDialog (shown in

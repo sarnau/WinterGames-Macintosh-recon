@@ -3,23 +3,18 @@
   CODE 1, the compiled Pascal parts
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_1.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_1.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-, $SC+ from WaitTicksOrInput on; tools/make_unit_test.py, the unit as WGUtil
-  and the program with --program as WGMain): all five routines come out byte-for-byte the
-  game's, apart from the fields the linker fills in and the TST.B V3.76 adds before
-  copying a value parameter. The test program keeps its globals in a unit of their own,
-  as the game does: the main program's own global area is empty (LINK A5,#0). Same
-  conventions as the other files in this folder (see Results.pas for the compiler model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-,
+  $SC+ from WaitTicksOrInput on; tools/make_unit_test.py, the unit as WGUtil and the program
+  with --program as WGMain): all five routines come out byte-for-byte the game's, apart from
+  the fields the linker fills in and the TST.B V3.76 adds before copying a value parameter.
+  The test program keeps its globals in a unit of their own, as the game does: the main
+  program's own global area is empty (LINK A5,#0). Same conventions as the other files in
+  this folder (see Results.pas for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 227 lines for
-  WGUtil, 143 for the globals unit and 194 for WGMain compiled without errors, 5 of 5
-  routines identical (2 with the TST.B allowance), and the object file byte for byte the
-  same as the first run's. MainSegment.a rebuilds all 2386 bytes of CODE 1, these routines
-  included.
+  tools/recompile_all.sh compiles WGUtil, the globals unit and WGMain without errors: 5 of 5
+  routines identical (2 with the TST.B allowance). MainSegment.a rebuilds all 2386 bytes of
+  CODE 1, these routines included.
 
   CODE 1 also holds Apple's trap glue and Pascal runtime and Epyx's assembly routines. The
   whole segment, those parts included, is in MainSegment.a, an assembler source that

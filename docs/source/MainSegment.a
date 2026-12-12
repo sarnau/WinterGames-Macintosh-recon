@@ -16,7 +16,7 @@
 ;    0x000  Main program (compiled Pascal; jump-table entry 0)
 ;    0x0CA  OS-trap glue (Apple's library: register-based traps made callable from Pascal)
 ;           Lightspeed's MacTraps, a copy of Apple's glue, has the same bytes and names
-;           them (MAXMEM, FSOPEN, SETSOUNDVOL, RESTART, ...): see tools/classify_code.py
+;           them (MAXMEM, FSOPEN, SETSOUNDVOL, RESTART, ...): see docs/architecture.md, Toolchain
 ;    0x3E4  Pascal runtime (Apple's PASLIB): %_BEGIN/%_END stubs, %_CAT, %I_MUL4,
 ;           %I_DIV4, IDIVMOD, the set routines %_SING/%_UNION/%_DIFF/%_ADJ, %INITHEAP.
 ;           Source names and code are in Apple's Lisa source release: LIBS/LIBPL

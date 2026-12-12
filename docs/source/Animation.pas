@@ -3,20 +3,15 @@
   (806 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_6.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_6.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-, and $SC+ from StepAnimation on; tools/make_unit_test.py): all eight
-  routines come out byte-for-byte the game's, apart from the fields the linker fills in.
-  Same conventions as the other files in this folder (see Results.pas for the compiler
-  model, SkiJump.pas for the types).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-,
+  and $SC+ from StepAnimation on; tools/make_unit_test.py): all eight routines come out
+  byte-for-byte the game's, apart from the fields the linker fills in. Same conventions as
+  the other files in this folder (see Results.pas for the compiler model, SkiJump.pas for
+  the types).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 256 lines
-  compiled without errors, 8 of 8 routines identical with no allowance, and the object
-  file byte for byte the same as the first run's. The routines fill all 802 bytes of CODE
-  6.
+  tools/recompile_all.sh compiles it without errors: 8 of 8 routines identical with no
+  allowance. The routines fill all 802 bytes of CODE 6.
 
   The ASer series, the AnimState record and the LIMT polyline are described in
   docs/animation_formats.md; the types are those of SkiJump.pas.

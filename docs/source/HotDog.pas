@@ -2,21 +2,16 @@
   Winter Games (Epyx, Macintosh, 1985/86) - Hot Dog freestyle aerials, CODE 14 (1926 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_14.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_14.c). It is meant to compile to
-  the same control flow, order of evaluation and memory accesses. It was put through the
-  game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-, $SC+ from HotDogDrawFrame on; tools/make_unit_test.py, which splits the
-  unit over two slots): all nine routines come out byte-for-byte the game's, apart from the
-  fields the linker fills in.
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-,
+  $SC+ from HotDogDrawFrame on; tools/make_unit_test.py, which splits the unit over two
+  slots): all nine routines come out byte-for-byte the game's, apart from the fields the
+  linker fills in.
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 474 lines
-  compiled without errors, 9 of 9 routines identical with no allowance, and the object
-  file byte for byte the same as the first run's. The routines fill all 1926 bytes of CODE
-  14.
+  tools/recompile_all.sh compiles it without errors: 9 of 9 routines identical with no
+  allowance. The routines fill all 1926 bytes of CODE 14.
 
-  What the compiler showed:
+  Why the source is written this way (each needed for an identical compile):
     - early exits are EXIT(routine): `IF flipRequest THEN EXIT(HotDogDrawFrame)` compiles
       to the game's `BEQ over; BRA end`; a plain IF around the rest gives one inverted branch;
     - WITH registers (in a routine that has register variables) go to nesting levels: the

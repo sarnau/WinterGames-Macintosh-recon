@@ -20,321 +20,86 @@ routine names (`SetupInt`, `StopInt`, `GETJOY`) and compile those routines with 
 so the names come out as the game has them. The full list of names is in
 `docs/symbols.json`, where those 18 entries are `[name, MacsBug name]`.
 
-Toolchain: the runtime in CODE 1 uses Lisa Pascal names (`%_CAT`, `%I_MUL4`,
-`IDIVMOD`, `%INITHEAP`), and the code uses Pascal sets and `jmp (a0)` epilogues. The
-program was therefore compiled with the **Lisa Workshop Pascal** compiler, with
-assembler helpers for the blitter, the sound engine and the VBL handlers.
+## Toolchain
 
-This was checked against the Pascal systems of the time (Macintosh Pascal 1.0 and 2.0,
-Lightspeed Pascal 1.0 and 2.0, THINK Pascal 4.5; extracted to `extracted/compilers/`):
+**Compiler.** Lisa Workshop Pascal **V3.76** of 5 April 1985 (code generator V3.65 of
+20 March 1985), the "Post-3.0" compiler of Apple's Workshop 3.9 update, with
+`{$D-} {$R-} {$X-}`: no MacsBug name after each routine, no range checks, no Lisa OS
+stack-expansion probe. `{$SC+}` (short-circuit `AND`/`OR`) is switched on where the code
+stops early. `{$D+}` is on for all of CODE 7 and for SetupInt and StopInt alone, which is
+why exactly those routines kept their MacsBug names. The game's code generator differs
+from V3.65 in two places: it never puts V3.65's `TST.B (A0)` before copying a value
+parameter, and it saves D3 where V3.65 uses it as scratch for a packed-field store
+(5 routines).
 
-* **Date.** The application was created on 24 Oct 1985 (MFS catalog). Lightspeed Pascal
-  1.0's files are dated Aug 1986, and the later versions are newer still.
-* **Macintosh Pascal** is an interpreter. It cannot build a stand-alone application.
-* **Runtime names.** The runtime that Lightspeed Pascal links into programs (`MacPasLib`,
-  `DA PasLib`; `Runtime.lib` in 2.0, built into THINK Pascal 4.5) uses its own names:
-  `_CONCAT`, `_MUL4`, `_DIV4`, `_SUNI`, `_SDIF`. None of them has `%_CAT` or `%I_MUL4`.
-* **Identical bytes.** Winter Games' runtime and glue routines occur byte for byte in
-  CODE 1 of two programs built with the Lisa Workshop: Apple's ResEdit (Jan 1986) and the
-  Lightspeed Pascal 1.0 application itself. Examples: `%_CAT`, `IDIVMOD`, `NumToString`,
-  the `%_BEGIN`/`%_END` stubs, `FlushVol`, `FSDelete`; also `%_SING` and `%_UNION` in
-  ResEdit, and `%I_MUL4`, `%I_DIV4` and the file glue in the Lightspeed application.
-  `%_ADJ` and `%INITHEAP` match neither, which suggests a different library release.
-  `tools/compiler_fingerprint.py` prints the table.
-* **The library source.** Apple's Lisa source release (Computer History Museum, 2023)
-  contains the Pascal runtime library: `LIBS/LIBPL/PASSET.TEXT` (`%_SING`, `%_UNION`,
-  `%_DIFF`, `%_ADJ`), `PASTRING.TEXT` (`%_CAT`) and `OS/PASMATH.TEXT` (`%I_MUL4`,
-  `%I_DIV4`, `IDIVMOD`). The bodies of `%I_MUL4`, `%I_DIV4`, `IDIVMOD`, `%_SING` and
-  `%_ADJ` in CODE 1 match that source instruction for instruction (taking `ADD.W #1` in
-  the source as assembled to `ADDQ`). `%_CAT`, `%_UNION` and `%_DIFF` differ by two later
-  edits in the released files: a `tst.b` ("make resident in case it is in code seg") on
-  each string in `%_CAT` and on the second set in `%_UNION`/`%_DIFF`, and in
-  `%_UNION`/`%_DIFF` loops counted with `dbra` where the game's copies use `subq`/`bpl`.
-  The packaging differs too: the game's `%_CAT`, `%I_MUL4` and `IDIVMOD` carry MacsBug
-  entry and exit code and names, and its math routines are separate modules (no
-  `%I_MOD4` is linked in), whereas PASMATH.TEXT has them as labels in one `.PROC`. The
-  game was therefore linked with an earlier library. The CODE 1 names follow Apple's (`%I_DIV4` and
-  `IDIVMOD` were earlier called `IDIVMOD` and `DivMod32` here).
-* **A compile in the real compiler.** Lisa Workshop 3.0 (Pascal Compiler V3.26 of
-  10 July 1984, MC68000 Code Generator V3.16 of 12 July 1984) was installed in the LisaEm
-  emulator (`extracted/lisaem/`), and DisposeSpriteSet (4:0x264) was compiled from
-  Kernel.pas, with the types declared locally and DisposHandleAnyZone `EXTERNAL`
-  (`extracted/lisaem/test/wgtest2.text`). Results:
-  - The options must be `{$D-}` (no MacsBug name after the RTS, as in the game) and
-    `{$X-}` (no Lisa OS stack-expansion probe; with the default `$X+` every procedure
-    with locals starts with `TST.W -4100(A7)`, which the game's code never does).
-    `{$R-}` is needed for the `items[i]` access, which the game does not range-check.
-  - With those options the procedure is 70 bytes, the same as in the game, and the
-    object file places its two references to DisposHandleAnyZone at offsets 0x2A and
-    0x3A, where the game's two `JSR` displacements are. The first 18 bytes (LINK -6,
-    `MOVEM.L D6-D7/A4`, the parameter in A4, the NIL test, `BNE.S`/`BRA.S` for EXIT)
-    are identical to the game's. The same register assignment (n in D6, i in D7, the
-    FOR limit stored at A6-6) shows up in the rest.
-  - All 70 bytes are identical to the game's 4:0x264..0x2A9, apart from the two `JSR`
-    displacements, which are `0000` in the object file until the linker fills them in
-    (`extracted/lisaem/test/wgtest2.DISPOSES.bin`). That includes every branch the code
-    generator shortened (`602A`, `6012`, `6906`, `6FE8`) and the epilogue.
-  - The first attempt gave a garbled block. The cause was an emulator bug, now fixed in
-    the local LisaEm patch: LisaEm's 68000 core kept one shared field for the
-    index-register byte of an instruction's source and destination operands. So
-    `MOVE.W 0(A0,D0.W),0(A1,D1.W)` read its source through D1 instead of D0. The code
-    generator compacts its buffer after branch shortening with exactly that instruction,
-    so every word was copied back onto itself.
-    (`extracted/lisaem/test/wgtest2.DISPOSES.garbled.bin` is the old output.)
-  - A straight-line test procedure with no branches compiles as the conventions in
-    Results.pas predict (`LINK A6,#0`, push, `JSR`, `CLR.L -(A7)` for NIL, `JSR`,
-    `UNLK`, `MOVE.L (A7)+,(A7)`, `RTS`).
-  So for this routine the reconstruction is a byte-for-byte proof: Lisa Pascal 3.26 with
-  `{$D-} {$R-} {$X-}` turns the Kernel.pas source into the game's code.
+**Verification.** Every source in [source/](source/) is checked against the game:
 
-* **All of Kernel.pas in the real compiler.** `tools/make_kernel_test.py` builds a
-  version of Kernel.pas the compiler accepts on its own (`extracted/lisaem/test/kernel.text`
-  and the include files `kb1`–`kb3`; `kernel_head.text` stands in for the Mac interface
-  units). `tools/compare_lisa_obj.py` compares each procedure with CODE 4, masking only
-  what the linker fills in.
-  - **Lisa Pascal 3.26 (Workshop 3.0) is not Epyx's compiler.** It has no `BAND` and no
-    functions returning a string, so the test needed an external `BAND` and had to leave
-    out FormatScore and DrawScore. 9 of 17 procedures came out identical. Where they
-    differed, 3.26 also jumped to a jump where the game branches straight to the target
-    (BeginTurn), and copied a record destination-first where the game computes the
-    source first (GetVEIN).
-  - **The Workshop 3.9 update (Lisa Pascal V3.76 of 5 April 1985, code generator V3.65 of
-    20 March 1985) is.** The 1986 Lisa Workshop Supplement describes it as "a new
-    Post-3.0 Pascal compiler" for Macintosh development. Its disks are from bitsavers
-    (`extracted/workshop39/download/`); the update was installed with its own exec script
-    (`workshop-profile.dc42`, saved right after as `workshop-profile.installed39.dc42`;
-    the 3.0 state is `workshop-profile.before39.dc42`). It has `BAND` (compiled inline as
-    `CLR.L; MOVE.W; AND.L #`, as in the game) and string function results, and it gets
-    BeginTurn's branch and GetVEIN's copy order right.
-  - **All 22 Pascal procedures of Kernel.pas compile byte-for-byte to the game's
-    code** (`kernel.obj`, `kernel.lst`), apart from the fields the linker fills in
-    (calls and global offsets). The 30 globals they use each meet one game address.
-    StopPageFlipper is the kernel's one routine with a MacsBug name, so `{$D+}` was on
-    for it alone. Kernel.pas calls it StopInt, the name the compiler wrote, and switches
-    `{$D+}` on around it, so the test compiles the name too and the compare includes it
-    (Setup.pas does the same for SetupInt, StartPageFlipper in Ghidra).
-    With the right compiler, at first 13 matched. The other 9 needed source changes that
-    the machine code supports but static analysis had not pinned down:
-    - **the short-circuit `AND` is a compiler option:** with `{$SC+}`, V3.76 compiles
-      `(t = 0) AND blankZero` and `(attempt <= attemptsPerEvent) AND competing` to the
-      game's `Scc D0; Bcc skip; AND ...,D0`. GetSpriteFrame, earlier in the segment,
-      evaluates both sides of its `OR`, so the option is switched on between it and
-      Append2Digits;
-    - **the order of local variables:** the compiler places them downward in
-      declaration order, but the names of one list in reverse (`src, dst: Ptr` puts dst
-      above src). This fixed CloseEventOverlay, WaitForStart and UnpackSpriteFrame;
-    - **frames with room nothing uses:** SetState's `LINK A6,#-8`, 2 bytes in
-      UnpackSpriteFrame and 2 in WaitForStart. Declared as variables named `unused`; the
-      real names and types are unknown;
-    - **pointers to fields:** `@h^^.hOff` and `@frameUnpackBuf^.data` are computed in A0
-      (`MOVEA.L (A3),A0; ADDQ.L #8,A0`), as in UnpackSpriteFrame; `@h^^` alone and
-      `POINTER(ORD(h^) + 8)` are not. So frameUnpackBuf is a `SpatPtr`, not a `Ptr`;
-    - **a nested `WITH`:** in GetSpriteFrame, `WITH h^^` sits inside `WITH list^^`.
-      A4 still holds `list^^`, so the compiler keeps the frame's address at A6-8, which
-      had looked like a local variable;
-    - **FormatScore takes a `LongWords` record, not a `LongInt`:** a `LongInt` parameter
-      is kept in a register, while the game reads the bytes from the stack. The callers
-      in the other segments now pass `score` instead of `score.all` (the same 4 bytes);
-    - **BeginTurn** compares `higherWins = better`, not `better = higherWins`.
-  - **Mistakes in the reconstruction that the compiler found, now fixed in
-    docs/source:** Pascal ignores case, so the type `GameState` clashed with the variable
-    `gameState` (the type is now `StateID`). Parameters named like their type
-    (`VAR motion: Motion`, `size: Size`) and the variable `limtHandle: LimtHandle` were
-    renamed. Parameters and results declared as `-128..127` are now `SignedByte`, since
-    Pascal allows no anonymous type there.
-  - Still open: 3.26 looks only at the first 8 characters of a name, so for example
-    `BiathlonInit` and `BiathlonMain` collide; the test renames them automatically.
-    Whether V3.76 has the same limit was not tested.
-  - **CODE 5 (Overlay.pas) also compiles to the game's code, all six routines.**
-    `tools/make_unit_test.py` makes a test unit of a file that is only routines: it adds
-    the kernel test's types, globals and traps and a per-file head
-    (`extracted/lisaem/test/overlay_head.text`: CODE 5's own types, other segments'
-    routines as EXTERNAL). The source needed three changes: OpenEventOverlay declares its
-    integers before `free, grow`, MaxFrameBufSize has 6 unused bytes in its frame and
-    tests `size > max`. One instruction cannot come from the source: V3.76 puts a
-    `TST.B (A0)` before it copies a value parameter (a 256-byte string here), and the
-    game's compiler never does, in any segment. A test unit shows it for every type of
-    value parameter and with every option tried (`$R`, `$X`, `$OV`, `$D`). So the
-    game's code generator was not exactly V3.65; `compare_lisa_obj.py` takes the
-    instruction out before comparing and says so.
-  - **CODE 6 (Animation.pas) compiles to the game's code too, all eight routines.** It
-    showed that AnimState and the ASer series are `PACKED` records, that the series'
-    flag byte is not called `flags` (inside `WITH anim, aser^^` the name means the
-    animation's), that StepAnimation's A3 is a `WITH aser^^`, that the anim and motion
-    parameters are `VAR`, and that `{$SC+}` is switched on between GetListEntry and
-    StepAnimation. The ping-pong flip is `BXOR(flags, ANIM_FORWARD + ANIM_BACKWARD)`:
-    a sum of constants compiles to `CLR.L D1; MOVE.W #3,D1`, a plain 3 to `MOVEQ`.
-    The shared test header changed with it, and the Kernel still compiles 22 of 22.
-  - **CODE 10 (MouseStick.pas) compiles to the game's code, all three routines.**
-    ReadMouseStick needed the declaration order of its locals (with 2 unused bytes at
-    the end of the frame), `adx > ady` instead of `ady < adx`, and `BAND(message, $FF)`:
-    for a LongInt variable and a constant the compiler loads the constant first, so the
-    order in the code is the reverse of the source. The comparisons in CODE 4, 5, 6 and
-    10 show one rule: between two registers the compiler compares into the right
-    operand's register, so the operand order of the source is visible in the code.
-  - **CODE 13 (VolumeDialog.pas) and CODE 22 (WorldRecords.pas) compile to the game's
-    code**, all three and both routines. VolumeDialog matched as reconstructed.
-    WorldRecords needed its locals in another order, and the never-used address at
-    A6-184 turned out to be a `WITH recs[event]` whose body uses no field: the compiler
-    keeps that address in the frame, where a pointer variable would have gone to A4.
-  - **CODE 9 (Judges.pas) and CODE 2 (Setup.pas) compile to the game's code**, both
-    and all three routines. Judges needed its locals in another order and the noise
-    term written before `base` (`BAND(BSR(Random, 5), 3) + base - 1`); Setup only
-    needed the unused frame room declared.
-  - **CODE 20 (RecordsFile.pas) and CODE 12 (EventSelect.pas) compile to the game's
-    code**, all four and all three routines. Both needed their locals in another order;
-    OpenRecordsFile's buffer is a pointer to the records (`buf^[9].score`), which also
-    removes a cast Lisa Pascal would not accept; EventSelect's check-box variation is
-    `checkBoxProc + 4`, which compiles the way the game has it where a plain 5 does not.
-  - **A second code-generator difference:** V3.65 uses D3 as a scratch register for a
-    packed-field store (StartCompetition) without saving it, though D3 belongs to the
-    caller under the Pascal convention. The game's code generator saves it. The compare
-    tool adds D3 to V3.76's register masks where that is the only difference, and says
-    so.
-  - **CODE 19 (Registration.pas) and CODE 21 (Results.pas) compile to the game's code**,
-    all four and all three routines, nested procedures included. Both needed their
-    locals in another order; that settles a note in Results.pas, which had found no
-    single declaration order for its three frames. Operand order follows one rule: the
-    compiler evaluates the right operand first, so `page + i` loads i and adds page, and
-    `deadline > TickCount` calls TickCount first. Results' wait loop is left with
-    `IF Button THEN BEGIN GOTO 1; END`: with the empty statement after the GOTO the
-    compiler keeps the game's `BEQ over; BRA 1`, which it folds into one BNE for a plain
-    `THEN GOTO 1` (a test unit with six ways of writing it showed this).
-  - **CODE 1's Pascal (Main.pas) compiles to the game's code**: the four routines of
-    the utility unit and the main program. The program was compiled as a PROGRAM that
-    USES a unit holding the globals, as in the game, whose main program has no globals
-    of its own (`LINK A5,#0`). Three source changes: `{$SC+}` and `BEGIN GOTO 1; END` in
-    WaitTicksOrInput, `342 * 64` for the screen size (the right operand is loaded
-    first, and a constant product is not folded), and `BXOR($1D872B41, TickCount)`.
-  - **CODE 18 (Opening.pas) compiles to the game's code**, all five routines. Besides
-    locals in another order, `{$SC+}` and three swapped operands, the parade record's
-    `stage` and `pad` turned out to be `-128..127` in an unpacked record: a `0..255`
-    field takes a word there, and a PACKED record stores the byte through a register
-    instead of the game's `CLR.B`. The two MoveActor masks are sums of constants
-    (`$20 + $10`), the form that compiles to the game's `CLR.L; MOVE.W`.
-  - **shownPage is a BOOLEAN** in every source now; Kernel.pas and Setup.pas had it as
-    a byte (`:= 1`, `:= 0`), the events test it as a BOOLEAN. The code is the same; the
-    Kernel and Setup were recompiled and still match.
-  - **CODE 14 (HotDog.pas) compiles to the game's code**, all nine routines. The
-    early returns are `EXIT(routine)`, which compiles to the game's `BEQ over; BRA end`.
-    A WITH on a global record loads an address register only when it is nested in
-    another WITH (`WITH player DO WITH motion`); in HotDogStepStunt, `series` is
-    `WITH aser^^`, not a pointer variable. The compiler gives registers to nesting levels:
-    WITHs that open at the same depth share one, the level whose WITHs name more fields
-    gets A4, the other A3, and further levels get frame temps. HotDogDrawFrame first came
-    out with A3 and A4 swapped. The skating and Bobsled tests later showed that the
-    references made through a WITH that names a global in full (`WITH ev.hotdog`) do not
-    count toward the weight. Written that way, the hotdog WITH no longer outweighs
-    the inner level, and the routine matches too. The unit is too big for one disk slot:
-    `tools/make_unit_test.py` now puts the routines into a second file that the main
-    file includes.
-  - **CODE 17 (SkiJump.pas) compiles to the game's code**, all 21 routines. The landing
-    test that looked like an AND compiling to plain branches is two nested IFs whose THEN
-    part ends with `EXIT(SkiJumpFlight)`. The rest are the rules already known: `{$SC+}`
-    for the ORs, `WITH player DO WITH motion` where the game loads a register, the
-    right operand first (`hudNextTick < TickCount`), byte fields as `-128..127`, and
-    locals in frame order. Fix16 is now a variant record with `all` in the shared
-    declarations; the Opening, recompiled with it, still matches. The object file
-    abbreviates routine names to 8 letters, and SkiJumpInit and SkiJumpInRun share
-    theirs, so `tools/compare_lisa_obj.py` now keeps the full names for `--alias`.
-  - **CODE 15 (Biathlon.pas) compiles to the game's code**, all 19 routines, with the
-    rules already found. BiathlonStepFrame runs inside `WITH ev.biathlon DO`: a WITH on a
-    global record addresses its fields absolutely, but the WITHs nested in it (heart,
-    player) then get address registers. Its `series` is `WITH aser^^` in a frame temp,
-    which frees D4 for the copied parameter `tick`. `BAND(x, 65535)` is needed where the
-    game zero-extends: `$FFFF` is the INTEGER -1. A parameter called `label` had to
-    become `caption` (a reserved word), and the generator now needs a split over two
-    slots for this unit too.
-  - **CODE 7 (FigureSkating.pas) compiles to the game's code**, all 16 routines. It is
-    the one segment compiled with `{$D+}` throughout, which is why it kept its MacsBug
-    names (`tools/make_unit_test.py --names`); Setup and the kernel had it on for one
-    routine each (SetupInt, StopInt). It settled when a WITH on a global gets an
-    address register: only in a routine with register variables, and only when the
-    WITH shares its nesting level with one that needs a register (a pointer, or a field
-    reached through an outer WITH). A lone `WITH player` stays absolute however often it
-    is used; `WITH player, motion` loads player.motion alone. `IF c THEN GOTO 1`
-    compiles to one conditional branch; the game's `b!c over; bra` is
-    `IF c THEN BEGIN GOTO 1 END`. UNOFFS needs `VAR p: UNIV Ptr` for its typed pointers.
-  - **CODE 8 and 16 (Bobsled.pas) compile to the game's code**, all 12 routines, with
-    the rules already found: `{$SC+}`, frames in declaration order (BobsledRun's locals,
-    which its six local procedures reach through the static link, one per line), unused
-    frame room declared, and the right operand first. The typed resource handles need
-    casts (`TrakHandle(GetDetachedResource(...))`), which compile to no code. With this,
-    every Pascal routine of the game has been through the compiler, and all of them
-    match.
-  - **The WITH register rule, complete** (from the skating, Bobsled and Hot Dog tests):
-    only a routine with register variables puts WITH records in A3/A4; elsewhere a
-    pointer WITH uses a frame temp and a global WITH is absolute. Registers go to
-    nesting levels, the WITHs at one depth sharing one. A level gets a register only if
-    one of its WITHs needs it (a pointer, or a field reached through an outer WITH); a
-    WITH that names a global in full then shares it, and is absolute otherwise
-    (`WITH player, motion` loads only player.motion). The level with more field
-    references, counted wherever they occur, gets A4, the other A3, a tie going to the
-    outer level; references through a WITH that names a global in full do not count; a
-    third level gets frame temps. Register variables that are pointers (a Handle local,
-    a copied pointer parameter) take A3/A4 first. Kernel.pas, recompiled with all the
-    shared declarations as they now are, is still 22 of 22 identical, and its WITHs fit
-    the rule: in BeginTurn, `WITH screenPort` uses A4 only because
-    `WITH players[curPlayer]` opens at the same depth.
-* **Every segment recompiled (12 Dec 2026).** `tools/recompile_all.sh OUTDIR` rebuilds all
-  test units from `docs/source`, compiles them in LisaEm and compares each with the game:
-  all 150 Pascal routines in 20 units come out identical (Kernel 22, Overlay 6,
-  Animation 8, MouseStick 3, VolumeDialog 3, WorldRecords 2, Judges 2, Setup 3,
-  RecordsFile 4, EventSelect 3, Registration 4, Results 3, WGUtil 4, the main program 1,
-  Opening 5, Hot Dog 9, Ski Jump 21, Biathlon 19, Figure Skating 16, Bobsled 12). The
-  object files and listings are in `extracted/lisaem/test/`.
-  A second full rebuild the same evening, after the assembly heads of CODE 7 and CODE 8
-  were added, confirmed it:
-  - every unit compiled without errors;
-  - all 150 routines are identical: 138 differ only in the words the linker fills in,
-    7 match once the `TST.B` that V3.76 adds is removed, and 5 once D3 is saved;
-  - all 21 object files are byte-identical to the first run's;
-  - the five assembly sources (MainSegment.a 2386, Kernel.a 4170, SoundDriver.a 1524,
-    FigureSkatingHead.a 1438, BobsledHead.a 406 bytes) re-assemble to the 9924 original
-    bytes (`tools/reasm.py tools/reasm_specs/codeN.json OUT --verify`). A sixth,
-    SetupTail.a (ResetWMgrPort, the 22 bytes at the end of CODE 2), was added after the
-    rebuild and verifies too, which makes 9946 bytes.
+* `tools/recompile_all.sh OUTDIR` builds a test unit of each Pascal source
+  (`tools/make_kernel_test.py`, `tools/make_unit_test.py`), compiles it in LisaEm and
+  compares each routine with the game (`tools/compare_lisa_obj.py`). All 150 Pascal
+  routines in 20 units are identical: 138 apart from the words the linker fills in, 7
+  once V3.76's `TST.B` is removed, 5 once D3 is saved. The object files and listings are
+  in `extracted/lisaem/test/`.
+* `tools/reasm.py tools/reasm_specs/codeN.json OUT --verify` re-assembles the six
+  assembly sources (MainSegment.a 2386, Kernel.a 4170, SoundDriver.a 1524,
+  FigureSkatingHead.a 1438, BobsledHead.a 406, SetupTail.a 22 bytes) to their 9946
+  original bytes.
+* `tools/link_game.py` does what the Lisa linker and segment converter did. It lays out
+  each segment from the object files and the assembly, fills every call by name
+  (PC-relative within a segment, through the jump table between segments) and every
+  global by name, applies the two code-generator differences above, and builds CODE 0
+  and the segment headers. All 23 CODE resources are byte-identical to the game, and the
+  disk image it writes (`extracted/rebuild/Winter Games (rebuilt).dc42`) is identical to
+  `Winter Games (unprotected).dc42`. Two inputs are not in the sources: the jump table's
+  order, the linker's choice (`tools/link/jumptable.txt`), and the globals' A5 offsets
+  (`docs/globals.json`; `limtRes` is `limtHandle` there, `dkGrayPat` QuickDraw's `dkGray`,
+  and `players` is listed at its element 0). Globals are laid out as Lisa Pascal
+  allocates them: each VAR declaration below the last, its names in ascending order, a
+  byte-sized value at any address. `LEA` of `players`, an `ARRAY [1..8]`, takes the
+  address of element 0, 36 bytes below; a set operation takes the address just past the
+  set.
+* Test sources reach the Lisa through the disk image: `tools/lisa_slots.py` overwrites
+  the pages of "slot" files (copies of `QD/graftypes.text` from Workshop disk 9, 13 KB
+  each) in place and reads new files back. On a checksummed ProFile page the XOR of the
+  20 tag bytes and the 512 data bytes is zero (Apple's `SOURCE-PROFILEASM.TEXT`). The
+  compiler reads only the first 8 characters of a name; the test tools rename names that
+  collide. LisaEm needs the local patch `extracted/lisaem/lisaem-1.2.7-local.patch`: its
+  68000 core used the destination's index register for both operands of
+  `MOVE.W 0(A0,D0.W),0(A1,D1.W)`, which the code generator uses to compact its output.
 
-  LisaEm quit by itself once, between Hot Dog and Ski Jump, and left no crash report.
-  After a restart, `recompile_all.sh OUTDIR skijump biathlon skating bobsled` did the
-  rest. A stalled run shows as `extracted/lisaem/paste.txt` left unread.
-* **The whole game linked from its sources (12 Dec 2026).** `tools/link_game.py` does
-  what the Lisa linker and the segment converter did. It produces all 23 CODE resources,
-  each byte-identical to the game, and a disk image identical to
-  `Winter Games (unprotected).dc42`
-  (`extracted/rebuild/Winter Games (rebuilt).dc42`). It:
-  - lays each segment out from the compiled objects (`extracted/lisaem/test/*.obj`) and
-    the six assembly sources. Elsewhere the routines are laid end to end, and each one
-    must start where its source's banner says. In CODE 1, 3 and 4 the assembly source
-    spans the segment, and the compiled routines replace their part of it;
-  - emulates the game's compiler where V3.76 differs: it drops the parameter-copy
-    `TST.B`, and saves D3 in a routine whose instructions write D3. That picks exactly
-    the 5 routines;
-  - fills every call from its name: PC-relative within a segment, and through the jump
-    table between segments (the opcode turns into the `d16(A5)` form). It finds names in
-    the banners, the assembly labels, the test's own declarations (for names the test
-    shortened to 8 letters), and the `[name, MacsBug name]` pairs of `docs/symbols.json`;
-  - turns each unit-relative global offset into an A5 offset by name. It computes each
-    test unit's layout from its declarations, as Lisa Pascal allocates them: each VAR
-    declaration takes the space below the last, with its names in ascending order, and a
-    byte-sized value may sit at an odd address. It then takes the name's A5 offset from
-    `docs/globals.json` and the QuickDraw globals. Two kinds of reference point outside
-    their variable. `LEA` of `players`, an `ARRAY [1..8]`, takes the address of element
-    0, 36 bytes below. A set operation takes the address just past the set;
-  - builds CODE 0 and each segment's 4-byte header.
+**How the compiler turns source into this code.** These rules explain why the sources
+are written as they are; each was needed for an identical compile:
 
-  Two inputs are not in the sources. The jump table's order is the linker's choice, so it
-  is taken once from the game into `tools/link/jumptable.txt`. The A5 offsets are those of
-  `docs/globals.json`. Two globals have other names there (`limtRes` is `limtHandle`,
-  `dkGrayPat` is QuickDraw's `dkGray`), and `players` is listed at its element 0. The
-  link found one stale name: Main.pas still called `StopInt` by its old name
-  StopFlipper. It now uses `StopInt`, and the recompiled main program is identical again.
-* **Who wrote CODE 1 and CODE 4.** `tools/classify_code.py` takes every routine of the two
-  segments and lists: whether its Pascal source compiles to it; where its bytes occur
-  in programs built by others (ResEdit, the Lightspeed Pascal 1.0 application, and
-  Lightspeed's libraries MacTraps, MacPasLib and DA PasLib), with the link-time words
-  masked; the names MacTraps gives to the bytes, from its NAME and XDEF resources; and
-  the calling convention. The result, which accounts for every byte:
+* Locals are placed downward in declaration order, register variables included, but the
+  names of one list in reverse (`src, dst: Ptr` puts dst above src). Frame room no code
+  uses is declared as a variable named `unused`. A variable reused for two purposes in
+  the code (one register or slot) was one variable in the source, since Lisa Pascal gives
+  each variable its own location.
+* The right operand is evaluated first: `page + i` loads i and adds page,
+  `deadline > TickCount` calls TickCount first, and between two registers the compiler
+  compares into the right operand's register. Constant expressions are not folded
+  (`342 * 64`, `6 * 16 + 32`); a sum of constants compiles to `CLR.L; MOVE.W`, a plain
+  constant to `MOVEQ`. `$FFFF` is the INTEGER -1, so a zero-extending mask is
+  `BAND(x, 65535)`.
+* `IF c THEN GOTO 1` and `IF c THEN BEGIN GOTO 1 END` compile differently (one branch,
+  or `b!c over; BRA`); an early return is `EXIT(routine)`, `BEQ over; BRA end`. Nested
+  IFs give plain branches, a full `AND`/`OR` an `Scc`/`AND.B` sequence.
+* A `0..255` field takes a word in an unpacked record, so byte fields there are
+  `-128..127`; a PACKED record stores a byte through a register. AnimState and the ASer
+  series are PACKED.
+* **WITH and address registers.** Only a routine with register variables puts WITH
+  records in A3/A4; elsewhere a pointer WITH uses a frame temp and a global WITH is
+  absolute. Registers go to nesting levels, the WITHs at one depth sharing one. A level
+  gets a register only if one of its WITHs needs it (a pointer, or a field reached
+  through an outer WITH); a WITH that names a global in full then shares it, and is
+  absolute otherwise (`WITH player, motion` loads only player.motion). The level with
+  more field references gets A4, the other A3, a tie going to the outer level;
+  references through a WITH that names a global in full do not count; a third level gets
+  frame temps. Pointer register variables take A3/A4 first.
+* `@h^^.hOff` is computed in A0 (`MOVEA.L (A3),A0; ADDQ.L #8,A0`); a `LongInt` value
+  parameter is kept in a register, so FormatScore takes a `LongWords` record.
+
+**Who wrote CODE 1 and CODE 4.** Every byte is accounted for:
 
 | | CODE 1 (2386 bytes) | CODE 4 (4170 bytes) |
 |---|---|---|
@@ -342,50 +107,31 @@ Lightspeed Pascal 1.0 and 2.0, THINK Pascal 4.5; extracted to `extracted/compile
 | Apple's trap glue | 794: `0xca`–`0x3e4` | none |
 | Apple's Pascal runtime (PASLIB) | 672: `0x3e4`–`0x684` | none |
 | Epyx's assembly | 304: `0x684`–`0x7a2`, `GetCrsrPin` | 1268: `0x1e`–`0x172`, `0x56e`–`0x90e` |
-| C | none | none |
 
-  - **The trap glue is Apple's.** 26 of the 28 glue pieces occur byte for byte in
-    Lightspeed's MacTraps, which is a copy of Apple's glue, and MacTraps names them:
-    `MAXMEM`, `NEWHANDLE`, ..., `FSOPEN`, `OSEVENTAVAIL`, `SETSOUNDVOL`, `GETSOUNDVOL`
-    (the 26th is the shared MemErr tail). The other two are Apple's as well:
-    `COMPACTMEM` is the same code, but where MacTraps ends it with a `JMP` to the shared
-    tail, the game's copy runs into the tail after a `NOP` (the modules are linked in
-    another order). `NumToString` occurs whole in ResEdit and the Lightspeed
-    application; MacTraps has a variant that clears the selector with `MOVE.W #0`
-    where the game has `CLR.W`. The routine at `1:0x154` (ROMBase+10) was thought to be Epyx's own, but
-    MacTraps names it `RESTART`; it is now called `Restart`. Glue that ResEdit and the
-    Lightspeed application do not call (`MaxMem`, `OSEventAvail`, `GetOSEvent`, the
-    sound volume pair, `Restart`) occurs only in MacTraps.
-  - **The runtime is Lisa PASLIB** (see "The library source" above). `%_ADJ` and
-    `%INITHEAP` occur in none of the other programs; `%_SING` and `%_UNION` occur only in
-    ResEdit, and `%I_MUL4` only in Lightspeed.
-  - **CODE 4 has no library code.** None of its routines occurs in another program.
-  - **Assembly and compiled code differ in ways the compiler never shows.** Across all 150
-    compiled routines, Lisa Pascal saves only D3-D7/A2-A4, allocating registers downward
-    from D7 and A4. It never uses `DBF`, `MULU`, `MOVEM` to load parameters or
-    `MOVEM.W (An)+`, and it never calls a helper that takes its arguments in registers.
-    Epyx's assembly does all of these: the blitter saves D2-D7/A2-A4, loads its
-    parameters with `MOVEM.L 12(A6)`, multiplies with `MULU` and loops with `DBF`;
-    `MoveActor` calls `AddClamp` with its arguments in registers. The few such
-    instructions outside CODE 1 and CODE 4 are all in assembly as well: `UNOFFS` in
-    CODE 7 and the head of CODE 8. Their sources, [source/FigureSkatingHead.a](source/FigureSkatingHead.a)
-    and [source/BobsledHead.a](source/BobsledHead.a), re-assemble to the original bytes
-    (1438 and 406 bytes). The last piece, ResetWMgrPort at the end of CODE 2 (2:0xf4,
-    22 bytes after SetupInt's MacsBug name), is in [source/SetupTail.a](source/SetupTail.a),
-    which re-assembles to those 22 bytes. So every piece of assembly in the game outside
-    the copy-protection loader has a source that rebuilds it.
-  - **No C.** The Mac C compilers of 1985 left it to the caller to pop the arguments.
-    No call anywhere in the game into CODE 1 or CODE 4 is followed by a stack
-    adjustment. Every routine that takes stack parameters pops them itself (the Pascal
-    convention), and every runtime routine is a Lisa PASLIB routine. The only
-    `ADDQ.L #4,SP` near a return is in the copy-protection loader (CODE 21494/17886),
-    where it follows an `UNLK` and drops a return address on purpose.
-  The test sources go to the Lisa through the disk image, not the keyboard:
-  `tools/lisa_slots.py` overwrites the pages of "slot" files (copies of
-  `QD/graftypes.text` from Workshop disk 9, 13 KB each) in place, and reads new files
-  (listing, object file) back out. The rule it needs, from Apple's ProFile driver
-  (`SOURCE-PROFILEASM.TEXT`): on a checksummed page, the XOR of the 20 tag bytes and the
-  512 data bytes is zero.
+* **The trap glue is Apple's.** 26 of the 28 glue pieces occur byte for byte in Apple's
+  glue as shipped in MacTraps, which names them (`MAXMEM`, `NEWHANDLE`, …, `FSOPEN`,
+  `OSEVENTAVAIL`, `SETSOUNDVOL`, `GETSOUNDVOL`, `RESTART`; the 26th is the shared MemErr
+  tail). `COMPACTMEM` is the same code, running into that tail after a `NOP` instead of
+  jumping to it; `NumToString` clears its selector with `CLR.W` where MacTraps has
+  `MOVE.W #0`.
+* **The runtime is Apple's Lisa PASLIB**, an earlier release than the one in Apple's Lisa
+  source release (Computer History Museum, 2023). `%I_MUL4`, `%I_DIV4`, `IDIVMOD`,
+  `%_SING` and `%_ADJ` match `LIBS/LIBPL/PASSET.TEXT` and `OS/PASMATH.TEXT` instruction
+  for instruction. `%_CAT`, `%_UNION` and `%_DIFF` lack two later edits of the released
+  files (a `tst.b` on each string or second set; `dbra` loops where the game's copies
+  use `subq`/`bpl`). The game's `%_CAT`, `%I_MUL4` and `IDIVMOD` carry MacsBug entry and
+  exit code and names, and its math routines are separate modules (no `%I_MOD4` is
+  linked in).
+* **Assembly and compiled code differ.** Lisa Pascal saves only D3-D7/A2-A4, allocating
+  downward from D7 and A4; it never uses `DBF`, `MULU`, `MOVEM` to load parameters or
+  `MOVEM.W (An)+`, and never calls a helper with register arguments. Epyx's assembly
+  does all of these (the blitter saves D2-D7/A2-A4, loads its parameters with
+  `MOVEM.L 12(A6)`, multiplies with `MULU` and loops with `DBF`; `MoveActor` calls
+  `AddClamp` with register arguments). The only such code outside CODE 1 and 4 is also
+  assembly, with its own source: the head of CODE 7 (`UNOFFS` and the move graph), the
+  head of CODE 8 (the mini-map) and the tail of CODE 2 (`ResetWMgrPort`).
+* **No C.** Every routine that takes stack parameters pops them itself (the Pascal
+  convention); no call into CODE 1 or CODE 4 is followed by a stack adjustment.
 
 > Disassembly caveat: the listings in `extracted/disasm/` are linear sweeps. They lose
 > instruction alignment after odd-length inline strings. Examples: `CODE 7:12dc`,

@@ -10,7 +10,7 @@ Notation:
 - Displacements in indexed addressing in the objdump listings (`a0@(22,%d0:w)`) are **hexadecimal**: `22` means +0x22 = +34.
 - Times are in Mac ticks (1/60 s). "16.16" means a Fixed value.
 
-For how to play each event for a top score, see [strategy.md](strategy.md). This file was corrected against the reconstructed sources on 12 Dec 2026, while that guide was written.
+For how to play each event for a top score, see [strategy.md](strategy.md).
 
 ## 0. Common framework (all events)
 

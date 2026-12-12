@@ -3,21 +3,16 @@
   (632 bytes)
   Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
-  A RECONSTRUCTION in Lisa Pascal, not the original source. It was written from the
-  disassembly (extracted/disasm/CODE_12.s) and checked statement by statement against it and
-  against the Ghidra decompile (extracted/ghidra/decomp/CODE_12.c). It is meant to compile
-  to the same control flow, order of evaluation and memory accesses. It was put through
-  the game's compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options
-  $D- $R- $X-, $SC+ from RunEventSelect on; tools/make_unit_test.py, test unit EventSel):
-  all three routines come out byte-for-byte the game's, apart from the fields the linker
-  fills in and one register-save difference: V3.76 uses D3 as scratch in StartCompetition
-  without saving it, the game's code generator saves it. Same conventions as the other
-  files in this folder (see Results.pas for the compiler model).
+  A RECONSTRUCTION in Lisa Pascal, not the original source. It was put through the game's
+  compiler, Lisa Pascal V3.76 of the Workshop 3.9 update, in LisaEm (options $D- $R- $X-,
+  $SC+ from RunEventSelect on; tools/make_unit_test.py, test unit EventSel): all three
+  routines come out byte-for-byte the game's, apart from the fields the linker fills in and
+  one register-save difference: V3.76 uses D3 as scratch in StartCompetition without saving
+  it, the game's code generator saves it. Same conventions as the other files in this folder
+  (see Results.pas for the compiler model).
 
-  The full rebuild of 12 Dec 2026 (tools/recompile_all.sh) confirmed it: 248 lines
-  compiled without errors, 3 of 3 routines identical (1 with the saved D3), and the object
-  file byte for byte the same as the first run's. The routines fill all 628 bytes of CODE
-  12.
+  tools/recompile_all.sh compiles it without errors: 3 of 3 routines identical (1 with the
+  saved D3). The routines fill all 628 bytes of CODE 12.
 
   Jump table: EnterEventSelect (state 3 Enter), StartCompetition (called by the main menu
   in CODE 4), RunEventSelect (state 3 Run). DITL 301: 1 OK, 2 Cancel, 3..8 the events in
