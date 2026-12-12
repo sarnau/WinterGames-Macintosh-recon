@@ -7,7 +7,7 @@
 - volume name *Winter Games*, created 1985-06-21
 - 391 allocation blocks of 1024 bytes, 6 free
 - 27 files, all at the root (MFS has no real folders)
-- `tools/mfs_extract.py` extracts every file and writes `extracted/files/catalog.json` (type, creator, Finder flags, dates, fork sizes) and the raw volume `extracted/files/disk.img`
+- `tools/mfs_extract.py` extracts every file and writes `extracted/files/catalog.json` (type, creator, Finder flags, dates, fork sizes)
 
 The boot blocks (`extracted/files/bootblocks.bin`) are standard `LK` boot blocks that name System, Finder, MacsBug and Disassembler.
 

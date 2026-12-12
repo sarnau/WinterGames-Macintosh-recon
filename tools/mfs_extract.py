@@ -2,8 +2,8 @@
 """Extract all files from a DiskCopy 4.2 image containing an MFS volume.
 
 Writes, per file: <name>.data, <name>.rsrc (if non-empty), and a
-catalog.json describing type/creator/flags/dates. Also writes the raw
-sector image (disk.img) and the boot blocks.
+catalog.json describing type/creator/flags/dates. Also writes the boot
+blocks.
 """
 import json, os, struct, sys, datetime
 
@@ -21,7 +21,6 @@ def main(img_path, out_dir):
     data_size, tag_size = struct.unpack('>II', raw[64:72])
     disk = raw[84:84 + data_size]
     os.makedirs(out_dir, exist_ok=True)
-    open(os.path.join(out_dir, 'disk.img'), 'wb').write(disk)
     open(os.path.join(out_dir, 'bootblocks.bin'), 'wb').write(disk[:1024])
 
     mdb = disk[1024:1024 + 512]

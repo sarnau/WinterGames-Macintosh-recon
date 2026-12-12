@@ -13,14 +13,14 @@ MacsBug name] for the 18 compiled routines whose MacsBug name survives; only the
 becomes a symbol), one jt_<name> thunk label per
 jump-table entry, and well-known low-memory globals. A codeN_start label marks a segment's
 start only where symbols.json names no routine at offset 0.
-Writes extracted/ghidra/WinterGames.{s,ld,elf} plus traps.json for the Ghidra script.
+Writes <out_dir>/CODE_n.bin (each segment's code, without its 4-byte header; the
+reference bytes for tools/reasm.py and tools/compare_lisa_obj.py) and WinterGames.elf.
 
 Usage: build_ghidra_elf.py <image.dc42> <out_dir> [symbols.json]
 """
 import json, os, re, struct, subprocess, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import build_unprotected as bu
-import traps
 
 A5 = 0x00200000
 LOWMEM = {  # name: address (Inside Macintosh vol. I-III)
@@ -125,12 +125,8 @@ def main(img, out, symfile=None):
     run = lambda *c: subprocess.run(c, cwd=out, check=True)
     run('m68k-elf-as', '-m68000', '-o', 'WinterGames.o', 'WinterGames.s')
     run('m68k-elf-ld', '-T', 'WinterGames.ld', '-o', 'WinterGames.elf', 'WinterGames.o')
-    os.remove(os.path.join(out, 'WinterGames.o'))
-    json.dump({'A5': A5, 'segments': {s: [s << 16, len(code[s]) - 4] for s in segs},
-               'traps': {f'{k:x}': v for k, v in
-                         [(0xA000 | k, v) for k, v in traps.OS.items()] +
-                         [(0xA000 | k, v) for k, v in traps.TB.items()]}},
-              open(os.path.join(out, 'layout.json'), 'w'), indent=1)
+    for f in ('WinterGames.o', 'WinterGames.s', 'WinterGames.ld'):
+        os.remove(os.path.join(out, f))
     print(f'segments {segs}; JT entries {len(jt)}; symbols {len(used)}; A5=0x{A5:x}')
 
 

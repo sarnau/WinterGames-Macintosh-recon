@@ -122,7 +122,7 @@ Read-only checks and exports: `WGDecompHealth.java` (pass `list` for each functi
 
 | Path | Contents |
 |---|---|
-| `files/` | Every file on the disk: data and resource forks, `catalog.json`, raw `disk.img`, boot blocks |
+| `files/` | Every file on the disk: data and resource forks, `catalog.json`, boot blocks |
 | `resources/<File>/<TYPE>/` | Every resource as a `.bin` file, plus `index.json` |
 | `decrypted/CODE_0_decrypted.bin` | Jump table after decryption |
 | `disasm/` | Annotated 68000 disassembly of the three copy-protection segments (CODE 17886, 21494, 23210), the only code without a source |
