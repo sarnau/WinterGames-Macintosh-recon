@@ -9,6 +9,8 @@ Inputs (nothing is copied from the game's code):
   * the jump table: which routines it holds, in which order (tools/link/jumptable.txt);
     that order is the linker's choice and cannot be derived from the sources
   * the A5 world: docs/globals.json (where each global lives) and the QuickDraw globals
+  * every other resource of the game's eight files: docs/source/resources/*.r, compiled with
+    Apple's Rez, and each fork's arrangement, tools/link/rsrc_layout.json (tools/rez_game.py)
 
 What the linker does, as the Lisa linker and the Mac's segment converter did:
   * lays the routines of each segment end to end, in source order, and checks that each
@@ -25,7 +27,7 @@ What the linker does, as the Lisa linker and the Mac's segment converter did:
 
 Usage: python3 -I tools/link_game.py [OUT.dc42]
   Compares each rebuilt CODE resource with the one in 'Winter Games (unprotected).dc42'
-  and, given OUT, writes that image with the rebuilt resources in place.
+  and, given OUT, writes that image with the eight resource forks rebuilt from the sources.
 """
 import json
 import os
@@ -41,6 +43,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import compare_lisa_obj as C        # noqa: E402
 import build_unprotected as B       # noqa: E402
 import reasm                         # noqa: E402
+import rez_game                      # noqa: E402
 
 TEST = ROOT / 'extracted/lisaem/test'
 SRC = ROOT / 'docs/source'
@@ -709,22 +712,34 @@ def main():
 
 
 def write_image(built, path):
-    """The unprotected image with the rebuilt CODE resources in the application. The
-    file keeps its dates, so identical code gives an identical image."""
+    """The unprotected image with every resource fork of the game rebuilt: the CODE
+    resources from the linker, the rest from the Rez sources. The files keep their dates,
+    so identical resources give an identical image."""
     header, disk, tags = B.dc42_read(IMAGE)
     fs = B.MFS(disk, tags)
-    app = next(e for *_, e in fs.entries() if e['name'] == 'WinterGames')
-    r = B.rsrc_parse(fs.read_fork(app['rstblk'], app['rlglen']))
-    for rt, lst in r['types']:
-        if rt == b'CODE':
-            for res in lst:
-                res[3] = built[res[0]]
-    mtime = mfs_mtime(fs, 'WinterGames')
-    fs.rewrite_rsrc('WinterGames', B.rsrc_build(r), mtime)
+    forks = rez_game.build_forks(built)
+    game = rez_game.image_forks(set(forks))
+    for name, fork in forks.items():
+        print(f'{name:12} {len(fork):6} bytes  '
+              + ('identical' if fork == game[name] else 'DIFFERS'))
+        put_fork(fs, name, fork)
     fs.flush_map()
     B.dc42_write(path, header, disk, tags, 'Winter Games')
     same = open(path, 'rb').read() == open(IMAGE, 'rb').read()
     print(f'wrote {path}' + (', identical to the unprotected image' if same else ''))
+
+
+def put_fork(fs, name, fork):
+    """Write a resource fork into the image. One of the same length goes over the old one in
+    place, so the rest of its last block keeps the bytes the disk had there."""
+    e = next(e for *_, e in fs.entries() if e['name'] == name)
+    if len(fork) != e['rlglen']:
+        fs.rewrite_rsrc(name, fork, mfs_mtime(fs, name))
+        return
+    for i, n in enumerate(fs.chain(e['rstblk'])):
+        chunk = fork[i * fs.alblksiz:(i + 1) * fs.alblksiz]
+        o = fs.blk_off(n)
+        fs.disk[o:o + len(chunk)] = chunk
 
 
 def mfs_mtime(fs, name):

@@ -1,6 +1,6 @@
 # Bugs and quirks in the original code
 
-This document covers mistakes and oddities in Epyx's own 1985 code (Lisa Pascal, 68000), not in the reverse-engineering tools. Every entry is based on the disassembly in `extracted/disasm/CODE_*.s`. Addresses are `CODE seg:offset`, with the offset counted from the code start (resource offset 4). Function names are the Ghidra names; the MacsBug name follows in parentheses where the build kept one.
+This document covers mistakes and oddities in Epyx's own 1985 code (Lisa Pascal, 68000), not in the reverse-engineering tools. Every entry is based on the code; the routine's source in [source/](source/) carries the same addresses. Addresses are `CODE seg:offset`, with the offset counted from the code start (resource offset 4). Function names are the Ghidra names; the MacsBug name follows in parentheses where the build kept one.
 
 How to read the excerpts: in an indexed operand the disassembler prints the displacement in **hex without a prefix**. For example, `%a0@(22,%d1:w)` means displacement 0x22 = 34.
 

@@ -8,7 +8,7 @@ scoring. Those are documented separately.
 Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
 Notation: `CODE n:0xADDR` is a code-relative offset (resource offset − 4), the same
-as in `extracted/disasm/CODE_n.s`. Globals are written `A5-n`. Routine names are mine unless marked
+as in the address comments of the sources in [source/](source/). Globals are written `A5-n`. Routine names are mine unless marked
 "MacsBug name". Those are the 8-character procedure names that the compiler left after
 a routine's RTS, 19 in all: the 16 skating routines in CODE 7, SETUPINT in CODE 2,
 STOPINT in CODE 4 and Apple's `%INITHEAP` in CODE 1. In Ghidra the routines have
@@ -48,9 +48,10 @@ parameter, and it saves D3 where V3.65 uses it as scratch for a packed-field sto
   each segment from the object files and the assembly, fills every call by name
   (PC-relative within a segment, through the jump table between segments) and every
   global by name, applies the two code-generator differences above, and builds CODE 0
-  and the segment headers. All 23 CODE resources are byte-identical to the game, and the
-  disk image it writes (`extracted/rebuild/Winter Games (rebuilt).dc42`) is identical to
-  `Winter Games (unprotected).dc42`. Two inputs are not in the sources: the jump table's
+  and the segment headers. All 23 CODE resources are byte-identical to the game. It then
+  builds the resource forks of the game's eight files from their Rez sources (next item),
+  and the disk image it writes (`extracted/rebuild/Winter Games (rebuilt).dc42`) is
+  identical to `Winter Games (unprotected).dc42`. Two inputs are not in the sources: the jump table's
   order, the linker's choice (`tools/link/jumptable.txt`), and the globals' A5 offsets
   (`docs/globals.json`; `limtRes` is `limtHandle` there, `dkGrayPat` QuickDraw's `dkGray`,
   and `players` is listed at its element 0). Globals are laid out as Lisa Pascal
@@ -58,6 +59,14 @@ parameter, and it saves D3 where V3.65 uses it as scratch for a packed-field sto
   byte-sized value at any address. `LEA` of `players`, an `ARRAY [1..8]`, takes the
   address of element 0, 36 bytes below; a set operation takes the address just past the
   set.
+* Every other resource is written in Rez, Apple's resource language, in
+  [source/resources/](source/resources/), one source per file, with the templates of
+  `WinterGamesTypes.r` (Apple's own for DLOG, DITL, BNDL, FREF and ICN#).
+  `tools/rez_game.py` compiles them with Apple's Rez and lays out each fork as the disk
+  holds it; all eight come out byte for byte. The layout is the one input that is not a
+  resource's content: the order of the map, the data and the names, and the bytes the
+  Resource Manager left in the reserved fields (`tools/link/rsrc_layout.json`). The
+  application's source reads the CODE resources from the linker's output.
 * Test sources reach the Lisa through the disk image: `tools/lisa_slots.py` overwrites
   the pages of "slot" files (copies of `QD/graftypes.text` from Workshop disk 9, 13 KB
   each) in place and reads new files back. On a checksummed ProFile page the XOR of the
@@ -132,12 +141,6 @@ are written as they are; each was needed for an identical compile:
   head of CODE 8 (the mini-map) and the tail of CODE 2 (`ResetWMgrPort`).
 * **No C.** Every routine that takes stack parameters pops them itself (the Pascal
   convention); no call into CODE 1 or CODE 4 is followed by a stack adjustment.
-
-> Disassembly caveat: the listings in `extracted/disasm/` are linear sweeps. They lose
-> instruction alignment after odd-length inline strings. Examples: `CODE 7:12dc`,
-> `15:e54` and `17:b2c` are listed as garbage. Use
-> `python3 -I tools/disasm_at.py extracted/resources/WinterGames/CODE <seg> <hexoff>`
-> to re-disassemble from a known entry point.
 
 ---
 

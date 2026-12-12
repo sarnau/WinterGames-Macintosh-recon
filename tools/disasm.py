@@ -2,9 +2,9 @@
 """Disassemble the CODE resources of a classic Mac application.
 
 Usage: disasm.py <CODE_dir> <out_dir> [decrypted_CODE0.bin]
-Needs m68k-elf-objdump. Writes CODE_<id>.s per segment (A-traps named,
-jump-table calls resolved to segment:offset), jumptable.txt and the
-raw objdump of segment 0 header.
+Needs m68k-elf-objdump. Writes CODE_<id>.s (A-traps named, jump-table calls resolved
+to segment:offset) for the three copy-protection segments, the only code that has no
+source in docs/source; CODE 1-22 are there as Pascal and assembly.
 """
 import glob, os, re, struct, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
@@ -65,13 +65,9 @@ def main(code_dir, out_dir):
     segs = load(code_dir)
     if len(sys.argv) > 3:
         segs[0] = open(sys.argv[3], 'rb').read()
-    hdr, jt = jumptable(segs[0])
-    with open(os.path.join(out_dir, 'jumptable.txt'), 'w') as f:
-        f.write(f'CODE 0 header: {hdr}\n\n')
-        for a5, v in sorted(jt.items()):
-            f.write(f'A5+{a5:5d} (0x{a5:04x}): ' + (f'CODE {v[0]:2d} + 0x{v[1]:04x}\n' if v else 'not a LoadSeg entry\n'))
+    _, jt = jumptable(segs[0])
     for sid, code in sorted(segs.items()):
-        if sid == 0:
+        if sid <= 22:                 # CODE 0, and CODE 1-22, which have sources
             continue
         with open(os.path.join(out_dir, f'CODE_{sid}.s'), 'w') as f:
             if len(code) >= 4:

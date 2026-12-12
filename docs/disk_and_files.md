@@ -53,7 +53,7 @@ There are 254 sprites across the six overlays. Each one has this layout:
 | 2 | int16 | hot_y |
 | 4 | uint16 | bit 15: PackBits-compressed; bits 0–14: width in 16-bit words |
 | 6 | uint16 | height in rows |
-| 8 | … | image plane, then mask plane, each `rowBytes × height`. When compressed, both planes are one continuous PackBits stream. Some uncompressed sprites have no mask plane. |
+| 8 | … | image plane, then mask plane, each `rowBytes × height`. When compressed, both planes are one continuous PackBits stream. 138 sprites hold only the image plane (114 compressed, 24 not): all of Skate's, Bobsled's SPat 500–563 and 599, Ski Jump's 800–825 and 2000–2004, and Biathlon's hearts 440/441. |
 
 `tools/spat.py` writes transparent PNGs to `extracted/images/sprites/<File>/<id>.png`, plus contact sheets (`sheet_<File>.png`) and `sprites.json`, which holds each sprite's header data. The rest of the animation resources are described in `animation_formats.md`.
 

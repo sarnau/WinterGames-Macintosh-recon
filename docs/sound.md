@@ -1,7 +1,7 @@
 # Winter Games (Mac, 1985): sound and music (`SndT`)
 
-All addresses are CODE-segment offsets as in `extracted/disasm/CODE_<n>.s` (relative to the
-code start, i.e. resource offset + 4). "A5+N" is a jump-table slot.
+All addresses are CODE-segment offsets as in the address comments of the sources in
+[source/](source/) (relative to the code start, i.e. resource offset + 4). "A5+N" is a jump-table slot.
 
 Tools and outputs:
 

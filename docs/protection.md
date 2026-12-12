@@ -1,6 +1,6 @@
 # Copy protection and the 4am crack
 
-Addresses are `CODE <id>:0x<offset>`, with the offset counted from the start of the code, which is resource offset 4. That matches `extracted/disasm/CODE_<id>.s`. One exception: CODE 17886 is entered at resource offset 0. Its first word pair `4EFA 0324` is a `JMP` to code offset 0x322, which the disassembly prints as a bogus segment header.
+Addresses are `CODE <id>:0x<offset>`, with the offset counted from the start of the code, which is resource offset 4. That matches the listings `extracted/disasm/CODE_<id>.s` of the three protection segments, the only code without a source. One exception: CODE 17886 is entered at resource offset 0. Its first word pair `4EFA 0324` is a `JMP` to code offset 0x322, which the disassembly prints as a bogus segment header.
 
 ## Overview
 

@@ -1,7 +1,7 @@
 # Winter Games (Mac, 1985) – sprite & animation engine formats
 
 All values are big-endian. Code addresses are `CODE n +0xOFF`, relative to the code start
-(the offsets in `extracted/disasm/CODE_n.s`). `A5-nnn` means application globals.
+(the offsets in the address comments of the sources in [source/](source/)). `A5-nnn` means application globals.
 Everything here comes from the code or the resources.
 
 The parser and renderer is `tools/anim.py`. Its output goes to `extracted/anim/<File>.json` and

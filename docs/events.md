@@ -5,7 +5,7 @@ Program structure, sprite/animation formats and sound are documented in
 `docs/architecture.md`, `docs/animation_formats.md` and `docs/sound.md`.
 
 Notation:
-- `CODE n:0xADDR` is a code-relative offset (resource offset − 4), as used in `extracted/disasm/CODE_n.s`.
+- `CODE n:0xADDR` is a code-relative offset (resource offset − 4), as in the address comments of the sources in [source/](source/).
 - `A5-n` / `a5@(-n)` is a global variable.
 - Displacements in indexed addressing in the objdump listings (`a0@(22,%d0:w)`) are **hexadecimal**: `22` means +0x22 = +34.
 - Times are in Mac ticks (1/60 s). "16.16" means a Fixed value.
