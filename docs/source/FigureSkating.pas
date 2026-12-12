@@ -39,8 +39,8 @@
   This segment is the only one that kept its MacsBug names: each routine is followed by its
   name (8 characters, the first with bit 7 set) and the size of its literal pool. So the
   PROCEDURE NAMES HERE ARE THE DEVELOPER'S OWN. MacsBug cuts names to 8 characters;
-  PREACTIO and ACTIONLO are written out as PREACTION and ACTIONLOOP (a guess at the full
-  names). The Ghidra name of each routine is given in its header.
+  PREACTIO and ACTIONLO are written out here as PREACTION and ACTIONLOOP; the compiler writes
+  only the first 8 characters, so the rest of each name is ours. The Ghidra name of each routine is given in its header.
 
   What is original, because the machine code fixes it:
     - the procedures, their parameters, results and calling order; all are at the outer
@@ -75,9 +75,9 @@
     - the compiler threads branches: a branch that would land on another branch goes to
       its target directly (CHECKJ0 0xc0e, SEQUENCE 0x1008), but not through the
       back-branch of a WHILE (SEQUENCE 0x100e stops at 0x1034);
-  Inferred, not certain:
-    - the order of CASE arms (code order, assumed to be source order). In GETJOY it is
-      Q W E A S D Z X C, the keyboard layout, which supports the assumption;
+  Reconstruction choices, each confirmed by the byte-identical recompile:
+    - the order of CASE arms (code order). In GETJOY it is
+      Q W E A S D Z X C, the keyboard layout;
     - the order of operands where the code evaluates the right one first: a byte operand
       that has to be extended is loaded before the word it is added to or subtracted from
       (SHOWMAN 0x8ba-0x8f2), and TickCount is called before the global it is compared with

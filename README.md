@@ -182,6 +182,6 @@ Files go to and from the Lisa through the disk image, while LisaEm runs, with `t
   - The image and sprite formats: every resource decodes exactly.
   - The animation formats.
   - The bobsled track: the decoded path lies on the drawn map.
-- The sound format is solid. How the music actually sounds depends on the ROM's four-tone routine, which was not available, so the music could be an octave off.
-- The Biathlon, Skating and Ski Jump rules were drafted by sub-analyses and only spot-checked.
-- Anything uncertain is marked as a guess in the individual documents.
+- The sound format is solid. How the music actually sounds depends on the ROM's four-tone routine, which is not in the project; `docs/sound.md` §8 gives the evidence that the renders play at the right pitch.
+- The event rules in `docs/events.md` were checked against the reconstructed sources while `docs/strategy.md` was written; the gameplay findings there are read from the code, not tested by playing.
+- What the code cannot settle is stated as an open point in the individual documents.

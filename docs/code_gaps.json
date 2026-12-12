@@ -244,7 +244,7 @@
    "kind": "bytes",
    "type": "char[6]",
    "name": "lblUNOFFS",
-   "comment": "ASCII 'UNOFFS' between SkateResolveMoveOffset and the move-graph table. No high bit and only 6 characters, so not a MacsBug name; probably a label left by the hand-written table module."
+   "comment": "ASCII 'UNOFFS' between SkateResolveMoveOffset and the move-graph table. The routine's name in plain ASCII after its JMP: no high bit and only 6 characters, so not in MacsBug's format (FigureSkatingHead.a)."
   },
   {
    "at": "1:0xba",

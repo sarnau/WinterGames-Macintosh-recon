@@ -71,7 +71,7 @@
       r 8, better 1, higherWins 1, rgn 4). Three frames have room no code uses, declared
       here as a variable named unused at the place the frame needs: 2 bytes at the top of
       UnpackSpriteFrame's, SetState's 8 bytes, and 2 bytes at the bottom of WaitForStart's.
-      Their real names and types are unknown (perhaps leftovers of removed code).
+      No code reads or writes them; their names and types are ours.
   What is ours: the names except those in docs/symbols.json and docs/globals.md, and the
   comments. Offset comments point at the instruction that completes the statement.
   ============================================================================================ }

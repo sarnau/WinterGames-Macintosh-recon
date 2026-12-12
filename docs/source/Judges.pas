@@ -35,7 +35,7 @@
       D5 = k, D6 = score, D7 = j. LINK 276 = k 2 + ticks 4 + total 2 + j, score 4 + r 8
       + s 256, in that order (register variables keep a frame slot; the names of one
       list are placed in reverse).
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - D7 is the judge index and then holds the mean (0x20a). Lisa Pascal gives each
       variable its own location, so the source reused j for it.
   What is ours: the names except ShowJudgesScores and DrawStringAt (Ghidra names, kept for

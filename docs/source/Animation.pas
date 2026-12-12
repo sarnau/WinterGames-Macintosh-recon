@@ -48,7 +48,7 @@
     - LINK: GetListEntry 0; CurrentAnimFrame 6 = frame 2 + p 4; GroundHeightAt 6 = px 2
       + py 4; StepAnimation 6 = limit, step, cur. A value parameter copied to a register
       (D7 = i, D4 = tick) is not counted.
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - `cursor := 0` goes through D0 (`moveq #0,d0; moveb d0`, 0x62), as for a subrange
       constant (the compile reproduces it).
   What is ours: the names except those in docs/symbols.json (GetListEntry is ours), and

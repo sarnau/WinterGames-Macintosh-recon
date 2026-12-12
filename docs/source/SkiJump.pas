@@ -112,11 +112,11 @@ TYPE
                   latchedDir:      -128..127;   { -920; ext.w }
                   floorSegChanged: BOOLEAN;                           { -919 }
                   onFloor:         BOOLEAN;                           { -918 }
-                                                { -917 never used: alignment of the array? }
+                                                { -917 never used: padding, the array is word-aligned }
                   iconDirty:       ARRAY [0..1] OF BOOLEAN;           { -916 }
                   hudSaveBuf:      ARRAY [0..101] OF SignedByte;
-                                   { -914..-813: the size is inferred. The next field used is
-                                     at -812, and the save-under of sprite 48 needs 86 bytes.
+                                   { -914..-813: sized to end where the next field used
+                                     starts (-812); the save-under of sprite 48 needs 86 bytes.
                                      globals_spec.py reads it as 72 bytes that spill past ev }
                   flightEnd:       LongInt;     { -812 }
                   unused:          -128..127;   { -808, never used }
@@ -616,8 +616,8 @@ END;
 { ------------------------------------------------------------------------------------------
   SkiJumpScore, 17:0x0936 - the "Ski Jump Score" box; total = 3 x distance + 10 x style,
   in tenths. Frame: box A6-16, score A6-8; A6-272 is the compiler's Str255 temporary for
-  FormatScore's result. D7 = dist. LINK -272 is 2 bytes more than these (270): presumably
-  padding that keeps the Str255 temporary long-aligned.
+  FormatScore's result. D7 = dist. LINK -272 is 2 bytes more than these (270); the recompile
+  gives the same frame.
   The literal pool lies in the reverse order of use (0xada ' Total Points' ... 0xb1c).
   ------------------------------------------------------------------------------------------ }
 PROCEDURE SkiJumpScore;

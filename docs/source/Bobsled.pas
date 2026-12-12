@@ -55,11 +55,11 @@
     - GOTO: in BobsledPlayRun the IF inside the WHILE ends with a branch past the loop
       (0xa08 -> 0xa0c); no structured statement compiles to that, so the source had a GOTO;
     - constant expressions are not folded: $10000 shifted right by 1 at 0x5f4 and 0x608.
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - GameObject.motion (see Biathlon.pas). Confirmed here by size: GetVEIN (CODE 4:0x2aa)
       copies exactly 56 bytes, the two axes, into the record it is given (0x770), and
       BobsledPlayRun opens `WITH player, motion` (0x9cc);
-    - the order of CASE arms (code order, assumed to be source order). In BobsledLoadSegment
+    - the order of CASE arms (code order). In BobsledLoadSegment
       that gives the order 0, 2, 1, 3/4.
   What is ours: every name (CODE 8 and 16 have no MacsBug names), the type and constant
   names, and the comments.

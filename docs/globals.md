@@ -579,7 +579,7 @@ Biathlon (CODE 15) variables
 | A5 | Type | Field | Meaning |
 |---|---|---|---|
 | -942 | `SectCourse**` | `sect` | Sect 400 course: int16 lastIndex, int16 section types |
-| -938 | `AnimState` | `heartAnim` | the heart icon at (490,294): animation 4 = ASer 404 "heart", sprites 440/441, restarted on every heartbeat (`15:0776`) |
+| -938 | `AnimState` | `heartAnim` | the heart icon at (490,294): animation 4 = ASer 404 "heart", sprites 440/441, restarted on every heartbeat (15:0x0776) |
 | -924 | `SpriteRectRec[2]` | `heartSave` | per-page DrawSprite erase record of heartAnim; colsMinus1 < 0 = empty |
 | -904 | `BiathlonTerrain` | `sectionType` | 0 flat, 1 up, 2 down, 3 shooting |
 | -902 | `short` | `screenIndex` | current course screen 0..lastIndex |

@@ -24,9 +24,9 @@
       (A4);
     - LINK 18 = itemHit 2 + itemHandle 4 + itemType 2 + box 8 + last 2;
     - RunVolumeDialog returns to state 0, the main menu (`clrw`, 0xc2).
-  Inferred, not certain:
+  Not fixed by the code (both forms compile to these bytes):
     - `IF itemHit = 1 THEN EXIT(UpdateVolumeRadios)`: the code is `bne` over a lone `bra` to
-      the end (0x2a), which an empty THEN with an ELSE would also give.
+      the end (0x2a), which an empty THEN with an ELSE would also give; this file uses EXIT.
   What is ours: the names except those in docs/symbols.json, and the comments.
 
   Bug: clicking the radio button that is already on turns it off (docs/original_bugs.md

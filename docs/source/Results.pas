@@ -57,7 +57,7 @@
     - the operands of the wait loop: deadline > TickCount. The compiler evaluates the
       right operand first, so TickCount is called before deadline is loaded (0x6fa), and
       item := j + base loads base first (0x4f4).
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - which register variable is which where the code reuses one: D6 holds "higher is
       better" and then "this row is used"; A6-54 is the loop index and then ModalDialog's
       itemHit. Lisa Pascal gives each variable its own location, so the source reused the

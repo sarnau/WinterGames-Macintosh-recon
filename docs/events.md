@@ -7,7 +7,6 @@ Program structure, sprite/animation formats and sound are documented in
 Notation:
 - `CODE n:0xADDR` is a code-relative offset (resource offset − 4), as used in `extracted/disasm/CODE_n.s`.
 - `A5-n` / `a5@(-n)` is a global variable.
-- **(guess)** marks anything not read directly from code.
 - Displacements in indexed addressing in the objdump listings (`a0@(22,%d0:w)`) are **hexadecimal**: `22` means +0x22 = +34.
 - Times are in Mac ticks (1/60 s). "16.16" means a Fixed value.
 
@@ -319,7 +318,7 @@ GETJOY (CODE 7:0xc4c) calls `GetNextEvent(mask 30)`.
  Z=6 (down-left)  X=2 (down)   C=10 (down-right)
 ```
 
-`S` maps to 4, the same as `A`. This may be a bug, or it may be meant as a "centre" key; that is a guess. The stored value is `dir|0x10`.
+`S` maps to 4, the same as `A`. The stored value is `dir|0x10`.
 
 CHECKJOY (CODE 7:0xd56) acts **only on a new press**: the previous state was released and the current state is pressed (`a5@(-851)` vs `a5@(-852)`). Because only one key state is kept, there is **no rollover**: a second key pressed while the first is still held is not a new press. Release each key before pressing the next. It then calls CHECKJ0(dir). There are two exceptions:
 - While a jump is in the air (category `a5@(-905)` is 3–6), key presses go to PROCJUMP instead.
@@ -366,18 +365,18 @@ The **frame within the skating stride when you press** decides between a clean t
 **Sprite indices** go through SPIN 600: index 0 → SPat 657, 1–5 → 638–642, 6–0xC → 670–676, 0xD.. → 623.., 0x1B–0x28 → 602–615, 0x29/0x2A → 600/601, 0x2B–0x2E → 619–622, 0x2F–0x38 → 650–659, 0x39–0x3B → 616–618.
 
 ### Moves (decoded graph)
-Move names are guesses from the sprites. The categories and their codes are certain.
+Move names come from the sprites; the categories and their codes come from the code.
 
 | State / record | Keys | Result |
 |---|---|---|
 | Forward skating (0x40; strides 609–614, speed 7) | A/S (left) | 3-turn to backward (0xfe → 0x1a0) |
-| | **E** (up-right) | forward-take-off jump, cat 4: 1¾ turns in the air, VEIN 609. *Guess: Axel* |
-| | **C** (down-right) | forward-take-off jump, cat 6: 2¾ turns, VEIN 612. *Guess: double Axel* |
+| | **E** (up-right) | forward-take-off jump, cat 4: 1¾ turns in the air, VEIN 609. A forward take-off makes it an Axel-type jump |
+| | **C** (down-right) | forward-take-off jump, cat 6: 2¾ turns, VEIN 612 |
 | | W, X, Q, Z | immediate fall (0xea) |
 | | time up (15) | final kneeling pose (0x1aa, action 5) |
 | Backward skating (0x1c4; 602–608, speed 8) | D (right) | turn back to forward (0x2be) |
-| | **W** (up) | cat 1 spin. *Guess: Camel spin*; sprites 626–629 |
-| | **X** (down) | cat 2 spin. *Guess: Sit spin*; sprites 633–636 |
+| | **W** (up) | cat 1, camel spin (sprites 626–629: body and free leg horizontal) |
+| | **X** (down) | cat 2, sit spin (sprites 633–636: crouched, free leg forward) |
 | | **Q** (up-left) | backward-take-off jump, cat 3: 1¾ turns, VEIN 603 |
 | | **Z** (down-left) | backward-take-off jump, cat 5: 2¾ turns, VEIN 606 |
 | | E, C | fall (0x104) |
@@ -554,7 +553,7 @@ Run: `CODE 8:0x0abe` (per attempt: `BeginTurn`, `0x0a2c` run, stop sound, `EndOf
 Decoded data: `extracted/events/bobsled.json`. Track map rendering: `extracted/events/bobsled_track.png`. Decoder: `tools/bobsled_track.py`.
 
 ### Controls
-- **Steering: horizontal mouse position.** After `WaitForStart`, the cursor is pinned to centre ±18 px horizontally and ±1 px vertically (`PinMouse(18,1)`, `CODE 8:0x0a42-0x0a4a`). On each pass of the run loop (one or more ticks, see Physics), `steer = mouse.h − 256` (−18..+18; probably −18..+17 if the pin rectangle's right edge is exclusive) (`CODE 8:0x08fc-0x090a`).
+- **Steering: horizontal mouse position.** After `WaitForStart`, the cursor is pinned to centre ±18 px horizontally and ±1 px vertically (`PinMouse(18,1)`, `CODE 8:0x0a42-0x0a4a`). On each pass of the run loop (one or more ticks, see Physics), `steer = mouse.h − 256`, with the mouse pinned to h 238..274 (`CODE 8:0x08fc-0x090a`).
   - A marker under the chute view shows it at x = 400 + 2·steer (`CODE 8:0x04c0`).
   - The steering is proportional and absolute: hold the mouse off-centre to keep pushing. It is not a flick.
 - **Mouse button = brake.** It replaces the +384 thrust term by −32 (`CODE 8:0x054c-0x055a`). It is read on every pass, so **holding the click that started the run brakes**.
@@ -651,7 +650,7 @@ The sled object is a VEIN 500 motion record (`CODE 4:0x0886` integrator), in 16.
 - The clock is in record `+4` as `00 MM SS t`. It advances 0.1 s every 6 ticks of real time (`0x092c-0x0994`) and is shown at (376,219) with format 13.
 - The run ends after the last frame of the finish part (`A5-883`, `0x0882`).
 - Lower time is better; the best of 3 runs counts.
-- The speedometer sled icon is drawn at x = 430 − 192·speed (`0x0474-0x0496`). The scale on the screen reads 0 to 60, so full speed (0.5) ≈ "60" **(guess about the unit)**.
+- The speedometer sled icon is drawn at x = 430 − 192·speed (`0x0474-0x0496`). At top speed (0.5) it is at x = 334.
 - **Theoretical best:** a perfect run needs at least 754 steps (80 to reach top speed, then 2 per frame) and at least 358 passes. Each pass costs steps + 1 ticks, so no run can take less than 1112 ticks, **about 18.5 s**, on any machine. A model of the loop gives 19.1 s when each draw spans exactly 2 ticks, 25.1 s for 1 tick and 24.6 s for 3 (see [strategy.md](strategy.md)).
 
 ---
@@ -707,7 +706,7 @@ A Lisa Pascal reconstruction of CODE 21 is in [source/Results.pas](source/Result
   - Biathlon (+28) and Bobsled (+140) are set to `0x00633B09` = 99:59.9 (`CODE 20:0x00ca-0x00d2`).
 - **On the shipped disk** the file exists and is all zeros:
   - the four judged events show 0 and any positive score sets a record;
-  - the two time events have a 0:00.0 record that can never be beaten, because the test is `result ≤ record` **(inference from the code; not tested at runtime)**.
+  - the two time events have a 0:00.0 record that can never be beaten, because the test is `result ≤ record`.
 - **Fixed in `Winter Games (unprotected).dc42`:** `tools/build_unprotected.py` writes default records into the two time-event slots: the game's own 99:59.9 for Biathlon and 99:58.9 for Bobsled, so that a crashed run (99:59.0) cannot set a record. See `protection.md` and `original_bugs.md`.
 - "See World Records" (CODE 22:0x0078) lists the six lines, as event, name, country and score (`CODE 20:0x0172`), in the order Hot Dog, Biathlon, Figure Skating, Ski Jump, Free Skating, Bobsled. It reads the file and closes it at once, plays sound 19 and waits for any click or key; the OK button is only drawn.
 

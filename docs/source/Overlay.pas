@@ -46,7 +46,7 @@
       then free, grow; MaxFrameBufSize's frame has 6 bytes no code uses before its FOR
       limit, declared here as unused;
     - MaxFrameBufSize compares size > max (CMP.W D7,D5), not max < size.
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - LoadIndexedResSet's A3 holds the new list and then each item handle; the source reused
       the variable. A6-16 holds idx^ and is read once: a WITH kept in the frame because A3
       and A4 are taken;

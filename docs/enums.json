@@ -314,7 +314,7 @@
     "HDP_LANDED": 5,
     "HDP_CRASHED": 6
    },
-   "comment": "HotDogVars.phase. 1..3 advance on each LIMT ground-segment trigger; the names of 1 and 2 (in-run / ramp) are a guess, only 3 (launch, vy=-5) and 4+ are certain.",
+   "comment": "HotDogVars.phase. 1..4 advance as the skier enters each LIMT 300 segment: 1 on the in-run slope (x 0-28, y 79 to 95), 2 on the flat table (x 28-70), 3 at the lip (x > 70, launch with vy=-5), 4 airborne (x > 80).",
    "evidence": "HotDogPlayRun 14:0x05a8 phase 0 -> WaitForStart -> 1; HotDogDrawFrame 14:0x0054 phase<4 && GroundHeightAt -> phase+1, ==3 sets y.vel=-5; phase 4 + Y hit pmax -> 5 (clean, sound 7) or 6 (crash, sound 9); HotDogReadKeys 14:0x0214 only in phase 4; HotDogScore 14:0x0614 phase 6 scores 0."
   },
   "HotDogStunt": {
@@ -399,7 +399,7 @@
     "BP_CURVE_POS": 3,
     "BP_CURVE_NEG": 4
    },
-   "comment": "Trak 500 part type = Part resource 500+type. BP_STRAIGHT_ALT = 8-frame straight with other scenery (bridges? guess).",
+   "comment": "Trak 500 part type = Part resource 500+type. BP_STRAIGHT_ALT = 8-frame straight under a spectator bridge (picA = SPat 500-507).",
    "evidence": "BobsledLoadSegment 8:0x066e: 0 finish straight (onFinishStraight), 1 looped straight, 2 8-frame straight, 3/4 curve (curved=1, sound 1/2); docs/events.md track table."
   },
   "BobsledCrash": {
@@ -442,7 +442,7 @@
     "SKC_JUMP_FWD_275": 6,
     "SKC_SPIN_COMBO": 7
    },
-   "comment": "Skating element category (move record b6). Spins named by the key that starts them (W camel?, X sit? - visual names are guesses); jumps by take-off direction and turns (1.75 / 2.75). 3..6 = airborne.",
+   "comment": "Skating element category (move record b6). Spins named by the key that starts them: W a camel spin, X a sit spin (sprites 626-629 and 633-636); jumps by take-off direction and turns (1.75 / 2.75). 3..6 = airborne.",
    "evidence": "SkateEnterMove 7:0x0dd0 copies b6 into curCategory and elements[]; SkateHandleInput 7:0x0d56 categories 3..6 -> SkateLatchLandPress; landThreshold indexed by category (3:92 4:122 5:80 6:116); SkateScore 7:0x1064 point tables 00 07 07 06 06 0B 0B 0C / 00 03 03 02 02 04 04 05; action 4 sets category 7."
   },
   "SkatePenalty": {

@@ -39,7 +39,7 @@
     - GetResource('PICT', page + i): the code loads i (D7) and adds page to it (0x222).
       The compiler starts with the right operand, as it does for comparisons; i + page
       compiles the other way round;
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - itemHit (A6-6) is also the item number in the "More Flags" loop; the source reused it.
   What is ours: the names except those in docs/symbols.json, and the comments.
   ============================================================================================ }

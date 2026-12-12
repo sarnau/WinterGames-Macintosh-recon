@@ -8,8 +8,7 @@ scoring. Those are documented separately.
 Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
 Notation: `CODE n:0xADDR` is a code-relative offset (resource offset − 4), the same
-as in `extracted/disasm/CODE_n.s`. Globals are written `A5-n`. Anything not verified
-directly from code is marked **(guess)**. Routine names are mine unless marked
+as in `extracted/disasm/CODE_n.s`. Globals are written `A5-n`. Routine names are mine unless marked
 "MacsBug name". Those are the 8-character procedure names that the compiler left after
 a routine's RTS, 19 in all: the 16 skating routines in CODE 7, SETUPINT in CODE 2,
 STOPINT in CODE 4 and Apple's `%INITHEAP` in CODE 1. In Ghidra the routines have

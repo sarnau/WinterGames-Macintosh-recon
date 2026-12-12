@@ -48,13 +48,12 @@
     - WITH statements: the compiler loads the record address into A3/A4 once
       (`lea a5@(-942),a3`); where it addresses fields absolutely, the source had no WITH, or
       named the field fully inside one;
-    - the coordinates of player sit in a sub-record motion at offset 0 (inferred: Biathlon.pas
-      explains it), so the coordinate WITH at 0xca is WITH player DO WITH motion: saveUnder
+    - the coordinates of player sit in a sub-record motion at offset 0 (see Biathlon.pas), so the coordinate WITH at 0xca is WITH player DO WITH motion: saveUnder
       and anim come through WITH player, a global, and are addressed absolutely;
     - nested IFs versus AND/OR: a full boolean AND/OR leaves an Scc / AND.B sequence in this
       compiler's output, nested IFs are plain branches.
-  Inferred, not certain: the order of CASE arms (written in the order the bodies appear in the
-  code, on the assumption that the compiler emits them in source order).
+  Confirmed by the byte-identical recompile: the order of CASE arms, written in the order the
+  bodies appear in the code.
   What is ours: every name (CODE 14 has no MacsBug names and the segment has no resource name),
   the type and constant names, and the comments.
 

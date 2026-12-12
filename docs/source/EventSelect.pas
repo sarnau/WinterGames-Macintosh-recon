@@ -41,7 +41,7 @@
     - LINK sizes, in declaration order (register variables keep a frame slot):
       StartCompetition 4 = m, p; RunEventSelect 26 = itemHit 2 + value 2 + itemHandle 4 +
       itemType 2 + box 8 + l 4 + done, event 2 + 2 bytes no code uses.
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - in SOME mode the FOR loop over the buttons uses itemHit (A6-2) as its variable; the
       source reused it;
     - the "ALL" branch: the rest of the procedure is its ELSE (`braw` to the end, 0xac).

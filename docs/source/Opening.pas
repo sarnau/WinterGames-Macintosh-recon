@@ -58,7 +58,7 @@
       0x5a4);
     - new deadlines and nextTick values call TickCount again instead of reusing the
       tick count already in a register (0x5f2, 0x616, 0x64a, 0x6c8);
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - GameObject.motion (see Biathlon.pas), confirmed again by the double load at 0x2e2;
     - the meaning of the MoveActor result bits tested here (48 = $30 at 0x45c, 33 = $21 at
       0x520). Both masks are loaded into a register with CLR/MOVE.W instead of an

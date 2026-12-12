@@ -45,7 +45,7 @@ The entry point is at `0x322`. It allocates a buffer, then branches on mode:
 
 ### The crack
 
-At `CODE 17886:0x666` the original code was presumably `BEQ.W 0x672` (`6700 000A`). The crack changed it to `6000 000A`, an unconditional `BRA.W`. Success is now forced whatever the disk check found. That edit, together with storing CODE 17886 already decrypted and NOPing the loader's decrypt call, makes up the 4am crack.
+At `CODE 17886:0x666` the crack has `6000 000A`, an unconditional `BRA.W 0x672`, where the result test needs a conditional branch (`BEQ.W` would be `6700 000A`). Success is now forced whatever the disk check found. That edit, together with storing CODE 17886 already decrypted and NOPing the loader's decrypt call, makes up the 4am crack.
 
 The branch at `0x65E` (`6600 0002`, a `BNE` to the very next instruction) looks like an original retry loop for up to 2 passes that was also neutralised. Whether the original code was like that is unverified.
 
@@ -64,8 +64,6 @@ d1 = swap(d1) + CONST            ; CONST = 0x5A6B7C8D (loader, EOR.B) / 0x1A2B3C
 ## Hidden files
 
 Four invisible files (Finder flags `$D900`) were created on 24 and 31 Oct 1985. That is after the application was built (resource `epyx` 0 reads *"Winter Games 10/24/85 - programmer: Alan McNeil"*). They have garbage names: `/)J0`, `I™•¢`, `PT;f` and `feSR`. Each is exactly 512 bytes in one allocation block. Two are all zeroes; two hold PackBits-looking bitmap data. None of the decoded code references them by name.
-
-They are most likely mastering artefacts of the duplication or protection process, or placeholders that reserve blocks on the protected track. That is a guess and is not verified.
 
 ## Unprotected build
 

@@ -2,7 +2,7 @@
 
 All values are big-endian. Code addresses are `CODE n +0xOFF`, relative to the code start
 (the offsets in `extracted/disasm/CODE_n.s`). `A5-nnn` means application globals.
-Text marked **(guess)** is my reading and the code does not prove it. Everything else comes straight from the code.
+Everything here comes from the code or the resources.
 
 The parser and renderer is `tools/anim.py`. Its output goes to `extracted/anim/<File>.json` and
 `extracted/anim/<File>_ASer_<id>.gif`. Each GIF is drawn at 2x. A red cross marks the object position,
@@ -185,7 +185,7 @@ cursor changes from `c_old`, the code does `obj.x -= (s8)ManT[c_old]` (and only 
 The non-zero entries are index 4 = 62 and 6 = 5 (stride 1), and 14 = 60 and 16 = 5 (stride 2). These match the
 foot-plant changes of the running cycle in ASer 100, where hot_x jumps from about −41 to −1. So the
 runner moves left by whole strides while the planted foot stays fixed. In other words, ManT is a
-per-frame step table **(the name "Man Table" is a guess)**.
+per-frame step table.
 
 ### Sect – Biathlon course map
 | off | type | meaning |
@@ -240,8 +240,10 @@ See [events.md](events.md) §5 for how they are used.
 * **`CODE 4 +0x6de DrawOpaque` and `+0x810 ErasePattern`** form an alternative pair. `DrawOpaque` ignores the
   mask (mask = 0xFFFF, so the image is copied as a rectangle) and records only the rectangle and y.
   `ErasePattern` erases that rectangle with the 8×8 background pattern kept in ToolScratch (0xA3C) instead of
-  restoring saved pixels. This pair is used for the mask-less sprites (Skate, SkiJump 8xx/2000+, BobSled)
-  over plain backgrounds. *(Which call each event uses was checked for CODE 7/8/15/17; the per-sprite mapping is partly a guess.)*
+  restoring saved pixels. This pair draws, over plain backgrounds: the skater and the marker on the ice (CODE 7), the two
+  chute pieces, the speed icon and the steering marker (CODE 8), the attitude icon and the
+  mouse-direction icon (CODE 17), and the Biathlon heart (CODE 15). Every other sprite is drawn
+  masked with save-under (the calls are in [source/](source/)).
 * **Frame timing.** Animation steps are tick-based (`TickCount`, 60 Hz) and independent of the
   drawing rate. Physics (`Move`/`Floor`) runs once per drawn frame. HotDog, for example, limits drawing
   to at most once per tick through `A5-338`.

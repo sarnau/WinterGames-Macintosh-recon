@@ -196,7 +196,7 @@ public class WGCodeData extends GhidraScript {
     // ---- CODE 8 mini-map path, CODE 14 key table
     data(8, 0xfe, bytes(0x98), "miniMapPath", "Bobsled mini-map path: straight/curve segments read by "
         + "MiniMapStartSegment (start point, steps, curve centre and angular step)");
-    data(14, 0x32e, bytes(12), "hotDogKeyTable", "Data read by HotDogReadKeys (key codes for the stunts, guess)");
+    data(14, 0x32e, bytes(12), "hotDogKeyTable", "Pascal set ['A','C','D','E','Q','Z']: the keys whose key-up HotDogReadKeys counts as a stunt release (tested at 14:0x028a)");
 
     int sl = specLabels(7) + specLabels(8);
     println("WG_CODE_DATA spec_labels=" + sl);

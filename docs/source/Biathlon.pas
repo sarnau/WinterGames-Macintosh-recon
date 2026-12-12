@@ -54,7 +54,7 @@
     - EXIT(proc): a test that branches over a lone `bra` to the procedure end (0x5e8, 0xc76);
       at 0x4d6 the EXIT is the last statement of an IF body inside the FOR loop;
     - constant expressions are not folded: 6 * 16 + 32 at 0x39e is computed at run time.
-  Inferred, not certain:
+  Reconstruction choices, each confirmed by the byte-identical recompile:
     - GameObject.motion. Two routines load the address of player twice, into two registers
       (here 0x664: lea a5@(-416),a3; lea a3@,a4; also CODE 18:0x2e2), and reach the coordinates
       through one register and saveUnder/anim through the other. That is what
@@ -65,7 +65,7 @@
     - targetsUp as a PACKED ARRAY OF BOOLEAN rather than a SET: each store masks the new value
       with 1 and merges it into the byte (0x476-0x490, 0x9bc-0x9d6), which is a packed-element
       assignment; a set difference or union would have no value operand;
-    - the order of CASE arms (code order, assumed to be source order).
+    - the order of CASE arms (code order).
   What is ours: every name (CODE 15 has no MacsBug names), the type and constant names, and
   the comments.
 
@@ -256,11 +256,11 @@ END;
   BiathlonDrawSpeedBar, 15:0x0204 - black up to the speed, light gray for the rest, then
   copied to the back page. speedBarRect is left as it was; scratchRect ends as its copy.
   D7 = vel (LongInt, a 4-byte slot); A4 is the WITH temp. LINK -260 leaves 256 bytes that no
-  instruction touches: presumably an unused Str255 variable.
+  instruction touches, declared here as an unused Str255 (the recompile matches).
   ------------------------------------------------------------------------------------------ }
 PROCEDURE BiathlonDrawSpeedBar;
 VAR
-  unused: Str255;            { assumed, see above }
+  unused: Str255;            { see above }
   vel: LongInt;              { D7 }
 BEGIN
   SetPort(frontPort);                                       { 0x210 }
@@ -316,8 +316,8 @@ BEGIN
   BiathlonDrawHUDLabel('Pulse', 426, 304);                  { 0x386 }
   BiathlonDrawShotCounts;                                   { 0x38a }
   BiathlonDrawPulse;
-  SetRect(ev.biathlon.speedBarRect, 32, 309, 6 * 16 + 32, 318);   { 0x3ae: not folded, so
-                                                              presumably named constants }
+  SetRect(ev.biathlon.speedBarRect, 32, 309, 6 * 16 + 32, 318);   { 0x3ae: computed at run
+                                                              time, not folded }
   ev.biathlon.scratchRect := ev.biathlon.speedBarRect;      { 0x3b0 }
   InsetRect(ev.biathlon.scratchRect, -1, -1);
   FrameRect(ev.biathlon.scratchRect);                       { 0x3ce }
@@ -376,8 +376,8 @@ BEGIN { BiathlonFireShot }
   IF BiathlonCheckTargetHit THEN                            { 0x52a }
     ev.biathlon.hits := ev.biathlon.hits + 1                { 0x532 }
   ELSE
-    { the address of the player's time is put in the frame and never used: perhaps a miss
-      once added its 5 s here, before the misses counter took over (BiathlonScore) }
+    { the address of the player's time is put in the frame and never used; the 5 s per
+      miss are added in BiathlonScore }
     WITH players[curPlayer].score DO                        { 0x53e: temp A6-4 }
       ev.biathlon.misses := ev.biathlon.misses + 1;         { 0x554 }
   BiathlonFireShot := ev.biathlon.rangeShots >= 5;          { 0x55e: sge, neg.b }

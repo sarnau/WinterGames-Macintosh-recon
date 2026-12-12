@@ -140,7 +140,7 @@ The ranking compares entry i with every earlier entry j and swaps the two, even 
 0dc: a8a1           _FrameRect               ; r = (left 425, right 17): empty
 ```
 
-After the eight judge boxes the rectangle has been moved to left 425, right 471, which is where a ninth box for "Total" belongs (the panel's inner edge is at 487). The code then sets its right edge to the constant 17 instead of a value near 487. A rectangle whose right edge is left of its left edge is empty, and QuickDraw's FrameRect draws nothing for it. **Effect: the eight judges' scores are boxed, the "Total" score next to them is not.** `r.right := r.right + 16` would have given a box that ends at the inner edge; what was meant is a guess.
+After the eight judge boxes the rectangle has been moved to left 425, right 471, which is where a ninth box for "Total" belongs (the panel's inner edge is at 487). The code then sets its right edge to the constant 17 instead of a value near 487. A rectangle whose right edge is left of its left edge is empty, and QuickDraw's FrameRect draws nothing for it. **Effect: the eight judges' scores are boxed, the "Total" score next to them is not.** `r.right := r.right + 16` would give a box that ends at the inner edge.
 
 ### 1.9 Volume dialog: clicking the selected volume turns its button off
 
@@ -216,7 +216,7 @@ e9c: 41ed fc7c      lea %a5@(-900),%a0               ; elements[40]
 ea0: 11ad fc77 0000 moveb %a5@(-905),%a0@(0,%d0:w)    ; elements[n-1] := category
 ```
 
-The list is 40 bytes (A5-900..-861; cleared by the loop at 7:0x06fa–0x070c). Elements 41–48 would overwrite `landThreshold` (A5-860, the clean-landing tick per category, set with `_StuffHex` in SCORING). Elements 49 and later would overwrite more skating variables and then players[0]/players[1]. That would need more than 40 elements started, minus falls, in 60 or 120 seconds, which is unlikely given the jump and spin durations. docs/events.md says the same. **No visible effect in normal play.**
+The list is 40 bytes (A5-900..-861; cleared by the loop at 7:0x06fa–0x070c). Elements 41–48 would overwrite `landThreshold` (A5-860, the clean-landing tick per category, set with `_StuffHex` in SCORING). Elements 49 and later would overwrite more skating variables and then players[0]/players[1]. Free Skating allows it: a backward double jump with any key tapped in the air takes at most about 167 ticks, so 120 seconds hold more than 40 (docs/strategy.md). The bytes of `landThreshold` for categories 3–6 are elements 44–47. **Reachable in Free Skating; not tested at runtime.**
 
 ### 2.5 `MaxFrameBufSize`: running maximum never initialised
 
@@ -231,7 +231,7 @@ The list is 40 bytes (A5-900..-861; cleared by the loop at 7:0x06fa–0x070c). E
 16e: 3d45 000c   movew %d5,%fp@(12)       ; result
 ```
 
-The routine probably meant `max := 0` but clears the wrong register. D5 comes in from `OpenEventOverlay` (5:0x01fa), which has not set it yet: it assigns D5 only at 5:0x021c, after the call. So D5 is whatever the event's `Init` routine's callers left. The result is the true maximum or larger, never smaller, so the buffers are never too small. A large inherited value only wastes heap. It is used for `frameUnpackBuf` (size `2·max + 20`) and, with `bigLists`, for both save-under buffers. One bad case exists: if the inherited low word were between 16374 and 32767, the 16-bit `aslw #1; addw #20` at 5:0x0204 would wrap to a negative size and `NewPtrGapFirst` would fail. On the traced paths D5 is either its value at `Main` entry, or a small value set by `RunRegistration` or `RunResultsDialog`. The game evidently runs, so this does not happen in practice. **No visible effect observed.**
+The routine clears a register, but not D5, the running maximum. D5 comes in from `OpenEventOverlay` (5:0x01fa), which has not set it yet: it assigns D5 only at 5:0x021c, after the call. So D5 is whatever the event's `Init` routine's callers left. The result is the true maximum or larger, never smaller, so the buffers are never too small. A large inherited value only wastes heap. It is used for `frameUnpackBuf` (size `2·max + 20`) and, with `bigLists`, for both save-under buffers. One bad case exists: if the inherited low word were between 16374 and 32767, the 16-bit `aslw #1; addw #20` at 5:0x0204 would wrap to a negative size and `NewPtrGapFirst` would fail. On the traced paths D5 is either its value at `Main` entry, or a small value set by `RunRegistration` or `RunResultsDialog`. The game evidently runs, so this does not happen in practice. **No visible effect observed.**
 
 ### 2.6 `HotDogPlayRun`: first frame uses an unset tick
 
