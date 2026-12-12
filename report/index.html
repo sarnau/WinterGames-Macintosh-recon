@@ -73,13 +73,15 @@ pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--ice);padd
 .copy{font:14px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;margin-bottom:8px}
 .copy:hover,.copy:focus-visible{background:var(--ink);color:var(--bg);outline:none}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute)}}
+.strat td:first-child{white-space:nowrap}
+@media(max-width:600px){.stack.strat td{padding-inline-start:0}.strat td:first-child{font-family:"Pixelify Sans",monospace;font-size:16px}}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:transform .12s}.bar i:hover{transform:translateY(-2px)}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <nav class="menubar" aria-label="Sections">
-<a href="#map">Map</a><a href="#pipeline">Pipeline</a><a href="#protection">Protection</a><a href="#engine">Engine</a><a href="#ghidra">Ghidra layers</a><a href="#open">Open issues</a><a href="#bugs">Original bugs</a><a href="#rebuild">Rebuild</a><a href="#files">Files</a>
+<a href="#map">Map</a><a href="#pipeline">Pipeline</a><a href="#protection">Protection</a><a href="#engine">Engine</a><a href="#ghidra">Ghidra layers</a><a href="#open">Open issues</a><a href="#strategy">Strategy</a><a href="#bugs">Original bugs</a><a href="#rebuild">Rebuild</a><a href="#files">Files</a>
 </nav>
 
 <header class="band" id="map"><div class="wrap">
@@ -207,6 +209,25 @@ pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--ice);padd
 </div>
 </div></section>
 
+<section class="band rule" id="strategy"><div class="wrap">
+<h2>How to win every event</h2>
+<p>With the rules recovered as source, the best play can be read straight from the code. <code>docs/strategy.md</code> explains each event, its exact scoring and the best strategy, with every rule traced to a routine and offset. It is read from the code, not tested by playing. Writing it found and fixed errors in <code>docs/events.md</code>, such as the Ski Jump landing rule and the Bobsled best time (about 18.5 s, not 12.5 s).</p>
+<div class="scroll">
+<table class="stack strat">
+<thead><tr><th>Event</th><th>Scoring</th><th>Best strategy</th></tr></thead>
+<tbody>
+<tr><td><b>Hot Dog</b></td><td>Judges, max 10.0. Base 62 for one pose, 72 for one somersault, up to 100 for two different stunts; −14 per bad release; a landing mid-stunt scores 0.</td><td>Every flight lasts exactly 63 frames, so at 60 Hz only one stunt fits: hold <b>D</b> and release it 30–40 ticks after its sound for 7.2–7.3. A sure 10.0 (D then E) needs a machine below about 41 frames/s.</td></tr>
+<tr><td><b>Biathlon</b></td><td>Time plus 5 s per miss. No cap, no randomness; screen loading doesn't count.</td><td>Arrive at the halfway point of each uphill screen at full speed: the drag there is five times higher. On the range the sight's drift stops at 120 px and each shot delays the next heartbeat, so after the first shot the mouse can rest at the top of the screen and aim left–right only (not tried in the game). Realistic: 55–60 s; about 38 s is the inhuman limit.</td></tr>
+<tr><td><b>Figure Skating</b></td><td>Judges, max 5.8. Each category counts once (7, 7, 6, 6, 11, 11, 12), capped at 60; −2 per stumble, −7 per fall; then a minimum of 4 per element.</td><td>The minimum comes after the cap, so <b>any 15 elements give a certain 5.8</b>: skate backward, repeat Z jumps, tap any key once in the air. At 60 Hz only the backward double jump can land clean at all.</td></tr>
+<tr><td><b>Free Skating</b></td><td>Judges, max 5.8. Each category up to 3 times (3, 3, 2, 2, 4, 4, 5); −2 per stumble, −5 per fall; a minimum of 2 per element.</td><td>Any 29 elements give a certain 5.8. Stop at 40: the 41st overwrites other skating variables.</td></tr>
+<tr><td><b>Ski Jump</b></td><td>3 × distance + 10 × style (style starts at 20; −18 for a crash landing). Max <b>223.1</b> (67.7 m).</td><td>Watch the small attitude picture at the top right (4 levels, the jumper shows only 2) and flick the mouse opposite to each lean within about half a second. Be level at touchdown. Landing waits for the speed to drop, so the distance doesn't depend on the frame rate.</td></tr>
+<tr><td><b>Bobsled</b></td><td>Time; a crash shows 99:59.0. Best of 3 runs.</td><td>Let the sled ride up the outer wall, then hold it there by steering about 14–15 px toward the inside in sharp curves and 6 px in gentle ones; centre on straights. Bank a safe run first. Speed depends on how fast the machine draws; no run can beat about 18.5 s.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Judges add noise of −1 to +2 points each, except at the maximum, which is exact: reaching the top base score removes all luck. Hot Dog, Ski Jump and Bobsled take the best of 3 attempts; the others give one.</p>
+</div></section>
+
 <section class="band rule" id="bugs"><div class="wrap two">
 <div>
 <h2>Bugs in the 1985 original</h2>
@@ -218,7 +239,7 @@ pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--ice);padd
 </div>
 <div>
 <h3>Tie rules</h3>
-<p>Ties are never shared. A tied record time goes to the later player, because the comparison is "less than or equal". Rankings use a stable bubble sort, so tied results and tied medal scores keep player-number order.</p>
+<p>Ties are never shared. A tied record time goes to the later player, because the comparison is "less than or equal". Rankings swap entries that are not neighbours, so the sort is not stable: on a tied result or tied medal score the later player can rank first, depending on the other scores.</p>
 </div>
 </div></section>
 
@@ -251,6 +272,7 @@ python3 tools/link_game.py "extracted/rebuild/Winter Games (rebuilt).dc42"</pre>
 <tr><td><code>docs/protection.md</code></td><td>Loader, disk check, jump-table cipher, the crack, the unprotected build</td></tr>
 <tr><td><code>docs/animation_formats.md</code>, <code>sound.md</code></td><td>SPIN/ANIN/ASer/VEIN/LIMT/ManT/Sect formats; SndT music and effects</td></tr>
 <tr><td><code>docs/events.md</code></td><td>Controls, physics, scoring, medals and records of every event</td></tr>
+<tr><td><code>docs/strategy.md</code></td><td>How each event works, how it is scored and how to reach a top score, checked against the sources</td></tr>
 <tr><td><code>docs/source/HotDog.pas</code></td><td>The Hot Dog event (CODE 14) reconstructed as Lisa Pascal, each statement tied to its code address</td></tr>
 <tr><td><code>docs/source/SkiJump.pas</code></td><td>The Ski Jump event (CODE 17) reconstructed the same way</td></tr>
 <tr><td><code>docs/source/Biathlon.pas</code></td><td>The Biathlon event (CODE 15) reconstructed the same way</td></tr>
