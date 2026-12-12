@@ -2,6 +2,8 @@
 
 This is a reverse-engineering analysis of `Winter Games (4am crack).dc42`. Everything here was extracted or generated from that single disk image.
 
+Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
+
 ## The game at a glance
 
 - **Product:** Epyx *Winter Games* for the 128K/512K Macintosh. The title screen credits "by Action Graphics, © 1985 Epyx, Inc.". The code was built on 24 Oct 1985; its credit string names Alan McNeil as programmer.
