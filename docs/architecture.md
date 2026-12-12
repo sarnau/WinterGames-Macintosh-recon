@@ -400,7 +400,7 @@ Lightspeed Pascal 1.0 and 2.0, THINK Pascal 4.5; extracted to `extracted/compile
 
 | Seg | Size | Purpose | Main routines |
 |---|---|---|---|
-| 21494 | 1036 | Copy-protection loader (first jump-table entry before decryption) | `0034` LoaderMain, `02f4` HookExceptionVectors, `0380` PatchLineAVector, `01c2` LoaderFailure, `03b0` XOR/LCG decryptor **(guess: jump-table decrypt)**, `03e6` EjectBothDrives |
+| 21494 | 1036 | Copy-protection loader (first jump-table entry before decryption) | `0034` LoaderMain, `02f4` HookExceptionVectors, `0380` PatchLineAVector, `01c2` LoaderFailure, `03b0` XOR/LCG decryptor (decrypts CODE 17886), `03e6` EjectBothDrives |
 | 17886 | 2148 | Raw-nibble disk check, called by the loader | (see protection notes) |
 | 23210 | 13 | Key 0xDF274B15 and length 0x3A0 (= jump-table size 928) for the jump-table XOR | data only |
 | 1 | 2390 | Main program + Pascal runtime + OS/Toolbox glue + screen/picture utilities | `0004` Main, `0692` EnsureAltScreen, `06ea` InstallFlipVBL, `081c` LoadPicFile, `07fe` CopyAltPageToScreen, `08fa` ClearBothPages, `07a2` WaitTicksOrInput, File Manager glue `015e`–`02ea`, `034a` SetSoundVol |
@@ -478,8 +478,10 @@ flowchart TD
      illegal instruction, …, Line-F, level-4 interrupt, TRAP #15). Any debugger break or
      crash therefore reboots the Mac (anti-debugging).
    * `0008` reads ROM byte `0x400009` to tell the ROM versions apart. `0380` may write
-     `jmp 0x40000A` over the code that the Line-A vector (`0x28`) points to. This
-     neutralises a RAM-resident trap patch or debugger **(guess)**.
+     `jmp 0x40000A` over the code that the Line-A vector (`0x28`) points to. On a stock
+     Mac that code is the ROM trap dispatcher, so the write does nothing; a debugger that
+     has patched the Line-A vector into RAM is overwritten with a reset (see
+     [protection.md](protection.md)).
    * It loads `CODE 17886` (ID 0x45DE from its own constant at `0026`), locks it and
      calls it with `d0` = code pointer and `d1` = mode.
    * On failure (`d0 = 0`) it ejects the disk, shows the "unauthorized copy" dialog
@@ -488,10 +490,12 @@ flowchart TD
    * On success it releases the protection resource and runs a stub copied into a new
      handle. The stub releases the loader's own resource and returns.
    * Execution then continues through the now-decrypted jump table at `CODE 1:0000`.
-     `21494:03b0` is an XOR decryptor (generator constant `0x5A6B7C8D`, arguments
-     d0 = length, d1 = key, d2 = address). It matches the CODE 23210 key and length.
-     **(guess:** it is invoked from inside CODE 17886, because it is not referenced in
-     21494 itself**)**.
+     `21494:03b0` is a byte-wise XOR decryptor (generator constant `0x5A6B7C8D`,
+     arguments d0 = length, d1 = key, d2 = address). The loader sets up its arguments at
+     `0x104`–`0x10C` to decrypt **CODE 17886** before calling it; the crack removed the call
+     and stores CODE 17886 already decrypted, which is why nothing references `0x3b0`. The
+     jump table is decrypted by a second routine inside CODE 17886 (`0x286`, constant
+     `0x1A2B3C4D`), see [protection.md](protection.md).
 3. **CODE 1:0000** runs the Pascal runtime start, then `1:065a` %INITHEAP and MoreMasters.
    It calls `InitGraf(@thePort)` with QuickDraw globals at A5-1072…A5-946, seeds
    `randSeed := TickCount xor 0x1D872B41`, then calls InitFonts, FlushEvents,
@@ -649,7 +653,7 @@ All files are opened by name on the default volume, which is the game disk.
 | `Opening`, `Opening.pic` | `18:0000` | OpenEventOverlay(100, true, …), LoadPicFile |
 | `HotDog`, `HotDog.pic` | `14:0000` | OpenEventOverlay(300, true, …), LoadPicFile |
 | `Biathlon` | `15:0000` | OpenEventOverlay(400, true, …) + `Sect 400` (course sections) |
-| `Bshoot.pic`, `Bdown.pic`, `Bup.pic`, `Bflat.pic` | `15:0840` | chosen per course section **(guess: by Sect type)** |
+| `Bshoot.pic`, `Bdown.pic`, `Bup.pic`, `Bflat.pic` | `15:0840` | chosen per course section by its `Sect` 400 type: 0 flat, 1 uphill, 2 downhill, 3 range (`15:0864`) |
 | `Skate`, `Skate.pic` | `7:059e` | OpenEventOverlay(600, false, …); Free Skating swaps in `SndT 601` |
 | `SkiJump`, `SkiJump.pic`, `SkiJump2.pic` | `17:0000`, `17:0296`, `17:030e` | OpenEventOverlay(700, true, …); hill view / flight view |
 | `BobSled`, `BobSled.pic` | `16:0000`, `8:0ac6` | OpenEventOverlay(502, true, …) + SPIN 500/501, `Part 500..504`, `Trak 500`, `Sled` |
@@ -750,7 +754,7 @@ frame 0,0,342,512, `11 01` …).
   * Skating `GETJOY` (`7:0c4c`) is an 8-way joystick on **Q W E / A D / Z X C** (plus
     S). It works in upper and lower case and uses key-up events (SysEvtMask = 30).
   * Hot Dog (`14:0214`) uses the trick keys **A, C, D, E, Q, Z** (codes 8, 5, 7, 6, 3, 4
-    in A5-937). Releasing any other key triggers the jump or take-off action **(guess)**.
+    in A5-937). Only a key-up of one of these six keys counts as a stunt release; other key-ups are ignored (`14:028a`, the set at `14:032e`). The take-off itself is automatic.
   * `WaitForStart` and `WaitTicksOrInput` accept any mouseDown or keyDown.
 
 ---
@@ -837,7 +841,7 @@ A5-978 ltGray, A5-970 gray, A5-962 black, A5-954 white, A5-946 thePort.
 | 502 | 2 | World Records refNum |
 | 500 | 2 | overlay resource-file refNum |
 | 498 | 4 | sprite-frame unpack buffer |
-| 416 | 56 | main actor record, loaded from `VEIN` (`4:02aa`). Position and velocity fields at ‑384, ‑372, ‑412, … **(guess)** |
+| 416 | 56 | main actor's motion, a `VEIN` record loaded by `4:02aa`: x axis then y axis, each `accel, vel, vmin, vmax, pos, pmin, pmax` (16.16). So x.vel ‑412, x.pos ‑400, y.vel ‑384, y.pos ‑372 (`Motion` in [source/Kernel.pas](source/Kernel.pas); `MoveActor` `4:0886`) |
 | 360, 356 | 4+4 | sprite restore lists for page 0 and page 1 |
 | 352 | ~14 | animation-state record (CODE 6) |
 | 338 | 4 | event clock / next-frame tick |

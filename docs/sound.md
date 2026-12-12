@@ -187,11 +187,11 @@ rectangle until a click or key, and then stops the sound.
 |---|---|---|---|
 | **100** | CODE18 (Opening), CODE19 (Flags), CODE21, CODE22 | anthems and ceremonies | #0–#17: **national anthems**. Index = flag PICT 301+i (Flags file): 0 USA, 1 France, 2 Great Britain, 3 CCCP, 4 Canada, 5 Mexico, 6 Japan, 7 Netherlands, 8 Epyx, 9 Germany, 10 Austria, 11 Italy, 12 Spain, 13 Denmark, 14 Australia, 15 Norway, 16 Ireland, 17 Brazil. The order follows `images/contact_flags.png`. #0, #1, #2 and #4 were confirmed by recognising the decoded melodies (Star-Spangled Banner, Marseillaise, God Save the Queen, O Canada); the rest is inferred. Played in CODE19+0x176 (country select, country−1) and CODE21+0x728 (medal results, winner's country−1). #18 is played by CODE21+0x124 (New World Record). #19 is played by CODE22+0xA2 (See World Records; loops). #20 is played by CODE18+0x70A (Opening Ceremony). #21 is played by CODE21+0x2CC only when event = 14 (final overall standings), for 600 ticks before the winner's anthem. |
 | **300** | CODE14 | Hot Dog | #0: start-screen loop (CODE4+0xFC6 via CODE14+0x5D6). #1: two-tick blip, played by the shared score routine CODE9+0x2C (CODE9+0x1E4/0x228). #2/#4/#5: CODE14+0x3F8/0x3E2/0x3EE (switch on trick). #3: 0x4C6. #6: 0x634 and 0x750. #7/#9: 0x1CC/0x1DE. #8: 0x5E4. |
-| **400** | CODE15 | Biathlon | #0 MUSIC: start screen (CODE15+0xA06). #1: 0x794. #4: 0x500. #5: 0xAEA. Guess: #2 and #3 are unused or used indirectly. |
-| **502** | CODE16 (load) / CODE8 (run) | Bobsled | #0: start screen (CODE8+0xA3A), a looping sequence. #1/#2: noise loops (runner noise, guess), CODE8+0x732, 0x74E, 0xA6A. #3: CODE8+0x2E6 (counter A5−888 > 4; guess: crash or wall hit). |
+| **400** | CODE15 | Biathlon | #0 MUSIC: start screen (CODE15+0xA06). #1: 0x794. #4: 0x500. #5: 0xAEA. #2 and #3 are never played: CODE 15 plays only #0 (through `WaitForStart`), #1 heartbeat, #4 shot and #5 ski push, and no shared routine it calls plays from this table. |
+| **502** | CODE16 (load) / CODE8 (run) | Bobsled | #0: start screen (CODE8+0xA3A), a looping sequence. #1: curve rumble, at the start of every curve segment (CODE8+0x732). #2: straight-run noise, on the first straight after a curve (0x74E) and at the start of the run (0xA6A). #3: crash, when the sled has been on the rim for more than 4 passes (CODE8+0x2E6). |
 | **600** | CODE7+0x5A6 | Figure Skating (event 10) | #0 = `FF` (silent, start screen CODE7+0x78E). #1 = blip (CODE9 score tally). #2: the skating routine music, monophonic effect stream, about 60 s (CODE7+0x796). |
 | **601** | CODE7+0x5C8 (if event = 12) | Free Skating | same layout as 600. #2 is the long free-skate music, about 119 s. |
-| **700** | CODE17 | Ski Jump | #0 MUSIC: start screen (CODE17+0xB50). #1: 0x902. #2: 0x40C. #3: 0x7B6. #4: 0x7FE. #5: 0x45C. #6/#7: 0x9F4/0x9EA (#7 if the value at that point exceeds 615; guess: distance or score). |
+| **700** | CODE17 | Ski Jump | #0 MUSIC: start screen (CODE17+0xB50). #1: 0x902. #2: 0x40C. #3: 0x7B6. #4: 0x7FE. #5: 0x45C. #6/#7: 0x9F4/0x9EA (#7 if the distance exceeds 615 tenths, 61.5 m). #1 in-run, #2 take-off, #3 landing, #4 crash, #5 missed take-off, #6/#7 result. |
 
 Because SndT 100 is the only bank loaded on non-event screens, anthems and ceremonies always
 come from it.
@@ -239,5 +239,6 @@ come from it.
   so this is inaudible.
 * The anthem ↔ country mapping relies on the contact-sheet order being PICT 301–318. Four
   tunes were checked by melody; the others are inferred.
-* Effect roles in §6 (crash, runner noise, and so on) are guesses from code context. Only
-  the call sites are certain.
+* Effect roles in §6 for Biathlon, Bobsled and Ski Jump are read from the reconstructed
+  sources ([source/](source/)), where each call has a named constant at its code address.
+  Other roles are from code context; the call sites are certain.

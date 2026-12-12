@@ -120,7 +120,7 @@ Entry points: setup `CODE 14:0x0000` (overlay `HotDog`, `HotDog.pic`), run `CODE
 ### Controls (keyboard; only while airborne, phase 4, `0x021a`)
 `GetOSEvent(mask 26)` (`0x0230`):
 
-| key | stunt | ASer (via ANIN 300) | kind (guess from sprites) |
+| key | stunt | ASer (via ANIN 300) | kind (pose or somersault from the scoring code, `0x0692`; the pose descriptions are read from the sprites) |
 |---|---|---|---|
 | Q | 3 | 303 | held pose, e.g. spread eagle |
 | Z | 4 | 304 | held pose |
@@ -569,9 +569,9 @@ Decoded data: `extracted/events/bobsled.json`. Track map rendering: `extracted/e
 
 | type | frames | loop (repeat n) | meaning |
 |---|---|---|---|
-| 0 | 8 | none, last=7 | finish straight: sets `A5-885` (no steering or centrifugal force), and the run ends after its last frame (`0x06c2`, `0x0882`) |
+| 0 | 8 | none, last=7 | finish straight (the FINISH banner approaches, SPat 510–516): sets `A5-885` (no steering or centrifugal force), and the run ends after its last frame (`0x06c2`, `0x0882`) |
 | 1 | 4 | frames 0–3 played n times (4n frames) | straight |
-| 2 | 8 | none | straight, other scenery (two of them, maybe the bridges) **(guess)** |
+| 2 | 8 | none | straight under a spectator bridge (picA = SPat 500–507: the bridge approaches and passes overhead); used twice |
 | 3 | 10 | sev 0, 4×+1, loop 4×+2 (n times), +1 | curve, severity + |
 | 4 | 10 | same with −1/−2 | curve, severity − |
 

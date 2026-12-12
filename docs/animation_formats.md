@@ -201,9 +201,19 @@ The course map is used at `CODE 15 +0x864`:
 - On the last section the finish sprite (SPIN index 23) is drawn.
 
 ### Part / Trak / Sled (BobSled)
-These are loaded by BobSled's own code (CODE 16 / CODE 8 +0xaf0), not by the generic loader. They are
-dumped as raw words only. Possible structure **(guess)**: `Part` = 4-byte entries,
-`Trak` = a byte list of track-segment codes, and `Sled` = a 4-byte-entry table.
+These are loaded by BobSled's own code (CODE 16), not by the generic loader. `tools/anim.py` dumps
+them as raw words; `tools/bobsled_track.py` decodes them. The layouts are known from the code
+(types `TrakSegment`, `PartFrame` and `SledTable` in [source/Bobsled.pas](source/Bobsled.pas)):
+
+* `Trak` 500: 26 × `(part type, repeat count)` bytes, the course.
+* `Part` 500–504 (part type 0–4): 4-byte frames `(picA, picB, severity, unused)`. picA indexes
+  SPIN 501 and picB SPIN 502, the two background pieces of the chute view; severity is the curve
+  strength −2..+2. Type 0 is the finish (the FINISH banner approaches, SPat 510–516), 1 a plain
+  straight, 2 a straight under a spectator bridge (SPat 500–507), 3 and 4 curves.
+* `Sled` 500: `(centre index 16, max index 32)`, then 33 × `(dx, dy, frame, steerGain)` bytes, one
+  per sled position across the chute; column 4 doubles as the steering gain curve.
+
+See [events.md](events.md) §5 for how they are used.
 
 ## 3. Drawing engine
 
