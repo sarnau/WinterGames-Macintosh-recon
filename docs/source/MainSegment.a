@@ -87,7 +87,7 @@ Main             LINK.W    A6,#0                ; main program frame: popped aga
 L086             JSR       442(A5)              ; REPEAT RunState
                  MOVE.B    -89(A5),D0
                  BEQ.S     L086                 ; UNTIL quitFlag
-                 JSR       594(A5)              ; StopFlipper (CODE 4: STOPINT)
+                 JSR       594(A5)              ; StopInt (CODE 4)
                  JSR       386(A5)              ; StopSound
                  JSR       362(A5)              ; StopSoundDriver
                  JSR       506(A5)              ; ShowMainPage (CODE 4)

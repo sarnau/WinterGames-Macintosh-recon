@@ -1,4 +1,4 @@
-Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:35:40 11-Dec-87 
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      23:14:42 11-Dec-87 
 
     1       1 --   {$D-}
     2       2 --   {$R-}
@@ -144,6 +144,6 @@ Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:35:40 11-Dec-87
   142     142 --   
   143     143 --   
 
-Elapsed time: 5.776 seconds.
+Elapsed time: 5.812 seconds.
 
 Compilation complete - no errors found.  143 lines.

@@ -299,6 +299,37 @@ Lightspeed Pascal 1.0 and 2.0, THINK Pascal 4.5; extracted to `extracted/compile
   LisaEm quit by itself once, between Hot Dog and Ski Jump, and left no crash report.
   After a restart, `recompile_all.sh OUTDIR skijump biathlon skating bobsled` did the
   rest. A stalled run shows as `extracted/lisaem/paste.txt` left unread.
+* **The whole game linked from its sources (12 Dec 2026).** `tools/link_game.py` does
+  what the Lisa linker and the segment converter did. It produces all 23 CODE resources,
+  each byte-identical to the game, and a disk image identical to
+  `Winter Games (unprotected).dc42`
+  (`extracted/rebuild/Winter Games (rebuilt).dc42`). It:
+  - lays each segment out from the compiled objects (`extracted/lisaem/test/*.obj`) and
+    the six assembly sources. Elsewhere the routines are laid end to end, and each one
+    must start where its source's banner says. In CODE 1, 3 and 4 the assembly source
+    spans the segment, and the compiled routines replace their part of it;
+  - emulates the game's compiler where V3.76 differs: it drops the parameter-copy
+    `TST.B`, and saves D3 in a routine whose instructions write D3. That picks exactly
+    the 5 routines;
+  - fills every call from its name: PC-relative within a segment, and through the jump
+    table between segments (the opcode turns into the `d16(A5)` form). It finds names in
+    the banners, the assembly labels, the test's own declarations (for names the test
+    shortened to 8 letters), and the `[name, MacsBug name]` pairs of `docs/symbols.json`;
+  - turns each unit-relative global offset into an A5 offset by name. It computes each
+    test unit's layout from its declarations, as Lisa Pascal allocates them: each VAR
+    declaration takes the space below the last, with its names in ascending order, and a
+    byte-sized value may sit at an odd address. It then takes the name's A5 offset from
+    `docs/globals.json` and the QuickDraw globals. Two kinds of reference point outside
+    their variable. `LEA` of `players`, an `ARRAY [1..8]`, takes the address of element
+    0, 36 bytes below. A set operation takes the address just past the set;
+  - builds CODE 0 and each segment's 4-byte header.
+
+  Two inputs are not in the sources. The jump table's order is the linker's choice, so it
+  is taken once from the game into `tools/link/jumptable.txt`. The A5 offsets are those of
+  `docs/globals.json`. Two globals have other names there (`limtRes` is `limtHandle`,
+  `dkGrayPat` is QuickDraw's `dkGray`), and `players` is listed at its element 0. The
+  link found one stale name: Main.pas still called `StopInt` by its old name
+  StopFlipper. It now uses `StopInt`, and the recompiled main program is identical again.
 * **Who wrote CODE 1 and CODE 4.** `tools/classify_code.py` takes every routine of the two
   segments and lists: whether its Pascal source compiles to it; where its bytes occur
   in programs built by others (ResEdit, the Lightspeed Pascal 1.0 application, and

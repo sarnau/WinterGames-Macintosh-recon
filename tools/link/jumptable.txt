@@ -1,0 +1,119 @@
+# The jump table of CODE 0, in order: segment and routine. The order is the
+# linker's and is not in the sources; tools/link_game.py builds CODE 0 and the
+# segment headers from this list (written by link_game.py --write-jumptable).
+ 1 Main
+ 1 GETALTSCREENBASE
+ 1 LoadPicFile
+ 1 BLOCKMOVE
+ 1 WaitTicksOrInput
+ 1 CopyAltPageToScreen
+ 1 CREATE
+ 1 DELAY
+ 1 DISPOSHANDLE
+ 1 ClearBothPages
+ 1 FLUSHVOL
+ 1 FSCLOSE
+ 1 FSDELETE
+ 1 FSOPEN
+ 1 FSREAD
+ 1 FSWRITE
+ 1 GETFINFO
+ 1 GETCRSRPIN
+ 1 GETOSEVENT
+ 1 GETSOUNDVOL
+ 1 HLOCK
+ 1 HNOPURGE
+ 1 HPURGE
+ 1 HUNLOCK
+ 1 MAXMEM
+ 1 NEWHANDLE
+ 1 NUMTOSTRING
+ 1 OSEVENTAVAIL
+ 1 SETDESKPATTERN
+ 1 SETFPOS
+ 1 SETSOUNDVOL
+ 1 INSTALLFLIPVBL
+ 1 _I_DIV4
+ 1 _I_MUL4
+ 1 __ADJ
+ 1 __CAT
+ 1 __DIFF
+ 1 __SING
+ 1 __UNION
+ 2 Setup
+ 3 STARTSOUNDDRIVER
+ 3 STOPSOUNDDRIVER
+ 3 SETSOUNDTABLE
+ 3 PLAYSOUND
+ 3 STOPSOUND
+ 4 SHOWALTPAGE
+ 4 DISPOSHANDLEANYZONE
+ 4 DISPOSPTRANYZONE
+ 4 EndOfTurn
+ 4 FILLPATTERNBLOCK
+ 4 CloseEventOverlay
+ 4 RunState
+ 4 GETDETACHEDRESOURCE
+ 4 InitActor
+ 4 OpenGameDialog
+ 4 SetState
+ 4 INITGAPZONE
+ 4 GetVEIN
+ 4 BeginTurn
+ 4 SHOWMAINPAGE
+ 4 NEWHANDLEGAPFIRST
+ 4 NEWPTRGAPFIRST
+ 4 MEMFULLDEATH
+ 4 RESTORESPRITEBACKGROUNDS
+ 4 FormatScore
+ 4 SETMOUSEPOS
+ 4 SETCRSRPIN
+ 4 DrawScore
+ 4 GetSpriteFrame
+ 4 WaitForStart
+ 4 StopInt
+ 4 DisposeSpriteSet
+ 4 MOVEACTOR
+ 4 DRAWSPRITE
+ 4 DRAWSPRITESAVEUNDER
+ 5 OpenEventOverlay
+ 5 LoadSpriteSet
+ 5 SpriteSetHelper
+ 6 StepAnimation
+ 6 CurrentAnimFrame
+ 6 LoadLIMT
+ 6 SelectLIMTSegment
+ 6 GroundHeightAt
+ 6 SetAnimation
+ 6 ReleaseLIMT
+ 7 ISKATE
+ 7 TSKATE
+ 8 BobsledMain
+ 9 ShowJudgesScores
+10 ResetMouseStick
+10 ReadMouseStick
+10 PinMouseAroundCenter
+12 RunEventSelect
+12 EnterEventSelect
+12 StartCompetition
+13 EnterVolumeDialog
+13 RunVolumeDialog
+14 HotDogInit
+14 HotDogMain
+15 BiathlonInit
+15 BiathlonMain
+16 BobsledInit
+17 SkiJumpInit
+17 SkiJumpMain
+18 OpeningInit
+18 OpeningMain
+19 EnterRegistration
+19 RunRegistration
+20 CloseRecordsFile
+20 OpenRecordsFile
+20 DrawRecordLine
+21 CheckWorldRecords
+21 ComputeMedalStandings
+21 RunResultsDialog
+22 EnterWorldRecords
+22 RunWorldRecords

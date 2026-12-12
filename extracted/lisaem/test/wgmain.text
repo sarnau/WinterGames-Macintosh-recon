@@ -11,7 +11,7 @@ PROCEDURE Restart; EXTERNAL;
 PROCEDURE Setup; EXTERNAL;
 PROCEDURE SetState(s: StateID); EXTERNAL;
 PROCEDURE RunState; EXTERNAL;
-PROCEDURE StopFlipper; EXTERNAL;
+PROCEDURE StopInt; EXTERNAL;
 PROCEDURE ShowMainPage; EXTERNAL;
 PROCEDURE StopSound; EXTERNAL;
 PROCEDURE stopsou1; EXTERNAL;
@@ -42,7 +42,7 @@ SetState(ST_SEQUENCER);
 REPEAT
 RunState
 UNTIL quitFlag;
-StopFlipper;
+StopInt;
 StopSound;
 stopsou1;
 ShowMainPage;

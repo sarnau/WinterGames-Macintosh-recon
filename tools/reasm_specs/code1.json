@@ -178,7 +178,7 @@
   "82": "SetState(1): the sequencer",
   "86": "REPEAT RunState",
   "8e": "UNTIL quitFlag",
-  "90": "StopFlipper (CODE 4: STOPINT)",
+  "90": "StopInt (CODE 4)",
   "94": "StopSound",
   "98": "StopSoundDriver",
   "9c": "ShowMainPage (CODE 4)",

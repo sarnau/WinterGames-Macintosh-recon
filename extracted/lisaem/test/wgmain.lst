@@ -1,4 +1,4 @@
-Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:36:22 11-Dec-87 
+Lisa Pascal Compiler V3.76 (05-Apr-85)                      23:15:23 11-Dec-87 
 
     1       1 --   {$D-}
     2       2 --   {$R-}
@@ -143,7 +143,7 @@ Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:36:22 11-Dec-87
   141      11 -- A PROCEDURE Setup; EXTERNAL;
   142      12 -- A PROCEDURE SetState(s: StateID); EXTERNAL;
   143      13 -- A PROCEDURE RunState; EXTERNAL;
-  144      14 -- A PROCEDURE StopFlipper; EXTERNAL;
+  144      14 -- A PROCEDURE StopInt; EXTERNAL;
   145      15 -- A PROCEDURE ShowMainPage; EXTERNAL;
   146      16 -- A PROCEDURE StopSound; EXTERNAL;
   147      17 -- A PROCEDURE stopsou1; EXTERNAL;
@@ -174,7 +174,7 @@ Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:36:22 11-Dec-87
   172      42 1-   REPEAT
   173      43 --   RunState
   174      44 -1   UNTIL quitFlag;
-  175      45 --   StopFlipper;
+  175      45 --   StopInt;
   176      46 --   StopSound;
   177      47 --   stopsou1;
   178      48 --   ShowMainPage;
@@ -195,6 +195,6 @@ Lisa Pascal Compiler V3.76 (05-Apr-85)                      20:36:22 11-Dec-87
   193      63 --   
   194      64 --   
 
-Elapsed time: 8.799 seconds.
+Elapsed time: 8.461 seconds.
 
 Compilation complete - no errors found.  194 lines.

@@ -81,7 +81,7 @@ PROCEDURE GetPicBytesProc(dataPtr: Ptr; byteCount: INTEGER);   { 1:0x782 }
 PROCEDURE Setup;                                      { CODE 2:0x3e }
 PROCEDURE SetState(s: StateID);                     { CODE 4:0xa46 }
 PROCEDURE RunState;                                   { CODE 4:0xc3a }
-PROCEDURE StopFlipper;                                { CODE 4:0x000, MacsBug STOPINT }
+PROCEDURE StopInt;                                    { CODE 4:0x000, Ghidra StopPageFlipper }
 PROCEDURE ShowAltPage;                                { CODE 4:0x01e }
 PROCEDURE ShowMainPage;                               { CODE 4:0x02a }
 PROCEDURE StopSound;                                  { CODE 3:0x018 }
@@ -223,7 +223,7 @@ BEGIN
   REPEAT
     RunState                                                { 0x86 }
   UNTIL quitFlag;                                           { 0x8e }
-  StopFlipper;                                              { 0x90 }
+  StopInt;                                                  { 0x90 }
   StopSound;                                                { 0x94 }
   StopSoundDriver;                                          { 0x98 }
   ShowMainPage;                                             { 0x9c }
