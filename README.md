@@ -113,6 +113,7 @@ Read-only checks and exports: `WGDecompHealth.java` (pass `list` for each functi
 | [architecture.md](docs/architecture.md) | Segment map, state machine, startup, rendering, input, globals, records file |
 | [animation_formats.md](docs/animation_formats.md) | SPIN/ANIN/ASer/VEIN/LIMT/ManT/Sect formats and the sprite engine |
 | [events.md](docs/events.md) | Per-event controls, physics, scoring, medals, records, randomness |
+| [strategy.md](docs/strategy.md) | How each event works, how it is scored, and the best strategy for a top score, checked against the sources; lists where events.md is wrong |
 | [sound.md](docs/sound.md) | SndT music/effect format, synth, waveform, which sound is used where |
 | [symbols.json](docs/symbols.json) | 242 named routines (`seg:offset` → name, or `[name, MacsBug name]` for the 18 compiled routines whose MacsBug name survives) |
 

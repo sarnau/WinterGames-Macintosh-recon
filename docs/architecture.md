@@ -337,13 +337,13 @@ Lightspeed Pascal 1.0 and 2.0, THINK Pascal 4.5; extracted to `extracted/compile
   masked; the names MacTraps gives to the bytes, from its NAME and XDEF resources; and
   the calling convention. The result, which accounts for every byte:
 
-  | | CODE 1 (2386 bytes) | CODE 4 (4170 bytes) |
-  |---|---|---|
-  | Lisa Pascal, compiled (verified by recompiling) | 616: the main program, WGUtil's 4 routines | 2902: 22 routines |
-  | Apple's trap glue | 794: `0xca`–`0x3e4` | none |
-  | Apple's Pascal runtime (PASLIB) | 672: `0x3e4`–`0x684` | none |
-  | Epyx's assembly | 304: `0x684`–`0x7a2`, `GetCrsrPin` | 1268: `0x1e`–`0x172`, `0x56e`–`0x90e` |
-  | C | none | none |
+| | CODE 1 (2386 bytes) | CODE 4 (4170 bytes) |
+|---|---|---|
+| Lisa Pascal, compiled (verified by recompiling) | 616: the main program, WGUtil's 4 routines | 2902: 22 routines |
+| Apple's trap glue | 794: `0xca`–`0x3e4` | none |
+| Apple's Pascal runtime (PASLIB) | 672: `0x3e4`–`0x684` | none |
+| Epyx's assembly | 304: `0x684`–`0x7a2`, `GetCrsrPin` | 1268: `0x1e`–`0x172`, `0x56e`–`0x90e` |
+| C | none | none |
 
   - **The trap glue is Apple's.** 26 of the 28 glue pieces occur byte for byte in
     Lightspeed's MacTraps, which is a copy of Apple's glue, and MacTraps names them:

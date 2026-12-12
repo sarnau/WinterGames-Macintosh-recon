@@ -11,6 +11,8 @@ Notation:
 - Displacements in indexed addressing in the objdump listings (`a0@(22,%d0:w)`) are **hexadecimal**: `22` means +0x22 = +34.
 - Times are in Mac ticks (1/60 s). "16.16" means a Fixed value.
 
+For how to play each event for a top score, see [strategy.md](strategy.md). This file was corrected against the reconstructed sources on 12 Dec 2026, while that guide was written.
+
 ## 0. Common framework (all events)
 
 ### Event states and dispatch
@@ -68,7 +70,7 @@ The 18 country codes are USA FRA GBR URS CAN MEX JPN HOL **EPX** FRG AUT ITA ESP
   - After the last round, CODE 21:0x0040-0x0090 merges `best` into `+4` in the same way.
   - Bobsled is therefore decided by the **fastest** of 3 runs, not the sum.
 - "Higher is better" is the Pascal set {8, 10, 11, 12} = Hot Dog, Figure, Ski Jump, Free (set byte 0x1D at `CODE 4:0x0fc4` and `CODE 21:0x01b6`). Biathlon and Bobsled are lower-is-better times.
-- **Start of each attempt:** `WaitForStart` (`CODE 4:0x0fc6`) blinks the status bar every 40 ticks until any mouseDown or keyDown.
+- **Start of each attempt:** `WaitForStart` (`CODE 4:0x0fc6`) blinks the status bar every 40 ticks until any mouseDown or keyDown. It only peeks at the event (`OSEventAvail`), so the event stays queued and the event code reads it later (this matters in Hot Dog, §1).
 - **Abort:** Cmd-. sets `A5-509` and aborts the event. Each event checks for it in its own event read (e.g. `CODE 10:0x007e`, `CODE 14:0x0240`, `CODE 8:0x0a80`).
 
 ### Score encoding and display (`FormatScore`, CODE 4:0x03ee)
@@ -89,7 +91,7 @@ The 18 country codes are USA FRA GBR URS CAN MEX JPN HOL **EPX** FRG AUT ITA ESP
 - While the button is down it returns 0 (`CODE 10:0x012a`).
 - `PinMouse(h,v)` (CODE 10:0x0000) confines the cursor to centre ± (h,v) through CrsrPin (`CODE 4:0x085a`).
 
-Randomness: `randSeed` is seeded once from `TickCount XOR 0x1D872B41` (`CODE 1:0x0028`). The only `_Random` calls affecting results are in the judges' routine CODE 9; Bobsled and Opening use it for visual effects only.
+Randomness: `randSeed` is seeded once from `TickCount XOR 0x1D872B41` (`CODE 1:0x0028`). The only `_Random` calls affecting results are in the judges' routine CODE 9; Bobsled and Opening use it for visual effects only. Biathlon and Bobsled results also depend on how fast the machine draws (§2, §5).
 
 ---
 
@@ -107,11 +109,13 @@ Entry points: setup `CODE 14:0x0000` (overlay `HotDog`, `HotDog.pic`), run `CODE
   - sets `SysEvtMask` to 26 (mouseDown, keyDown, keyUp), which **enables key-up events** (`0x059a`).
 - `0x05a8` play loop. Phase 0 calls `WaitForStart`, then phase=1 and sound 8. Each loop runs `DrawFrame` (`0x0054`), `ReadKeys` (`0x0214`) and `StepStunt` (`0x033a`). The jump ends once `DrawFrame` has returned true 7 times (`0x05ce`, `0x05fe`: count > 6). `DrawFrame` returns `Move` result bit 0x20 from its X-only call (`0x0110-0x0132`): the skier's X position is clamped at VEIN 300's X pmax = 470. At a constant 5 px per frame from x = 0 that is every moved frame from the 95th on, so the run ends after the skier has spent 7 frames held at the right edge of the screen, after the landing or crash.
 - **Phases** (`A5-940`):
-  - 1–3: in-run and kicker. The phase advances each time `CODE 6:0x029e` (LIMT ground trigger) fires (`0x013c-0x0170`). On reaching phase 3 the vertical velocity is set to **−5.0 px/tick**: the launch (`0x015e-0x016e`).
+  - 1–3: in-run and kicker. The phase advances each time `CODE 6:0x029e` (LIMT ground trigger) enters a new floor segment (`0x013c-0x0170`): phase 2 at x > 28, phase 3 at x > 70, phase 4 at x > 80 (LIMT 300 points (0,79) (28,95) (70,95) (80,220) (525,320)). On reaching phase 3 the vertical velocity is set to **−5.0 px/frame**: the launch (`0x015e-0x016e`).
   - **4: airborne.**
   - 5: clean landing.
   - 6: crash.
-- Motion: VEIN 300. Horizontal speed is constant at 5.0 px/tick. Gravity is +0.25 px/tick², and vertical speed is limited to ±8.
+- Motion: VEIN 300. Horizontal speed is constant at 5.0 px per drawn frame. The vertical speed starts at +2.0, gravity is +0.25 px/frame², and the vertical speed is limited to ±8.
+- **Frames, not ticks.** `DrawFrame` moves the skier at most once per tick (`nextFrameTick := tick + 1`, `0x78`, and only when no page flip is pending), so movement runs at 60 frames/s at most, slower if drawing takes longer. The stunt animations run on real ticks.
+- **The flight is always the same:** airborne from moved frame 17 (x = 85) to touchdown at frame 80 (x = 400), **63 moved frames**, about 1.05 s at 60 frames/s. The apex is at frame 34 (x = 170).
 
 ### Controls (keyboard; only while airborne, phase 4, `0x021a`)
 `GetOSEvent(mask 26)` (`0x0230`):
@@ -128,14 +132,16 @@ Entry points: setup `CODE 14:0x0000` (overlay `HotDog`, `HotDog.pic`), run `CODE
 Key details:
 - Keys are case-insensitive (`char & 0x5F`, `0x0272`). The mapping is at `0x02d2-0x0324`.
 - Any other key cancels the queued stunt.
-- A key-down only **queues** the stunt (`A5-937`). It starts when the current animation reaches its end (`0x038e-0x03fc`). When it starts, the stunt's counter `A5-937[n]` is incremented (`0x0400-0x0422`), and sounds 4/2/5 play by stunt (`0x03d4`).
+- A key-down only **queues** the stunt (`A5-937`). It starts when the current animation reaches its end (`0x038e-0x03fc`). When it starts, the stunt's counter `A5-937[n]` is incremented (`0x0400-0x0422`), and a sound plays: Q/C → 4, D/A → 5, Z/E → 2 (`0x03ba-0x03f4`).
+- **A later key-down replaces the queued stunt** (`0x02d2-0x0324`). A second stunt key must be pressed after the first stunt has started (its sound).
+- **Keys pressed before take-off wait in the queue** and are read once the skier is airborne. So does the click or key that started the run, because `WaitForStart` only peeks (`OSEventAvail`, CODE 4:0x102a). A stunt key used to start the run and released on the in-run therefore becomes a bad release (−14) in the air. For the same reason Cmd-. is only noticed while airborne.
 - **Holding and releasing the key matters.** Each stunt series has a hold/loop marker (a negative ASer byte, e.g. `fe` in 303 and `fa` in 307/308). `StepStunt` (`0x0432-0x04f6`) handles the marker like this:
-  - `A5-939` = "the next entry is the marker", which is the release window.
+  - `A5-939` = "the next entry is the marker", which is the release window: the single animation step before the marker, **10 ticks** for every stunt (`0x04d2-0x04e2`). Counted from the stunt's sound, the windows are E 25–35, Q/C/Z 22–32, D 30–40 and A 37–47 ticks; the first safe landing frame comes at E 39, Z 40, Q/C 44, D 50, A 53. A held somersault adds 30 ticks per extra loop.
   - **Key still held** (`A5-936`=0) at the marker: the series jumps back, which holds the pose or does another rotation.
     - For somersaults (7, 8) every loop **increments the stunt counter again**, so each extra rotation counts as another stunt (`0x047a-0x0496`).
     - For poses (3–6) the state becomes 3 ("over-held").
   - **Key released during the window** (`A5-936`=0 and `A5-939`=1 at key-up): state 2. The series continues cleanly past the marker (`0x02b6`, `0x04aa-0x04bc`).
-  - **Key released at any other time**, i.e. too early or after a pose was over-held: state 1, **−14 points** (`A5-942 -= 14`, `0x02be-0x02cc`). Sound 3 plays when the series passes the marker (`0x04c2`).
+  - **Key released at any other time**, i.e. too early (a tap) or after a pose was over-held: state 1, **−14 points**, plus a 10-tick stumble frame (`A5-942 -= 14`, `0x02be-0x02cc`). Sound 3 plays when the series passes the marker (`0x04c2`).
 - Only a key-up of one of the six stunt keys counts as a release: the Pascal set `['A','C','D','E','Q','Z']` at `0x032e` (tested at `0x028a`). Any other key-up is ignored. The key does not have to match the stunt in progress.
 
 ### Landing and crash
@@ -168,7 +174,7 @@ When the vertical motion reaches its lower (slope) limit while phase = 4 (motion
 - Then `JudgeScore(score, y=20, max=100)` (CODE 9:0x002c, §6) returns the 8-judge average. It is stored in the low byte of `+4` (`0x0716-0x0740`) and shown as `x.y`. 100 is "10.0".
 - A cheer (sound 6) plays if the final score (after deductions and clamping) is ≥ 90 (`0x0744` compares `A5-942`).
 
-In practice, two different clean stunts including at least one somersault, released in their windows, give 100. All judges then give exactly 10.0, because judges never exceed `max` (§6).
+Two different clean stunts including at least one somersault give 100, and then all judges give exactly 10.0, because judges never exceed `max` (§6). But the flight is fixed at 63 moved frames, and the fastest 100 (D then E) needs 91 ticks from the first stunt's sound. **At 60 frames/s only one stunt fits**, so the practical maximum there is a single clean somersault, base 72 (7.2–7.3). A D held for one extra rotation (base 92) needs 80 ticks; E then Z (96) needs 83. These only fit if the machine draws slower than about 47 or 41 frames/s. See [strategy.md](strategy.md).
 
 ---
 
@@ -189,37 +195,41 @@ Layout: `int16 lastIndex` (0x1F = 31), then 32 `int16` section types. The run lo
 | 3 | Bshoot.pic | shooting range |
 
 Sequence: `F D U F D U F S | D U F D U F S | D U F D U F S | D U F D U F S | D U F`. That is 32 screens with 4 shooting ranges, on screens 7, 14, 21 and 28. Decoded data: `extracted/events/biathlon_course.json` (decoder: `tools/decode_biathlon_sect.py`).
-- Moving to the next screen: the skier reaches X = 512, the VEIN X pmax (the `Move` result bit 0x20 = x.pos clamped at pmax; `CODE 15:0x6d0-0x6f4`). x.vel is kept across screens. On the shooting screen (VEIN 403, x.vel range [0,0]) the bit cannot be set; that section ends through the shots.
+- Moving to the next screen: the skier reaches X = 512, the VEIN X pmax (the `Move` result bit 0x20 = x.pos clamped at pmax; `CODE 15:0x6d0-0x6f4`). x.vel is kept across skiing screens, **but every range stops the skier**: the saved speed is put into VEIN 403's [0,0] range and clamped on the first range frame (`0x98a`, `0x6dc`), so the screen after a range starts from 0. On the shooting screen (VEIN 403, x.vel range [0,0]) the bit cannot be set; that section ends through the shots.
 - Finish: on the last screen, the skier's x position goes above 380 (`CODE 15:0xb70-0xb86`). A finish-line sprite is drawn at (333,183) on that screen (`CODE 15:0x8d4-0x90a`).
 
 ### Controls
 - **Skiing:** the mouse acts as a joystick (CODE 10+0x64, called at `CODE 15:0xc3e`). Each time the stroke direction changes (up, down, left or right, more than 32 px from the screen centre), you get one ski stroke and `CODE 15:0xa3a` runs. The routine is edge-triggered, so repeating the same direction does nothing. In practice you wiggle the mouse left/right (or up/down).
-- **Shooting:** the crosshair follows the mouse. At the start of a range the mouse is warped to (h=248, v=40) and confined to a rectangle (`CODE 15:0x9e0-0x9f0`). A mouse click (`GetOSEvent` mouseDown, `CODE 15:0xb22-0xb42`) fires a shot.
-- Cmd-. aborts the event (global abort flag `A5-509`).
+- **Shooting:** the crosshair follows the mouse. At the start of a range the mouse is warped to (h=248, v=40) and the skiing confinement (±40 px) is **lifted**: `SetCrsrPin` restores the full-screen rectangle saved at start-up (`CODE 15:0x9e4-0x9f0`, `Setup.pas` 0x56). A mouse click (`GetOSEvent` mouseDown, `CODE 15:0xb22-0xb42`) fires a shot. Strokes are not read on a range (`0xc44`).
+- **Holding the mouse button stops all strokes** (the mouse stick returns 0 while it is down, CODE 10:0x12c).
+- Cmd-. aborts the event (global abort flag `A5-509`). It is only detected by the mouse stick, so it is ignored on a range (the next `FlushEvents` discards it).
 
 ### Skiing physics
+The stride animation also runs **on its own**: `StepAnimation` advances it every 10 ticks on flat and uphill, and by the per-frame tick counts downhill (6/6/40) (`CODE 15:0xb62`). It **waits at each push point**: the frame before a negative push marker (`Animation.pas` StepAnimation 6:0x17a). A push takes 5 strokes on flat (ASer 400), 4 downhill (ASer 402) and 3 on the climb (ASer 401); the auto-stride reaches a push point every 40, 52 and 20 ticks.
+
 Each stroke (`CODE 15:0xa3a`):
-1. Advances the skier's stride animation by one frame.
+1. Raises the pulse and advances the stride by one series step.
 2. When the animation hits a "push" marker frame (a negative ASer entry), the accumulated push power `A5-886` is added to the skier's velocity `A5-412`. A stroke sound (5) plays and the power resets to 0 (`CODE 15:0xaae-0xb02`).
 
-Push power builds up on every drawn frame while the *next* stride frame is the push frame: it grows by `inc` per frame up to `cap` (`CODE 15:0x7a4-0x810`). Every stroke spends or discards it (`CODE 15:0xb02`). The design was clearly a rhythm element (on flat ground full power would need about 13 frames before the push stroke), but the fields are 16-bit INTEGERs and the cap test is **signed** (`CODE 15:0x80a`, `ble`). The caps 0xA100 and 0xF100 are negative as INTEGERs, so the first frame of build-up already goes past the cap and the power jumps straight to it. In practice a push gives either nothing (no frame was drawn since the previous stroke) or the full cap (see [original_bugs.md](original_bugs.md) 1.5). Per-terrain values come from `CODE 15:0x574`, with drag taken from VEIN +0:
+Push power builds up on every drawn frame while the *next* stride frame is the push frame: it grows by `inc` per frame up to `cap` (`CODE 15:0x7a4-0x810`). Every stroke spends or discards it (`CODE 15:0xb02`). The design was clearly a rhythm element (on flat ground full power would need about 13 frames before the push stroke), but the fields are 16-bit INTEGERs and the cap test is **signed** (`CODE 15:0x80a`, `ble`). The caps 0xA100 and 0xF100 are negative as INTEGERs, so the first frame of build-up already goes past the cap and the power jumps straight to it. In practice a push gives either nothing (no frame was drawn at the push point before the stroke) or the full cap (see [original_bugs.md](original_bugs.md) 1.5). Per-terrain values come from `CODE 15:0x574`, with drag taken from VEIN +0:
 
 | terrain | inc/frame | cap | frames to full power (intended → actual) | drag (VEIN +0) |
 |---|---|---|---|---|
 | flat | 0x0C00 | 0xA100 (≈0.63) | ≈13.4 → 1 | −0x300 |
-| uphill | 0xA000 | 0xA100 | ≈1 → 2 (0xA000 after one frame; the second wraps past 0x7FFF and is capped) | −0xC00, set to −0x1000 by `0x5a6` once the climb starts |
+| uphill (climb) | 0xA000 | 0xA100 | ≈1 → 2 (0xA000 after one frame; the second wraps past 0x7FFF and is capped) | flat −0x300 until x > 256, then −0x1000, set by `0x5a6` once the climb starts |
 | downhill | 0x1F00 | 0xF100 (≈0.94) | ≈7.8 → 1 | −0x200 |
 | shooting | 0 | 0 | – | – |
 
 Notes on the table:
-- Velocity is 16.16 fixed-point, in pixels per frame *(units are my reading of the VEIN layout, not confirmed)*.
-- Uphill screens start with the flat parameters, LIMT 401 with the flat VEIN 400, and y.pos 254 (`CODE 15:0x912-0x92e`). They switch to the uphill parameters and the climbing stride (animation 1) when the skier reaches the next LIMT segment (`0x6fe-0x72a`).
+- Velocity is 16.16 fixed-point, in pixels per drawn frame (MoveActor adds it once per frame). Frames are capped at one per tick by the page-flip flag (`CODE 15:0x5e2`), so the real-time speed depends on the machine.
+- Uphill screens call `InitActor(401, 400, 0)`: LIMT 401 with the **flat** VEIN 400 (VEIN 401 is never loaded), and y.pos 254 (`CODE 15:0x912-0x92e`). They switch to the uphill push values, drag −0x1000 and the climbing stride (animation 1) when the skier enters LIMT 401's second segment at x > 256 (`0x6fe-0x72a`).
+- Slopes do not pull the skier: downhill only has less drag and a bigger push. The y motion is cosmetic.
 - Maximum velocity is 6.0 (VEIN +0x0C = 0x60000). The speed bar shows `min(v, vmax) >> 12` pixels, so at most 96 px (`CODE 15:0x204-0x234`, `0x392-0x3ae`).
 
 ### Pulse (heart rate)
 `A5-892` stores 32 × bpm:
 - Starts at 1920 (60 bpm) (`CODE 15:0x820`).
-- Each stroke: `pulse += (4480 − pulse) / 32`, so it approaches 140 bpm (`CODE 15:0xa42-0xa58`).
+- Each stroke: `pulse += (4480 − pulse) >> 5` (`CODE 15:0xa42-0xa58`). The step becomes 0 once the gap is below 32, so the pulse stops at 4449, **139 bpm**.
 - Each frame: `pulse −= 1`, with a floor of 1920 (`CODE 15:0x73e-0x754`). Recovering fully from 140 bpm takes about 2560 frames (about 43 s at 60 Hz).
 - Heartbeats are scheduled every `115200 / pulse` ticks, i.e. 3600/bpm (`CODE 15:0x756-0x772`). On the range, every beat plays sound 1.
 - The displayed "Pulse" value is `pulse >> 5` (`CODE 15:0x1e2`).
@@ -231,22 +241,23 @@ On a shooting screen, the targets bitmask `A5-856` gets 5 targets standing and t
 
 - **Aim sway:** the crosshair is at (mouse h, mouse v + drift). The drift is the sight sprite's y offset (`A5-372`, `CODE 15:0x672-0x692`):
   - Every loop iteration, the drift speed `A5-384` is set to `pulse² × (1/128 + 1/256 + 1/512)` = `pulse² × 7/512` (`CODE 15:0xc10-0xc38`). That is ≈0.77 px/frame at 60 bpm and ≈4.2 px/frame at 140 bpm in 16.16 units.
-  - The drift is reset to 0 on every heartbeat (`CODE 15:0x798`).
-  - So the best time to shoot is right after a beat, with a low pulse. *(How the sprite integrates the offset is inferred from the VEIN field positions.)*
+  - The drift grows by the drift speed every frame and is **clamped to 0..120 px** (VEIN 403, Y pmin 0 / pmax 120).
+  - The drift is reset to 0 on every heartbeat (`CODE 15:0x798`). Between beats the sight slides down about 0.77 × bpm px (46 px at 60 bpm, 107 px at 139).
+  - Because each shot pushes the next beat back by 60 ticks (below), at a pulse above about 97 bpm the sight drifts to the 120 px clamp after a shot and **stays there**. With the mouse at the top of the screen (v 0–6) the parked sight is inside the targets' 113–126 band; see [strategy.md](strategy.md).
 - **Firing** (`CODE 15:0x4f8`):
   - Plays sound 4.
   - Pushes the next heartbeat back to now+60 ticks.
   - Increments the shots fired at this range, and decrements the "Shots" counter `A5-898` (starts at 20 = 4 ranges × 5).
 - **Hit test** (`CODE 15:0x40a`):
   - The crosshair v must satisfy 112 < v < 127.
-  - It must also fall inside the 15×15 rectangle of a standing target. Target k (k = 0..4) is at h = 206 + 17k, v 112..127.
-  - A hit knocks the target down (it is erased from both buffers), and "Hit" `A5-894` += 1. Otherwise "Miss" `A5-896` += 1 (`CODE 15:0x526-0x55a`).
+  - It must also fall inside the rectangle of a standing target. Target k (k = 0..4) covers h = 206+17k .. 220+17k and v 113..126 (PtInRect is half-open), so the effective box is 15 × 14 px. The hit point is the sight's centre (SPat 430 anchor −18,−16).
+  - A hit knocks the target down (it is painted black), and "Hit" `A5-894` += 1. Otherwise "Miss" `A5-896` += 1, **including a shot at a target already down** (`CODE 15:0x526-0x55a`).
 - **Leaving the range:** you leave after exactly 5 shots (`CODE 15:0x55e`), so every range uses 5 rounds.
 
 The status line shows Speed / Time / Hit / Miss / Shots / Pulse (`CODE 15:0x31a-0x386`; numbers at `0x19e`). The time is redrawn every tenth of a second, the speed bar only once a second (when the tenths wrap, and not on the range) and the pulse every 8 tenths (`CODE 15:0xbb0-0xc04`).
 
 ### Timing and scoring
-- **Race clock:** a per-player record at `A5-842 + 36·player`, field +4 (bytes +1 minutes, +2 seconds, +3 tenths). It advances 1/10 s every 6 ticks during the whole run, including time spent on the ranges (`CODE 15:0xb88-0xbf6`).
+- **Race clock:** a per-player record at `A5-842 + 36·player`, field +4 (bytes +1 minutes, +2 seconds, +3 tenths). It advances 1/10 s every 6 ticks during the whole run, including time spent on the ranges (`CODE 15:0xb88-0xbf6`), but **not while a screen loads**: after each load the clock reference restarts (`nextFrameTick := TickCount + 6`, `CODE 15:0xe70`).
 - **Result window** (`CODE 15:0xc60`, title "Biathlon Score"):
   - "Total Time: m:ss.t"
   - "*n* Missed x 5" with "+50·n" tenths
@@ -254,7 +265,7 @@ The status line shows Speed / Time / Hit / Miss / Shots / Pulse (`CODE 15:0x31a-
 - The final time stays in the player record. Lower is better; medal ranking is in the shared scoring code.
 - The run loop is `CODE 15:0xe54-0xeae`. After the finish, CODE 4+0x956 moves on to the next player.
 
-Not found: no difficulty settings, no randomness and no cheat or debug code in CODE 15.
+Not found: no difficulty settings, no randomness and no cheat or debug code in CODE 15. The result is deterministic given the inputs, but depends on how fast the machine draws.
 
 ---
 
@@ -310,7 +321,7 @@ GETJOY (CODE 7:0xc4c) calls `GetNextEvent(mask 30)`.
 
 `S` maps to 4, the same as `A`. This may be a bug, or it may be meant as a "centre" key; that is a guess. The stored value is `dir|0x10`.
 
-CHECKJOY (CODE 7:0xd56) acts **only on a new press**: the previous state was released and the current state is pressed (`a5@(-851)` vs `a5@(-852)`). It then calls CHECKJ0(dir). There are two exceptions:
+CHECKJOY (CODE 7:0xd56) acts **only on a new press**: the previous state was released and the current state is pressed (`a5@(-851)` vs `a5@(-852)`). Because only one key state is kept, there is **no rollover**: a second key pressed while the first is still held is not a new press. Release each key before pressing the next. It then calls CHECKJ0(dir). There are two exceptions:
 - While a jump is in the air (category `a5@(-905)` is 3–6), key presses go to PROCJUMP instead.
 - After time is up (`a5@(-847)`), the pseudo-input **15** is fed every frame (CODE 7:0xd7a–0xd84).
 
@@ -341,7 +352,8 @@ CHECKJOY (CODE 7:0xd56) acts **only on a new press**: the previous state was rel
 **Transition entry (8 bytes), read by CHECKJ0 at CODE 7:0xba0:**
 - Fields: `dir`, `minFrame`, `maxFrame` (exclusive), `q`, `w target`, `startFrame`.
 - The entry matches when `dir` equals the input and `minFrame ≤ current frame < maxFrame`.
-- If `q == -1` the switch is immediate. Otherwise the target is queued and taken when the frame sequencer reaches frame `q` (`a5@(-908)`), i.e. at the end of the current stride or revolution.
+- If `q == -1` the switch is immediate. Otherwise the target is queued and taken when the frame sequencer finishes frame `q` (`a5@(-908)`), which need not be the last frame of the stride or revolution.
+- **Lockout:** CHECKJ0 keeps its search cursor in the transition list. A key with no matching entry leaves the cursor at the end of the list, and **every later key is ignored** until the move's frame list restarts (`0xc30`). Keys that do this: D while skating forward, A/S while skating backward, W in the sit spin.
 
 The **frame within the skating stride when you press** decides between a clean take-off and a "wobbly" one (the wobbly variant inserts a 30-tick flailing frame and has penalty 2).
 
@@ -374,7 +386,9 @@ Move names are guesses from the sprites. The categories and their codes are cert
 | | X | change to the sit spin = **combination, cat 7** (0x41c, action 4) |
 | | any other key | fall |
 | Sit-spin loop (0x454) | A/S | exit (0x4c8, action 2) |
-| | any other key | fall (0x104) |
+| | X, Q, E, Z, C | fall (0x104) |
+| | D | queued fall |
+| | W | no entry: **lockout** (see above). Pressed in the 8th revolution it can leave the skater spinning until the grace period ends |
 
 Spin rules:
 - The exit is queued and takes effect at the end of the current revolution.
@@ -391,7 +405,16 @@ Spin rules:
   - press **earlier** than the threshold → stumbled landing (0x586 / 0x536, penalty 2).
 - Thresholds in ticks, from `a5@(-860)` (CODE 7:0x63a): cat 3 = 92 (0x5C), cat 4 = 122 (0x7A), cat 5 = 80 (0x50), cat 6 = 116 (0x74).
 
-In practice you must press a key late in the jump, just before the landing. For example, a clean cat 3 jump lasts about 99 ticks, which gives a window of about 7 ticks. Window sizes are estimated from the frame durations.
+The air loops are fixed frame lists (decoded by `tools/skate_moves.py`): the single jumps loop 7 frames of 13 ticks, the double jumps 11 frames of 7–8 ticks. The clean window is from the threshold to the end of the loop:
+
+| Jump | Threshold | Air loop | Clean window at 60 frames/s |
+|---|---|---|---|
+| cat 3, Q backward single | 92 | 91 ticks | **none** |
+| cat 4, E forward single | 122 | 121 ticks | **none** |
+| cat 5, Z backward double | 80 | 83 ticks | ticks 80–83 |
+| cat 6, C forward double | 116 | 113 ticks | **none** |
+
+So at a steady 60 Hz only the backward double jump can land clean; the other three always stumble if a key is pressed. Each tick the loop runs late lengthens the air time, so on a slower machine they may become landable.
 
 ### Speed and display
 SHOWMAN (CODE 7:0x812–0x87e) changes the scroll speed `a5@(-848)`:
@@ -401,7 +424,9 @@ SHOWMAN (CODE 7:0x812–0x87e) changes the scroll speed `a5@(-848)`:
 
 ### Timer (DOTIMER CODE 7:0x11fa)
 - Ticks down in tenths of a second every 6 ticks (`a5@(-938)+=6`) and redraws the clock.
-- When the clock passes 0:00.0 it sets `a5@(-847)=1` and `a5@(-812)=Tick+600`, i.e. a 10-second grace period to end the performance. The final pose shortens this to 30 ticks.
+- When the clock passes 0:00.0 it sets `a5@(-847)=1` and `a5@(-812)=Tick+600`, i.e. a 10-second grace period to end the performance. The final pose shortens this to 30 ticks. Counted from the start, time is up after 3606 ticks (Figure) or 7206 ticks (Free).
+- Speed (above) only scrolls the background; it plays no part in jumps or scoring.
+- Cmd-. ends the programme with a score of 0.
 
 ### Scoring (SCORING CODE 7:0x1064)
 - The element list `a5@(-900)[0..n-1]` holds completed elements; n = `a5@(-904)`.
@@ -414,7 +439,7 @@ SHOWMAN (CODE 7:0x812–0x87e) changes the scroll speed `a5@(-848)`:
 - then −2 per stumble and −7 per fall;
 - then capped at **60**.
 
-All seven required elements give exactly 7+7+6+6+11+11+12 = **60**. Figure Skating is therefore effectively "perform the 7 elements cleanly within 1 minute".
+All seven elements give exactly 7+7+6+6+11+11+12 = **60**. But see the floor rule below: any 15 elements also give 60.
 
 **Free Skating (state 12, CODE 7:0x111a–0x118a):**
 - each category scores up to **3 times**, at the Free value;
@@ -423,7 +448,7 @@ All seven required elements give exactly 7+7+6+6+11+11+12 = **60**. Figure Skati
 
 One full set is worth 23, so three of each give 69 before the cap. Variety and repetition are rewarded over 2 minutes.
 
-**Floor rule in both events (CODE 7:0x1196):** as coded, `base = max(base, k·n)`, with k = 4 for Figure and 2 for Free, and n = elements started minus falls. The instruction is `cmp d7,d6; ble; move d6,d7`. This looks like a bug: the author probably meant a minimum. *(Guess about intent; the behaviour itself is as coded.)*
+**Floor rule in both events (CODE 7:0x1196):** `base = max(base, k·n)`, with k = 4 for Figure and 2 for Free. n is the count of elements started, minus falls that happen *during* an element (action 3); a stumble keeps the element. The instruction is `cmp d7,d6; ble; move d6,d7`, and it comes **after** the cap (`0x118c`), so the floor overrides the cap and the deductions ([original_bugs.md](original_bugs.md) 1.3). Any **15 elements in Figure** (4·15 = 60) or **29 in Free** (2·29 = 58) therefore give a certain 5.8, however badly they were landed. See [strategy.md](strategy.md).
 
 **Judges and result:**
 - The base goes to **CODE 9+0x2c** (JudgeScore, called with base, y=286 and max=58; CODE 7:0x119c–0x11a8). Each of the 8 judges scores:
@@ -436,7 +461,7 @@ One full set is worth 23, so three of each give 69 before the cap. Variety and r
 
 ### Misc
 - There are no cheat or debug paths in CODE 7.
-- The 40-byte element list and the 8-bit counters have no bounds checks. With more than 40 elements the list would overflow into neighbouring globals; this is theoretical, since time limits the count.
+- The 40-byte element list and the 8-bit counters have no bounds checks. With more than 40 elements the list overflows into neighbouring skating globals. That is reachable in Free Skating: a backward double jump takes at most about 167 ticks, so 2 minutes hold over 40 ([original_bugs.md](original_bugs.md) 2.4).
 
 ---
 
@@ -469,16 +494,16 @@ Init `0x0296`: loads `SkiJump.pic` and sprite set 700 (`0x02c0`). It sets phase=
   - **Wobble (`0x0722`):** while the speed high byte is above 44, a wobble direction is drawn whenever none is active: `a5@(-926) = TickCount & 3` (pseudo-random; 0=up, 1=down, 2=right, 3=left, matching joystick direction−1). The wobble amount `a5@(-924)` then grows by 1 per frame, up to 124.
   - **Direction latch (`0x0464`):** a mouse flick (>32 px from centre) latches a direction in `a5@(-920)`. Flicking the opposite direction clears the latch and re-centres the mouse (`0x04a2-0x04b0`).
   - **Correction (`0x04c0`):** each frame with a latched direction d, the amount changes by **−3** if d is opposite the wobble (`(d-1) XOR wobble == 1`), by **+2** if d is the same as the wobble, and by 0 otherwise (`0x04f4-0x051c`). When the amount drops below 0 the jumper is balanced again (wobble cleared to 4, `0x0526`). An amount above 123 is set back to 120 (`0x0530`); this also catches the 124 that the wobble growth allows, but only on frames with a latched direction.
-  - **Posture level (`0x055a`):** `a5@(-807) = 0` if the amount is below 15, else `(amount-15)/28 + 1` (1..4). The sprite frame is `base[dir] + level`, with base 0/8/4/12 for up/down/right/left. Frame 0 is the balanced pose. The frame is used for both the big close-up jumper (`a5@(-352)`, frames 800-817) and the small attitude icon (`a5@(-430)`).
+  - **Posture level (`0x055a`):** `a5@(-807) = 0` if the amount is below 15, else `(amount-15)/28 + 1` (1..4). The sprite frame is `base[dir] + level`, with base 0/8/4/12 for up/down/right/left. Frame 0 is the balanced pose. The same frame index goes to both the big close-up jumper (`a5@(-352)`, frames 800-817) and the small attitude icon at the top right (`a5@(-430)`, `0x5c8-0x5cc`). The **icon** shows 4 distinct levels per direction; the jumper's sprites show only 2, so the icon is the better guide.
   - The HUD also shows the latched mouse direction (icons 2000-2004, `0x01b4`).
 - **Landing:** automatic. There is no landing button.
 
 ### Flight physics and distance (`0x05e0`, every phase-3 frame, plus once more at `0x095a`)
 - While the speed high byte is above 28: `dist += speed` (`0x05f0`), then `speed -= drag`. Drag is **14** when balanced and **15 + 2·(level−1)** when wobbling, i.e. 15/17/19/21 (`0x064e-0x0666`).
-- **Landing trigger (`0x075c`):** `TickCount ≥ flight start + 180` (3 s), or the speed high byte drops to 40 or below.
-  - The speed limit needs about 230-350 frames, so at any real frame rate the 3-second clock decides. The jump length therefore depends on the frames rendered in 3 s and on how balanced the jumper stays (inference).
+- **Landing trigger (`0x075c`):** two nested tests, so **both** must hold: `TickCount ≥ flight start + 180` (3 s) **and** the speed high byte is 40 or below (`0x760`, `0x76e`).
+  - The speed limit takes about 300 frames even balanced, longer than 3 s at 60 frames/s, so the speed condition always comes last. The jump length therefore depends only on how balanced the jumper stays, **not on the frame rate**; a slower machine only gives more real time to react.
 - **Distance shown:** `D = ((dist >> 8) / 26)` in **tenths of a metre** (`0x0686-0x0692`, `0x09ce-0x09da`). It is printed with format 11, which is "XX.X" (`CODE 4:0x46e`). It is written to `record+6` and refreshed every 10 ticks (`0x066a-0x06f2`).
-  - Example: 180 balanced frames at 60 fps → Σspeed ≈ 2.54 M → D ≈ 381 → "38.1 meters". Slower machines give shorter jumps (inference).
+  - A jump balanced on every frame gives D = 677, "67.7 meters". Holding posture 1 whenever wobbles can start gives 64.1 m; no input at all (a crash) about 49.9 m.
 
 ### Landing and crash rule (`0x075c`)
 - At the landing trigger, if the current posture frame `a5@(-344)` is **0** (balanced, wobble amount below 15):
@@ -488,12 +513,12 @@ Init `0x0296`: loads `SkiJump.pic` and sprite set 700 (`0x02c0`). It sets phase=
   - **Crash:** phase 6, animations 3 and 4, sound 4.
   - **Style −18** (floored at 0).
   - The attempt ends when the jumper's velocity `a5@(-412)` reaches 0 (`0x088a-0x0898`).
-- **Missed take-off (phase 1, `0x0448`):** ends with sound 5 once the collision flag `a5@(-918)` (sprite-collision bit 2, `0x0260`) is set.
+- **Missed take-off (phase 1, `0x0448`):** ends with sound 5 once the flag `a5@(-918)` is set. That flag is the "Y at its maximum" bit of the skier's move result (`0x0260`), i.e. the skier has dropped onto the ground limit, not a sprite collision.
   - Scoring is skipped (`0x093c-0x0952`), so that jump scores 0, because the attempt score was cleared at `CODE 4:0xebe`.
 
 ### Style points
 There are no judges and no call to `CODE 9+0x2c`. Style is one value from 0 to 20 that starts at 20:
-- **Wobble deduction:** the worst posture level reached during each wobble, minus 1 (0..3), is kept in `a5@(-923)` (`0x0640-0x064a`). When the jumper is balanced again it is subtracted from style (`0x060e-0x0630`). Small wobbles (level 1, amount < 43) cost nothing; a wobble that reaches the top level (amount ≥ 99) costs 3.
+- **Wobble deduction:** the worst posture level reached during each wobble, minus 1 (0..3), is kept in `a5@(-923)` (`0x0640-0x064a`). When the jumper is balanced again (posture 0) it is subtracted from style and reset to 0 (`0x060e-0x0630`). Small wobbles (level 1, amount < 43) cost nothing; a wobble that reaches the top level (amount ≥ 99) costs 3.
 - **Crash:** −18 (`0x0802`).
 
 ### Score (`0x0936`, "Ski Jump Score" box)
@@ -502,7 +527,7 @@ All values are in tenths:
 - Style Points = `10·style` (`0x0a6a`)
 - **Total Points = 3·D + 10·style** (`0x0a9a`), stored as the attempt score in `record+4` (`0x0ace`)
 
-In display units, **Total = 3 × metres + style (max 20)**. Example: 38.1 m with no deductions → 114.3 + 20.0 = 134.3.
+In display units, **Total = 3 × metres + style (max 20)**. The maximum is 67.7 m with no deductions → 203.1 + 20.0 = **223.1**.
 
 The result jingle is sound 7 if D > 615 (61.5 m), otherwise sound 6 (`0x09e0`).
 
@@ -529,10 +554,10 @@ Run: `CODE 8:0x0abe` (per attempt: `BeginTurn`, `0x0a2c` run, stop sound, `EndOf
 Decoded data: `extracted/events/bobsled.json`. Track map rendering: `extracted/events/bobsled_track.png`. Decoder: `tools/bobsled_track.py`.
 
 ### Controls
-- **Steering: horizontal mouse position.** After `WaitForStart`, the cursor is pinned to centre ±18 px horizontally and ±1 px vertically (`PinMouse(18,1)`, `CODE 8:0x0a42-0x0a4a`). Each tick, `steer = mouse.h − 256` (−18..+18) (`CODE 8:0x08fc-0x090a`).
+- **Steering: horizontal mouse position.** After `WaitForStart`, the cursor is pinned to centre ±18 px horizontally and ±1 px vertically (`PinMouse(18,1)`, `CODE 8:0x0a42-0x0a4a`). On each pass of the run loop (one or more ticks, see Physics), `steer = mouse.h − 256` (−18..+18; probably −18..+17 if the pin rectangle's right edge is exclusive) (`CODE 8:0x08fc-0x090a`).
   - A marker under the chute view shows it at x = 400 + 2·steer (`CODE 8:0x04c0`).
   - The steering is proportional and absolute: hold the mouse off-centre to keep pushing. It is not a flick.
-- **Mouse button = brake.** It replaces the +384 thrust term by −32 (`CODE 8:0x054c-0x055a`).
+- **Mouse button = brake.** It replaces the +384 thrust term by −32 (`CODE 8:0x054c-0x055a`). It is read on every pass, so **holding the click that started the run brakes**.
 - Cmd-. aborts (`CODE 8:0x0a6e-0x0aa8`).
 
 ### Track (`Trak` 500, `Part` 500–504)
@@ -581,11 +606,20 @@ For curves, `0x06ea` sets loop = frames 5..8, last = 9, and the curve flag. The 
 - `0x0078` XOR-plots the dot into both screen pages.
 - The rendered path in `bobsled_track.png` matches the drawn track from START to FINISH. This confirms the Trak decoding.
 
-### Physics (one integration step per tick, `CODE 8:0x09c2-0x0a0a`, so it is frame-rate independent)
+### Physics (integration steps for the ticks spent drawing, `CODE 8:0x08ea-0x0a0c`)
+The run loop is **not** frame-rate independent. One pass:
+1. waits until `TickCount ≥ nextFrameTick`, reads the steering and draws (`0x8ea-0x920`);
+2. samples `now := TickCount` after drawing (`0x926`) and advances the clock;
+3. calls `ReadInput` once (`0x9be`);
+4. runs integration steps `WHILE nextFrameTick < now` (+1 each), **leaving after the first step that changes the integer distance** (`0x9fa-0xa08`);
+5. sets `nextFrameTick := now + 1` (`0xa0c`).
+
+So a pass advances at most one track frame, makes at most as many steps as tick boundaries crossed while drawing, and lasts at least steps + 1 ticks. The real-time speed depends on how long the machine takes to draw. (With a draw shorter than one tick no step would run at all; that follows from the code and was not tested.)
+
 The sled object is a VEIN 500 motion record (`CODE 4:0x0886` integrator), in 16.16 fixed point:
-- **Longitudinal:** speed `A5-412` starts at 0.03125 and is clamped to [0.015625, 0.5] track units per tick. Distance is `A5-400`.
+- **Longitudinal:** speed `A5-412` starts at 0.03125 and is clamped to [0.015625, 0.5] track units per step. Distance is `A5-400`.
   - Each time the integer distance changes, the track advances one Part frame (`0x09f6-0x0a04`).
-  - At full speed that is 30 frames per second.
+  - At full speed a frame needs 2 steps, so a pass costs at least 3 ticks: at most about **20 track frames per second**.
 - **Lateral:** position `A5-372` is clamped to ±16. Sled index = `16 + int(pos)` = 0..32 in the `Sled` table (`0x02a4`).
 
 **`Sled` 500.**
@@ -594,31 +628,31 @@ The sled object is a VEIN 500 motion record (`CODE 4:0x0886` integrator), in 16.
 - Column 4 (`steerGain`) is used **only as the steering response curve**, indexed by |steer| 0..18 (`0x059e-0x05bc`):
   `0 0 0 0 1 2 4 6 8 10 12 14 15 15 16 16 17 17 18`. This gives a ±3 px dead zone and saturates near 18 px.
 
-**Each tick, `ReadInput` (`CODE 8:0x050c`) computes:**
+**Once per pass, `ReadInput` (`CODE 8:0x050c`) computes:**
 - `ideal = 16 + 6·severity` (4, 10, 16, 22 or 28), i.e. how far up the wall the sled should ride in this curve.
 - `dev = min(|index − ideal|, 8)`, doubled on frames with severity 0 (`0x051e-0x054a`).
-- **Thrust:** `accel = (B − 36·dev·⌊speed·8⌋) / 65536` per tick, where B = 384, or −32 while braking (`0x054c-0x058c`). At top speed, |deviation| must stay ≤ 2 to keep accelerating. Being off the line slows you down.
-- **Lateral velocity** (written directly each tick, `0x05be-0x0660`) = gravity + centrifugal + steering:
+- **Thrust:** `accel = (B − 36·dev·⌊speed·8⌋) / 65536` per step, where B = 384, or −32 while braking (`0x054c-0x058c`). At top speed a deviation of 0–3 holds top speed (at 3 the accel alternates −48/+60 around 0x8000); on straights, where it is doubled, that means a raw deviation of 0–1. Off the line the speed settles at about 0.375 (dev 4–5) or 0.25 (dev 6–8).
+- **Lateral velocity** (written directly once per pass, `0x05be-0x0660`) = gravity + centrifugal + steering:
   - **gravity**, by distance from the centre:
     - +1.0 or −1.0 toward the centre if |index−16| > 2;
     - 0 if it is exactly ±2;
     - 0.5 toward the centre if ±1;
-  - **centrifugal**: `3·severity·speed`, i.e. up to ±3.0 index/tick at full speed in a severity-2 curve;
+  - **centrifugal**: `3·severity·speed`, i.e. up to ±3.0 index per step at full speed in a severity-2 curve;
   - **steering**: `sign(steer)·gain[|steer|]·speed/4` on curves, `/8` on severity-0 frames;
   - on the finish straight only `2·gravity` applies, so the sled re-centres by itself.
 
 **Crash rule (`CODE 8:0x02a4-0x0300`):**
-- If the sled index is ≤ 0 or ≥ 32 (on the rim) for **more than 4 consecutive ticks**, you crash: sound 3, minimum speed cleared, `A5-886` = side.
+- If the sled index is ≤ 0 or ≥ 32 (on the rim) on **more than 4 consecutive passes** (not ticks), you crash: sound 3, minimum speed cleared, `A5-886` = side.
 - The crash sprite is frame 9/10, shaken by `Random&3−2` horizontally and by a random vertical offset that scales with speed (`0x033c-0x038e`). This is the only `_Random` use in the event, and it is visual only.
-- The thrust becomes −192/65536 per tick until the sled stops (`0x055c-0x0568`). The run ends when speed is 0 (`0x0a16-0x0a1c`).
-- A crashed run's time is set to **99:59.0** (`0x0996-0x09b0`), so effectively DNF.
+- The thrust becomes −192/65536 per step until the sled stops (`0x055c-0x0568`). The run ends when speed is 0 (`0x0a16-0x0a1c`), or when the sliding sled passes the finish (`0x0882`).
+- A crashed run's time is set to **99:59.0** on every pass (`0x0996-0x09b0`), so effectively DNF.
 
 ### Timing and result
 - The clock is in record `+4` as `00 MM SS t`. It advances 0.1 s every 6 ticks of real time (`0x092c-0x0994`) and is shown at (376,219) with format 13.
 - The run ends after the last frame of the finish part (`A5-883`, `0x0882`).
 - Lower time is better; the best of 3 runs counts.
 - The speedometer sled icon is drawn at x = 430 − 192·speed (`0x0474-0x0496`). The scale on the screen reads 0 to 60, so full speed (0.5) ≈ "60" **(guess about the unit)**.
-- **Theoretical best (estimate):** about 80 ticks to reach top speed, then 0.5 frames per tick over 358 frames. That is ≈ 750 ticks ≈ **12.5 s** for a perfect run.
+- **Theoretical best:** a perfect run needs at least 754 steps (80 to reach top speed, then 2 per frame) and at least 358 passes. Each pass costs steps + 1 ticks, so no run can take less than 1112 ticks, **about 18.5 s**, on any machine. A model of the loop gives 19.1 s when each draw spans exactly 2 ticks, 25.1 s for 1 tick and 24.6 s for 3 (see [strategy.md](strategy.md)).
 
 ---
 
