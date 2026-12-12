@@ -31,7 +31,7 @@ Repository (private): https://github.com/sarnau/WinterGames-Macintosh-recon
 
 ## Unprotected disk image
 
-`Winter Games (unprotected).dc42` is a clean build. The jump table is stored decrypted, the three protection CODE segments, the "unauthorized copy" dialog and the four hidden mastering files are removed. The World Records file gets default times of 99:59.9 for Biathlon and 99:58.9 for Bobsled (pass `--keep-records` to skip this). Everything else is byte-identical. Regenerate it with:
+`Winter Games (unprotected).dc42` is a clean build. The jump table is stored decrypted, the three protection CODE segments, the "unauthorized copy" dialog and the four hidden 512-byte files are removed. The World Records file gets default times of 99:59.9 for Biathlon and 99:58.9 for Bobsled (pass `--keep-records` to skip this). Everything else is byte-identical. Regenerate it with:
 
 ```bash
 python3 tools/build_unprotected.py "Winter Games (4am crack).dc42" "Winter Games (unprotected).dc42"

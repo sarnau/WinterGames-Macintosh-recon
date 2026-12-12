@@ -74,7 +74,7 @@ Four invisible files (Finder flags `$D900`) were created on 24 and 31 Oct 1985. 
 | CODE 0 | Jump table stored decrypted. Entry 0 is `LoadSeg(1)` at offset 0, so the Segment Loader enters the game's own `main` directly, exactly as the decryptor's return address would. |
 | Removed CODE 21494, 17886, 23210 | The loader, the disk check/decryptor and the key block. No other code references them. |
 | Removed DLOG 20623 / DITL 9525 | The "This is an unauthorized copy" dialog, used only by the loader. |
-| Removed `/)J0`, `I™•¢`, `PT;f`, `feSR` | The four invisible 512-byte mastering files. No code opens them, and their names are unusable garbage. |
+| Removed `/)J0`, `I™•¢`, `PT;f`, `feSR` | The four invisible 512-byte files. No code opens them, and their names are unusable garbage. |
 | `World Records` (bug fix, not protection) | The shipped file is all zeros, so the Biathlon and Bobsled records read 0:00.0, and a time only counts as a record when it is ≤ the stored value (`CODE 21:0x009E`–`0x00B4`). Those two records could never be set. The build writes `0x00633B09` (99:59.9) at +28 (Biathlon), which is what `CODE 20:0x00CA` writes when the game creates the file itself, and `0x00633A09` (99:58.9) at +140 (Bobsled). The game's own Bobsled default would be 99:59.9 too, but a crashed run is stored as 99:59.0 (`CODE 8:0x09AA`) and would beat it (see `original_bugs.md`, 1.2). Apart from that one byte the file matches a freshly created one. `--keep-records` skips this step. |
 | Volume | 23 files instead of 27; 13 free blocks instead of 6. The tags of freed sectors are zeroed and the DiskCopy checksums are recomputed. |
 

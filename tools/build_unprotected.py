@@ -8,7 +8,7 @@ Changes relative to the input image:
       - removed CODE 21494 (protection loader), CODE 17886 (disk check +
         decryptor), CODE 23210 (jump-table key block)
       - removed DLOG 20623 / DITL 9525 ("This is an unauthorized copy...")
-  * removed the four invisible 512-byte mastering files /)J0, I™•¢, PT;f, feSR
+  * removed the four invisible 512-byte files /)J0, I™•¢, PT;f, feSR
   * World Records: if the shipped file is all zeros, the Biathlon (+28) time is set
     to 0x00633B09 = 99:59.9, the default CODE 20:0x00CA writes when it creates the
     file itself, and the Bobsled (+140) time to 0x00633A09 = 99:58.9. With 0:00.0

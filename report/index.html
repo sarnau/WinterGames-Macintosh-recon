@@ -103,7 +103,7 @@ pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--ice);padd
 <h2>From a cracked disk image to an annotated decompile</h2>
 <div class="route">
 <div><b>Disk image</b><small>400K MFS DiskCopy 4.2 image of the 4am crack: System 2.0, MiniFinder, the game, 9 overlay files</small></div>
-<div><b>Unprotected build</b><small>Jump table stored decrypted, three protection segments and four mastering files removed, records file repaired</small></div>
+<div><b>Unprotected build</b><small>Jump table stored decrypted, three protection segments and four hidden files removed, records file repaired</small></div>
 <div><b>ELF for Ghidra</b><small>CODE n placed at n&lt;&lt;16, A5 world at 0x200000, jump table in loaded form, symbols from MacsBug names</small></div>
 <div><b>Ghidra project</b><small>14 scripts apply prototypes, flow fixes, data, traps, names, globals, union facets and locals from JSON specs</small></div>
 </div>
@@ -124,7 +124,7 @@ pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--ice);padd
 <h3>The crack and the clean build</h3>
 <ul>
 <li>The 4am crack ships the check segment already decrypted and replaces one call with two <code>NOP</code>s.</li>
-<li>The unprotected image stores the jump table decrypted and drops the loader, check, key block, "unauthorized copy" dialog and four hidden mastering files. Everything else is byte-identical.</li>
+<li>The unprotected image stores the jump table decrypted and drops the loader, check, key block, "unauthorized copy" dialog and four hidden 512-byte files that no code opens. Everything else is byte-identical.</li>
 <li>It also repairs the World Records file: it shipped as zeros, so a Biathlon or Bobsled time could never beat 0:00.0. The build writes default times: the game's own 99:59.9 for Biathlon, and 99:58.9 for Bobsled so that a crashed run (stored as 99:59.0) can't set a record.</li>
 </ul>
 </div>
@@ -197,6 +197,8 @@ pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--ice);padd
 <div>
 <h2>The 28 imperfect functions are explained, not unknown</h2>
 <p>Ten belong to the Pascal runtime, whose stack effect depends on data (<code>%_CAT</code>, the set operators, the main program's frame). Ten carry benign warnings, such as jumps to the no-return <code>MemFullDeath</code>. Eight read a register the original code never set. All are listed in <code>docs/decompiler_notes.md</code>.</p>
+<h3>Facts, not guesses</h3>
+<p>Once every routine was source that recompiles byte for byte, the old guesses in the documents could be checked. Each is now stated as the fact that settles it, from the sources, the resource data or the sprites: W and X are the camel and sit spins, the Hot Dog phases follow the ground line, the anthem order is in the code, the spectator bridge is a Bobsled track part. Speculation the code cannot back, such as what the hidden disk files were for, is gone. Two open points remain: the ROM's four-tone sound routine, which is not in the project, and runtime tests of the findings.</p>
 </div>
 <div>
 <h3>Four Ghidra 12.3 limitations, all worked around</h3>
@@ -234,6 +236,7 @@ pre{overflow-x:auto;background:var(--soft);border-left:3px solid var(--ice);padd
 <ul>
 <li>World Records shipped as zeros, so two events could never set a record (fixed in the unprotected build).</li>
 <li>Two <code>CASE</code> statements without <code>OTHERWISE</code> fall through with a stale register: an unexpected key in skating, an out-of-range item in event select.</li>
+<li>The skating element list has 40 slots and no bounds check; Free Skating's two minutes hold more, and elements 41 and up overwrite the clean-landing thresholds and other variables.</li>
 <li><code>MaxFrameBufSize</code> never initialises its running maximum; Hot Dog draws its first frame with an unset tick; Biathlon scoring stores an unset D7.</li>
 </ul>
 </div>
