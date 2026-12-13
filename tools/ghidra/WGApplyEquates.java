@@ -16,13 +16,13 @@ import java.nio.file.*;
 
 public class WGApplyEquates extends GhidraScript {
   public void run() throws Exception {
-    File json = new File(System.getProperty("user.home"), "Downloads/Winter Games/docs/enums.json");
     String[] args = getScriptArgs();
+    File json;
     if (args.length > 0) json = new File(args[0]);
     else {
-      File p = new File(currentProgram.getExecutablePath()).getParentFile();     // .../extracted/ghidra
-      if (p != null && p.getParentFile() != null && p.getParentFile().getParentFile() != null)
-        json = new File(p.getParentFile().getParentFile(), "docs/enums.json");
+      // the program was imported from <project>/extracted/ghidra/WinterGames.elf
+      File p = new File(currentProgram.getExecutablePath()).getParentFile().getParentFile().getParentFile();
+      json = new File(p, "docs/enums.json");
     }
     JsonObject root2 = JsonParser.parseString(new String(Files.readAllBytes(json.toPath()))).getAsJsonObject();
     JsonObject enums = root2.getAsJsonObject("enums");
